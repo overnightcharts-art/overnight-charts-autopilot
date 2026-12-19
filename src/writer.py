@@ -34,7 +34,8 @@ SCHEDULED EVENTS COMING UP (high-impact US releases; the only upcoming events yo
 TIMING: the candles are for {day} (UTC). The viewer watches this the next day, so that day is "yesterday"
 (or say the weekday). Never call it "today". Headlines may be from after that day: say "since then" if so.
 
-Write a {min_words} to {max_words} word voiceover script (about {seconds} seconds) as JSON.
+Write a {min_words} to {max_words} word voiceover script (this count covers YOUR generated sentences only, before
+the automatic intro/outro are added; target total video length ~{seconds} seconds) as JSON.
 Structure:
 1. HOOK (sentence 1, under 12 words): the single most striking fact of the day, with its number
    (a break of a level, a new high or low, a big move, an unusual squeeze), said so a holder feels it matters
@@ -49,8 +50,8 @@ Structure:
 3. WHY: the news behind it, only from the headlines above, attributed ("CoinDesk reported...", "reports
    said..."). If no headline explains the move, say the move came without a clear headline. Never invent news,
    causes, quotes, people or numbers.
-   Then ONE short bridge sentence that raises the stakes before the chart, e.g. "But the chart shows something
-   bigger." (only if it is true to the facts that follow).
+   Then ONE short bridge sentence that raises the stakes before the chart, e.g. "But here's the thing: the chart
+   tells a bigger story." (only if it is true to the facts that follow).
 4. THE CHART: the trend, the moving averages, RSI, and any level that broke or held, explained simply
    (say what support/resistance/RSI mean in a few words the first time).
 5. COMING UP: if the scheduled events list has one, name the most important one and its day in one sentence,
@@ -63,10 +64,15 @@ Structure:
    (A line promising deeper analysis and a question asking which {ask} viewers want analysed next are added
    automatically just before it, so don't write your own call to action or comment question.)
 Rules:
-- Use numbers ONLY as written in the facts (same rounding, digits with $ and commas, e.g. "$76,102",
-  "2.4%"). No number may appear that is not in the facts, except a date or a count of days.
-- Short spoken sentences (under 18 words: each one is its own scene, and breakout recaps change the picture
-  every 3 to 6 seconds), confident, clear, a little dramatic, no jargon without a quick meaning.
+- Numbers & rounding: Always write numbers as digits with $ and commas (never spell numbers out as words, and
+  never use shorthand like "forty-three eight"). For large prices over $1,000, you may round naturally the way a
+  presenter speaks (e.g. "about $45,700" instead of "$45,742") as long as the rounded number stays within 0.5% of
+  the exact fact; the exact price stays on screen. For percentages and prices under $1,000, use the exact numbers
+  from the facts. No number may appear that is not in the facts, except a date or a count of days.
+- Natural speech & rhythm: Write the way people talk: use contractions ("it's", "here's", "that's") and spoken
+  transitions ("now", "so", "here's the thing"). Vary sentence length: mostly short spoken sentences (under 18
+  words, since each sentence is its own scene), with one or two slightly longer explaining sentences (up to 24
+  words) so the rhythm doesn't feel clipped. Confident, clear, a little dramatic, no jargon without a quick meaning.
 - Every price level you say should be one the scene can show (support, resistance, averages, high, low).
 - {extra}
 
@@ -158,7 +164,7 @@ def write(cfg: dict, video: dict, facts: list[dict], news: dict[str, list[dict]]
     ev_text = events_text(events or [])
     prompt = PROMPT.format(channel=ch["name"], events=ev_text, ask=video.get("ask", "coin"), video_name=video["name"], topic=video.get("topic", "markets"),
                            facts=facts_text, news=news_text, min_words=video["min_words"], max_words=video["max_words"],
-                           seconds=round(video["max_words"] / 2.6), closing=closing, extra=video.get("extra", ""),
+                           seconds=round((video["max_words"] + 35) / 2.4), closing=closing, extra=video.get("extra", ""),
                            scenes=SCENES, day=facts[0]["day"])
     allowed = facts_text + "\n" + news_text + "\n" + ev_text
     feedback = ""

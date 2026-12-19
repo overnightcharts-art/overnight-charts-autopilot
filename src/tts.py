@@ -105,27 +105,53 @@ AUDIO_TAGS = {"happy", "determination", "enthusiasm", "awe", "interest", "admira
               "cautious", "anxiety", "relief", "alarm", "panic", "seriousness", "slow", "fast", "short pause",
               "long pause", "whispers", "laughs", "gasp", "sighs", "warmly", "thoughtfully", "gently"}
 
-PERFORM = """You are the voice director for a short vertical video. Mark up this narration with inline
-audio tags so the narrator sounds alive and emotional: building curiosity at the start, rising tension
-at twists, awe at the big reveal, urgency on the cliffhanger.
+PACE_TAGS = {"short pause", "long pause", "slow", "fast"}
+
+PERFORM = """Add delivery cues to the script below for Gemini TTS.
+
+Allowed emotion/tone tags (max 1 per sentence, never two emotion tags side by side):
+{emotions}
+
+Allowed pause/pacing tags (optional; may be paired with 1 emotion tag, e.g. "[short pause] [curiosity]" or "[seriousness] [slow]"):
+short pause, long pause, slow, fast
 
 Rules:
-- Copy the narration EXACTLY, every word in the same order. Only insert tags. Never add, drop or change words.
-- Tags are lowercase words in square brackets, placed right before the clause they colour, e.g.
-  "[curiosity] Nobody knew why, [short pause] [tension] until the lights went out."
-- Use only these tags: {tags}
-- About one tag per sentence; never two tags side by side; at most two pause tags in total.
-- {mood}
+- Put each tag in its own square brackets, e.g. [short pause] [curiosity] (never combine two tags inside one pair of brackets).
+- Use at most ONE emotion/tone tag per sentence.
+- Use at most TWO pause tags ([short pause] / [long pause]) in the entire script.
+- Do not add, remove, or change a single spoken word or number. If any word changes, the cues will be rejected.
 
-Narration:
+Delivery map:
+{mood}
+
+Script:
 {text}
 
-Return JSON: {{"tagged": "<the narration with tags>"}}"""
+Return JSON: {{"tagged": "<the script with tags>"}}"""
 
 
 def _words(s: str) -> list[str]:
     import re
     return [w for w in (re.sub(r"[^a-z0-9]", "", t.lower()) for t in s.split()) if w]
+
+
+def _limit_tags(tagged: str) -> str:
+    """Within a run of adjacent tags keep at most one emotion tag and one pace tag; keep at most two
+    pause tags in the whole script."""
+    import re
+    def run(m):
+        tags = re.findall(r"\[([^\]]+)\]", m.group(0))
+        emo = [t for t in tags if t not in PACE_TAGS][:1]
+        pace = [t for t in tags if t in PACE_TAGS][:1]
+        keep = pace + emo if tags and tags[0] in PACE_TAGS else emo + pace
+        return " ".join(f"[{t}]" for t in keep) + " "
+    tagged = re.sub(r"(?:\[[^\]]+\]\s*)+", run, tagged)
+    seen = 0
+    def pauses(m):
+        nonlocal seen
+        seen += 1
+        return m.group(0) if seen <= 2 else ""
+    return re.sub(r"\[(?:short|long) pause\]\s*", pauses, tagged)
 
 
 def perform(text: str, g: dict, cfg: dict) -> str:
@@ -135,7 +161,7 @@ def perform(text: str, g: dict, cfg: dict) -> str:
         return text
     try:
         from . import llm
-        res = llm.ask_json(PERFORM.format(tags=", ".join(sorted(AUDIO_TAGS)), text=text,
+        res = llm.ask_json(PERFORM.format(emotions=", ".join(sorted(AUDIO_TAGS - PACE_TAGS)), text=text,
                                           mood=g.get("mood", "Match the emotion of each line.")), cfg,
                            temperature=0.6, task="voice")
         tagged = str(res.get("tagged", "")).strip()
@@ -145,7 +171,7 @@ def perform(text: str, g: dict, cfg: dict) -> str:
     # keep only known tags, never two in a row
     tagged = re.sub(r"\[([^\]]*)\]", lambda m: f"[{m.group(1).strip().lower()}]"
                     if m.group(1).strip().lower() in AUDIO_TAGS else " ", tagged)
-    tagged = re.sub(r"(\[[^\]]+\])(\s*\[[^\]]+\])+", r"\1", tagged)
+    tagged = _limit_tags(tagged)
     tagged = re.sub(r"\s+", " ", tagged).strip()
     if _words(re.sub(r"\[[^\]]+\]", " ", tagged)) != _words(text):
         log("Voice cues skipped (the marked-up script changed the words)")
@@ -156,14 +182,11 @@ def perform(text: str, g: dict, cfg: dict) -> str:
 
 
 def _director_prompt(text: str, g: dict) -> str:
-    """Google's recommended structure for Gemini voices: direction first, then the words to speak."""
-    return ("Synthesize speech for the transcript below. The AUDIO PROFILE, SCENE and PERFORMANCE sections are "
-            "direction only. Do NOT speak them. Speak ONLY the lines under #### TRANSCRIPT. Words in square "
-            "brackets are delivery cues: perform them, never say them.\n\n"
-            f"# AUDIO PROFILE\n{g.get('profile', 'A gripping short-video storyteller.')}\n\n"
-            f"## SCENE\n{g.get('scene', 'A close microphone in a quiet studio.')}\n\n"
-            f"### PERFORMANCE\n{g.get('performance', 'Style: vivid and expressive. Pace: quick.')}\n\n"
-            f"#### TRANSCRIPT\n{text}")
+    """A short plain direction, then the words. (A long multi-section brief made the model read
+    part of it aloud.)"""
+    direction = g.get("direction") or ("Read this like a friendly, sharp presenter talking to one viewer. "
+                                       "Natural and conversational, never rushed.")
+    return f"{direction} Perform the bracketed cues; never say them.\n\n{text}"
 
 
 def _gemini_tts(text: str, out: Path, g: dict) -> bool:
@@ -366,7 +389,9 @@ def speak(text: str, out: Path, cfg: dict) -> list[dict]:
         global LAST_VOICE
         LAST_VOICE = f"standard voice {voice}"
         log(f"Voice: {LAST_VOICE}")
-        words = asyncio.run(_synth(text, voice, rate, out))
+        import re
+        plain = re.sub(r"\[[^\]]+\]\s*", "", text)      # the backup voice would read cues aloud
+        words = asyncio.run(_synth(plain, voice, rate, out))
         if not words:
             log("No word timings from TTS; spacing captions evenly")
             words = _even_timings(text, duration(out))

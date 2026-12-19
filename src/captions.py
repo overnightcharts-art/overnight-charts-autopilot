@@ -50,7 +50,7 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{font},96,&H00FFFFFF,&H000000FF,&H00000000,&H78000000,0,0,0,0,100,100,1,0,1,7,3,2,70,70,{int(H*0.27)},1
+Style: Cap,{font},88,&H00FFFFFF,&H000000FF,&H00000000,&H78000000,0,0,0,0,100,100,1,0,1,7,3,2,60,190,{int(H*0.255)},1
 Style: Hook,{font},84,&H00FFFFFF,&H000000FF,&H00101010,&H00101010,0,0,0,0,100,100,1,0,3,18,0,8,90,90,{int(H*0.12)},1
 Style: Tag,{font},50,&H0000E5FF,&H000000FF,&H00101010,&H00101010,0,0,0,0,100,100,2,0,3,12,0,8,90,90,{int(H*0.05)},1
 Style: Outro,{font},78,&H00101010,&H000000FF,&H0000E5FF,&H0000E5FF,0,0,0,0,100,100,1,0,3,22,0,5,90,90,0,1

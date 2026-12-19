@@ -83,6 +83,9 @@ def build(cfg: dict, video: dict, script: dict, facts: dict[str, dict], ctx: dic
             labels.append(f"[{lab}]")
     mix = ";".join(chain) + (f";{''.join(labels)}amix=inputs={len(labels)}:duration=first:normalize=0[a]"
                              if len(labels) > 1 else ";[v]anull[a]")
+    ld = cfg.get("loudness") or {}
+    norm = f"loudnorm=I={float(ld.get('target_lufs', -14))}:TP={float(ld.get('true_peak', -1.0))}:LRA=11"
+    mix = mix[:-len("[a]")] + "[pre];[pre]" + norm + ",aresample=48000[a]"   # feed-level loudness
     sub = f"subtitles={ass}:fontsdir={FONTS_DIR}"
     run(["ffmpeg", "-v", "error", "-y", *inputs, "-filter_complex", f"[0:v]{sub}[vv];{mix}", "-map", "[vv]", "-map", "[a]",
          "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k",

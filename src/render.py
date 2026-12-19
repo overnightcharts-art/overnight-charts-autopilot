@@ -18,7 +18,9 @@ from .common import FONTS_DIR
 W, H = 1080, 1920
 TXT, DIM, GRID = (236, 241, 250), (138, 149, 170), (38, 46, 64)
 UP, DOWN = (34, 197, 94), (239, 68, 68)
-CX0, CX1, CY0, CY1 = 60, 880, 430, 1170           # chart box (price labels right of it)
+CX0, CX1, CY0, CY1 = 60, 800, 430, 1130           # chart box; price labels right of it stay left of x 920
+SAFE_RIGHT = 900                                  # the apps' like/comment/share buttons sit right of this
+DISCLAIMER_Y = 1462                               # above the apps' bottom caption/nav overlay (y 1470+)
 ACCENT = {"BTC": (247, 147, 26), "ETH": (98, 126, 234), "SOL": (153, 69, 255), "XRP": (0, 170, 228),
           "XAU": (212, 175, 55), "GOLD": (212, 175, 55)}
 
@@ -119,13 +121,13 @@ def footer(c: Canvas, f: dict, stats: bool = True):
     if stats:
         items = [("HIGH", f["high"]), ("LOW", f["low"])]
         items.append(("RSI 14", str(f["rsi"])) if "rsi" in f else ("RANGE", f["range"]))
-        bw = (W - 120 - 2 * 24) // 3
+        bw = (SAFE_RIGHT - 60 - 2 * 24) // 3
         for k, (label, val) in enumerate(items):
             x0 = 60 + k * (bw + 24)
-            c.pil().rounded_rectangle((x0, 1500, x0 + bw, 1660), radius=26, fill=(22, 30, 50), outline=(44, 56, 82), width=2)
-            c.text((x0 + bw // 2, 1540), label, font("bold", 28), fill=DIM, anchor="mm")
-            c.text((x0 + bw // 2, 1605), val, font("anton", 52), anchor="mm")
-    c.text((W // 2, 1860), f"Data: {f['source']}  ·  Information only, not financial advice", font("reg", 24),
+            c.pil().rounded_rectangle((x0, 1170, x0 + bw, 1290), radius=24, fill=(22, 30, 50), outline=(44, 56, 82), width=2)
+            c.text((x0 + bw // 2, 1198), label, font("bold", 24), fill=DIM, anchor="mm")
+            c.text((x0 + bw // 2, 1250), val, fit("anton", 46, val, bw - 24), anchor="mm")
+    c.text((W // 2, DISCLAIMER_Y), f"Data: {f['source']}  ·  Information only, not financial advice", font("reg", 24),
            fill=DIM, anchor="mm")
 
 
@@ -203,8 +205,9 @@ def _chart_for(kind: str, f: dict) -> "Chart":
         return Chart(rows, 90, lv["support"][:1] + lv["resistance"][:1])
     if kind == "watch":
         return Chart(rows, 40, lv["support"][:1] + lv["resistance"][:1])
-    if kind == "averages":
-        return Chart(rows, 120)
+    if kind == "averages":                       # make room for the averages too, so no line leaves the chart
+        mas = [v for n in (20, 50, 200) for v in _ma(rows, n, 120) if v is not None]
+        return Chart(rows, 120, [min(mas), max(mas)] if mas else [])
     return Chart(rows, 60)
 
 
@@ -221,7 +224,7 @@ def apply_camera(frame: np.ndarray, z: float, fx: float, fy: float) -> np.ndarra
     """Zooms only the chart band around (fx, fy); the header, stats and footer stay still."""
     if z <= 1.001:
         return frame
-    y0, y1 = CY0 - 30, CY1 + 40         # starts below the moving-average labels so they stay whole
+    y0, y1 = CY0 - 30, CY1 + 30         # below the moving-average labels, above the stats row
     band = frame[y0:y1]
     m = np.float32([[z, 0, fx * (1 - z)], [0, z, (fy - y0) * (1 - z)]])
     out = frame.copy()
@@ -246,7 +249,7 @@ def scene_frame(kind: str, t: float, sec: float, f: dict, ctx: dict) -> bytes:
         c.pill(W // 2, 950, f"{f['change']}  {f['day'].upper()}", font("bold", 40), UP if f["up"] else DOWN, anchor="c")
         ch = Chart(rows, 30)
         old = (CY0, CY1)
-        globals().update(CY0=1060, CY1=1200)
+        globals().update(CY0=1030, CY1=1140)
         ch.lo, ch.hi = min(r["c"] for r in ch.rows), max(r["c"] for r in ch.rows)
         ch.line(c, [r["c"] for r in ch.rows], UP if f["up"] else DOWN, grow * (ch.n - 1), 5)
         globals().update(CY0=old[0], CY1=old[1])
@@ -265,10 +268,10 @@ def scene_frame(kind: str, t: float, sec: float, f: dict, ctx: dict) -> bytes:
             c.text((180, y + 22), b["name"].upper(), font("anton", 46))
             c.text((180, y + 82), b["close"], font("bold", 34), fill=DIM)
             v = float(b["change"].rstrip("%"))
-            wbar = int(210 * abs(v) / mx * ease((t * sec - 0.15 * k) / 0.8))
+            wbar = int(170 * abs(v) / mx * ease((t * sec - 0.15 * k) / 0.8))
             col = UP if v >= 0 else DOWN
-            cv2.rectangle(c.a, (600, y + 40), (600 + max(wbar, 4), y + 84), col, -1)
-            c.text((W - 60, y + 62), b["change"], font("anton", 46), fill=col, anchor="rm")
+            cv2.rectangle(c.a, (560, y + 40), (560 + max(wbar, 4), y + 84), col, -1)
+            c.text((SAFE_RIGHT, y + 62), b["change"], font("anton", 46), fill=col, anchor="rm")
         footer(c, f, stats=False)
         return c.frame()
 
@@ -293,7 +296,7 @@ def scene_frame(kind: str, t: float, sec: float, f: dict, ctx: dict) -> bytes:
             c.a = cv2.addWeighted(card, k, c.a, 1 - k, 0)
             cv2.circle(c.a, (x0 + 56, y + 52), 18, col, -1, cv2.LINE_AA)
             c.text((x0 + 100, y + 52), label, fit("anton", 54, label, W - 140 - x0 - 130), anchor="lm")
-        c.text((W // 2, 1860), "Information only, not financial advice", font("reg", 24), fill=DIM, anchor="mm")
+        c.text((W // 2, DISCLAIMER_Y), "Information only, not financial advice", font("reg", 24), fill=DIM, anchor="mm")
         return c.frame()
     if kind == "outro":
         # end screen: ask which coin to analyse next, point to the comments
@@ -314,35 +317,35 @@ def scene_frame(kind: str, t: float, sec: float, f: dict, ctx: dict) -> bytes:
         x = W // 2 - (len(chips) * cw + (len(chips) - 1) * 20) // 2
         for sym in chips:
             acc = ACCENT.get(sym, (120, 160, 255))
-            cv2.circle(c.a, (x + cw // 2, 1530), 52, acc, -1, cv2.LINE_AA)
-            c.text((x + cw // 2, 1530), sym[:4], font("anton", 38), fill=(12, 14, 22), anchor="mm")
+            cv2.circle(c.a, (x + cw // 2, 1150), 52, acc, -1, cv2.LINE_AA)
+            c.text((x + cw // 2, 1150), sym[:4], font("anton", 38), fill=(12, 14, 22), anchor="mm")
             x += cw + 20
-        c.text((W // 2, 1640), "+ MORE IN-DEPTH ANALYSIS EVERY DAY", font("bold", 32), fill=DIM, anchor="mm")
-        c.text((W // 2, 1860), "Information only, not financial advice", font("reg", 24), fill=DIM, anchor="mm")
+        c.text((W // 2, 1250), "+ MORE IN-DEPTH ANALYSIS EVERY DAY", font("bold", 32), fill=DIM, anchor="mm")
+        c.text((W // 2, DISCLAIMER_Y), "Information only, not financial advice", font("reg", 24), fill=DIM, anchor="mm")
         return c.frame()
     if kind == "event":
         # upcoming scheduled events card (what's coming that can move the market)
         header(c, f, channel)
         c.text((60, 420), "COMING UP", font("anton", 80))
-        c.text((60, 510), "HIGH-IMPACT US EVENTS  ·  TIMES IN UTC", font("bold", 28), fill=DIM)
+        c.text((60, 530), "HIGH-IMPACT US EVENTS  ·  TIMES IN UTC", font("bold", 28), fill=DIM)
         for j, e in enumerate(ctx.get("events", [])[:4]):
             k = ease((t * sec - 0.25 * j) / 0.5)
             if k <= 0:
                 continue
-            y = 580 + j * 150
+            y = 600 + j * 140
             card = c.a.copy()
-            cv2.rectangle(card, (60, y), (W - 60, y + 124), (22, 30, 50), -1)
+            cv2.rectangle(card, (60, y), (SAFE_RIGHT + 40, y + 124), (22, 30, 50), -1)
             c.a = cv2.addWeighted(card, k, c.a, 1 - k, 0)
             cv2.rectangle(c.a, (60, y), (72, y + 124), (232, 121, 249), -1)
             c.text((100, y + 22), f"{e['time']:%a %d %b  %H:%M}".upper(), font("bold", 28), fill=(232, 121, 249))
-            title = e["title"] if len(e["title"]) <= 30 else e["title"][:29] + "…"
-            c.text((100, y + 62), title, fit("anton", 50, title, W - 180))
+            title = e["title"] if len(e["title"]) <= 26 else e["title"][:25] + "…"
+            c.text((100, y + 62), title, fit("anton", 50, title, SAFE_RIGHT - 120))
         footer(c, f)
         return c.frame()
 
     header(c, f, channel)
     if kind == "rsi" and "rsi" in f:
-        cx, cy, R = W // 2, 980, 360
+        cx, cy, R = W // 2 - 40, 900, 300
         for a0, a1, col in ((180, 234, UP), (234, 306, (90, 100, 125)), (306, 360, DOWN)):
             cv2.ellipse(c.a, (cx, cy), (R, R), 0, a0, a1, col, 34, cv2.LINE_AA)
         v = f["rsi"] * ease(t * 1.4)
@@ -352,8 +355,8 @@ def scene_frame(kind: str, t: float, sec: float, f: dict, ctx: dict) -> bytes:
         c.text((cx, 560), "RSI (14 DAYS)", font("bold", 40), fill=DIM, anchor="mm")
         c.text((cx - R, cy + 50), "OVERSOLD 30", font("bold", 26), fill=UP, anchor="mm")
         c.text((cx + R, cy + 50), "OVERBOUGHT 70", font("bold", 26), fill=DOWN, anchor="mm")
-        c.text((cx, cy + 150), str(round(v)), font("anton", 150), anchor="mm")
-        c.text((cx, cy + 260), f["rsi_note"].upper(), font("bold", 36), fill=DIM, anchor="mm")
+        c.text((cx, cy + 130), str(round(v)), font("anton", 140), anchor="mm")
+        c.text((cx, cy + 225), f["rsi_note"].upper(), font("bold", 34), fill=DIM, anchor="mm")
         footer(c, f)
         return c.frame()
 
@@ -363,11 +366,11 @@ def scene_frame(kind: str, t: float, sec: float, f: dict, ctx: dict) -> bytes:
         hl = ctx.get("headline")
         if hl:
             k = ease(t * sec / 0.5)
-            lines = textwrap.wrap(hl["title"], 28)[:6]
+            lines = textwrap.wrap(hl["title"], 25)[:6]
             hh = 150 + 76 * len(lines)
             y0 = int(800 - hh // 2 + 80 * (1 - k))
             card = c.a.copy()
-            cv2.rectangle(card, (60, y0), (W - 60, y0 + hh), (24, 32, 54), -1)
+            cv2.rectangle(card, (60, y0), (SAFE_RIGHT + 40, y0 + hh), (24, 32, 54), -1)
             c.a = cv2.addWeighted(card, 0.92 * k, c.a, 1 - 0.92 * k, 0)
             cv2.rectangle(c.a, (60, y0), (72, y0 + hh), ACCENT.get(_sym(f), (120, 160, 255)), -1)
             c.text((100, y0 + 40), f"{hl['source'].upper()}  ·  {hl['time']:%d %b %H:%M} UTC", font("bold", 30),
