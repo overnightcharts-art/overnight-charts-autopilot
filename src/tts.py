@@ -182,11 +182,12 @@ def perform(text: str, g: dict, cfg: dict) -> str:
 
 
 def _director_prompt(text: str, g: dict) -> str:
-    """A short plain direction, then the words. (A long multi-section brief made the model read
-    part of it aloud.)"""
-    direction = g.get("direction") or ("Read this like a friendly, sharp presenter talking to one viewer. "
+    """A plain direction, then the script one sentence per line (a line break gives a natural breath)."""
+    import re
+    direction = g.get("direction") or ("You are a friendly, sharp presenter talking to one viewer. "
                                        "Natural and conversational, never rushed.")
-    return f"{direction} Perform the bracketed cues; never say them.\n\n{text}"
+    lines = "\n".join(x.strip() for x in re.split(r"(?<=[.!?])\s+", text.strip()) if x.strip())
+    return f"{direction}\n\nSpeak only the lines below, exactly as written:\n\n{lines}"
 
 
 def _gemini_tts(text: str, out: Path, g: dict) -> bool:
@@ -309,8 +310,10 @@ def _gemini_voice(text: str, out: Path, cfg: dict) -> list[dict] | None:
         except Exception as e:  # noqa: BLE001
             log(f"Gemini voice: no word timings ({e}); using the standard voice")
             return None
-        # a delivery cue read out loud ("short pause", "awe"...) ruins the take: redo it without cues
-        said = [re.sub(r"[^a-z0-9]", "", w["word"].lower()) for w in heard]
+        # a delivery cue read out loud ("short pause", "awe"...) ruins the take: redo it without cues.
+        # Only the script's own span counts: direction words spoken before it are trimmed later anyway.
+        _, _, fb0, lb0 = _align(text, heard) if heard else ([], 0, 0, -1)
+        said = [re.sub(r"[^a-z0-9]", "", w["word"].lower()) for w in heard[fb0:lb0 + 1]]
         leaked = [w for w in said if w in tag_words]
         if not leaked:
             break
