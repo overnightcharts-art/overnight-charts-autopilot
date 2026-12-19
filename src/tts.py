@@ -329,7 +329,7 @@ def _gemini_voice(text: str, out: Path, cfg: dict) -> list[dict] | None:
         return None
     # cut anything spoken that isn't the script (e.g. the model reading its style note aloud)
     t0 = max(float(heard[fb]["start"]) - 0.06, 0.0) if fb > 0 else 0.0
-    t1 = float(heard[lb]["end"]) + 0.25 if lb < len(heard) - 1 else None
+    t1 = float(heard[lb]["end"]) + 0.45 if lb < len(heard) - 1 else None   # room so the last word isn't clipped
     if fb > 0 or t1 is not None:
         extra = " ".join(w["word"] for w in heard[:fb])
         log(f"Gemini voice: trimmed extra speech ({extra[:60]!r} at the start, {len(heard) - 1 - lb} words at the end)")
@@ -345,11 +345,12 @@ def _gemini_voice(text: str, out: Path, cfg: dict) -> list[dict] | None:
 
 
 def _even_pace(words: list[dict], out: Path) -> list[dict]:
-    """Gemini voices tend to rush the last lines (2.3 -> 3.1 words/s), which fails the quality check every
-    time. Slow the rushed tail back to the opening pace (atempo keeps the pitch) and stretch its word
-    timings by the same factor, so captions stay in sync."""
-    import shutil
+    """Gemini voices tend to rush the last lines (for example 2.0 -> 2.8 words/s). Time-stretching
+    that speech smears the words ("coin" heard as "core"), so instead the voice is left untouched and
+    natural silence is added between the rushed sentences until the ending breathes like the opening.
+    Word timings move with the inserted silence, so captions stay in sync."""
     import subprocess
+    import numpy as np
     if len(words) < 16:
         return words
     k = int(len(words) * 0.75)
@@ -358,27 +359,34 @@ def _even_pace(words: list[dict], out: Path) -> list[dict]:
     r_first, r_last = rate(first), rate(last)
     if r_last <= 1.08 * r_first:
         return words
-    factor = max(r_first * 1.03 / r_last, 0.72)          # < 1 = slower; never more than 28% slower
-    cut = (float(words[k - 1]["end"]) + float(words[k]["start"])) / 2
-    head, tail, tmp = (out.with_suffix(x) for x in (".head.wav", ".tail.wav", ".even.mp3"))
-    try:
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(out), "-t", f"{cut:.3f}", str(head)], check=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{cut:.3f}", "-i", str(out),
-                        "-af", f"atempo={factor:.4f}", str(tail)], check=True)
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(head), "-i", str(tail), "-filter_complex",
-                        "[0:a][1:a]concat=n=2:v=0:a=1", "-c:a", "libmp3lame", "-b:a", "160k", str(tmp)], check=True)
-        shutil.move(tmp, out)
-    except Exception as e:  # noqa: BLE001
-        log(f"Voice pace evening skipped ({e})")
+    extra = len(last) / (r_first * 1.03) - (float(last[-1]["end"]) - float(last[0]["start"]))
+    # breathing points in the rushed part: after sentence ends (full weight) and commas (half weight)
+    spots = [(i, 1.0 if words[i]["word"].rstrip().endswith((".", "!", "?", ":")) else 0.5)
+             for i in range(k - 1, len(words) - 1) if words[i]["word"].rstrip().endswith((".", "!", "?", ":", ",", ";"))]
+    if not spots or extra <= 0.05:
         return words
-    finally:
-        for f in (head, tail):
-            f.unlink(missing_ok=True)
-    def move(t):
-        t = float(t)
-        return t if t <= cut else cut + (t - cut) / factor
-    log(f"Voice pace evened: last quarter {r_last:.1f} -> {r_last * factor:.1f} words/s (opening {r_first:.1f})")
-    return [dict(w, start=move(w["start"]), end=move(w["end"])) for w in words]
+    weight = sum(w for _, w in spots)
+    adds = {i: min(extra * w / weight, 0.5 if w == 1.0 else 0.25) for i, w in spots}
+    sr = 24000
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(out), "-f", "s16le", "-ac", "1", "-ar", str(sr), "-"],
+                         capture_output=True, check=True).stdout
+    pcm = np.frombuffer(raw, np.int16)
+    pieces, pos, shifted, shift = [], 0, [], 0.0
+    for i, w in enumerate(words):
+        shifted.append(dict(w, start=float(w["start"]) + shift, end=float(w["end"]) + shift))
+        if i in adds:
+            cut = int(((float(w["end"]) + float(words[i + 1]["start"])) / 2) * sr)
+            pieces += [pcm[pos:cut], np.zeros(int(adds[i] * sr), np.int16)]
+            pos, shift = cut, shift + adds[i]
+    pieces.append(pcm[pos:])
+    tmp = out.with_suffix(".even.mp3")
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ac", "1", "-ar", str(sr), "-i", "-",
+                    "-c:a", "libmp3lame", "-b:a", "160k", str(tmp)], input=np.concatenate(pieces).tobytes(), check=True)
+    tmp.replace(out)
+    new = rate([w for w in shifted[k:]])
+    log(f"Voice ending given room to breathe: {sum(adds.values()):.1f}s of pauses added, "
+        f"last quarter {r_last:.1f} -> {new:.1f} words/s (opening {r_first:.1f}); the voice itself is not stretched")
+    return shifted
 
 
 def speak(text: str, out: Path, cfg: dict) -> list[dict]:
