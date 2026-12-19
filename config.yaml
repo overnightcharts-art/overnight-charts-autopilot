@@ -129,15 +129,16 @@ llm:
 voice:
   name: "en-US-AndrewNeural"        # free backup voice, used only if the Gemini voice fails
   rate: "+0%"
+  max_pause: 0.6                    # backup voice: keep natural pauses up to 0.6 s
   gemini:
     enabled: true
     models: ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
     voice: "Sadaltager"             # Google's "knowledgeable" voice; alternatives: Achird (friendly), Sulafat (warm, female)
     speed: 1.0                      # natural speed: never sped up
     max_pause: 1.0                  # keep natural pauses; only trim silences longer than 1 s
-    emotion_tags: true              # one delivery cue per sentence (see tts.py PERFORM)
-    mood: "Hook: intrigued, slightly urgent -> [excitement] or [interest]. Channel intro: warm and welcoming -> [warmly]. What happened: clear and confident -> [interest]. The news: conversational, touch of intrigue -> [thoughtfully] or [curiosity]. Bridge line: beat of suspense -> [short pause] [curiosity]. The chart: thoughtful and measured -> [thoughtfully] or [seriousness]. Levels to watch: slower and serious, stress each price -> [seriousness] [slow]. Outro question: friendly and inviting -> [happy] or [warmly]. Closing line: calm and relaxed -> [gently]."
-    direction: "Read this like a friendly, sharp market presenter talking to one viewer over morning coffee. Natural and conversational, smiling where it fits, never rushed. Take a breath between sentences. Lean in on the key numbers, slow down for the levels to watch, and sound warm at the end. Neutral American accent."
+    emotion_tags: false             # this voice reads bracketed cues aloud, so the delivery lives in the direction
+    mood: "Hook: intrigued, slightly urgent. Channel intro: welcoming. What happened: clear and confident. The news: conversational. The chart: measured. Levels to watch: deliberate, each price given weight. Outro and closing: friendly and relaxed."
+    direction: "You are a friendly, sharp market presenter talking to one viewer over morning coffee. Sound natural and conversational, like a real person, never like a newsreader. Open intrigued, as if sharing news you just spotted. Sound welcoming on the channel introduction, clear and confident on what happened, a little intrigued on the news, measured on the chart, and deliberate and steady on the price levels to watch, giving each price its weight. Finish friendly and relaxed. Leave a natural breath between lines. Neutral American accent."
 
 video:
   width: 1080
