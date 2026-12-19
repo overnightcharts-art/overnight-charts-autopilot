@@ -432,7 +432,7 @@ def render_scene(kind: str, f: dict, ctx: dict, seconds: float, out: Path, fps: 
     if cam.get("enabled", True) and kind in CHART_KINDS:
         ch = _chart_for(kind, f)                    # the camera aims at yesterday's candle
         focus = (min(ch.x(ch.n - 1) + 20, CX1), min(max(ch.y(f["_rows"][-1]["c"]), CY0 + 60), CY1 - 60))
-        cam = dict(cam, _punch=kind != "averages")   # the averages need the whole chart in view
+        cam = dict(cam, _punch=kind not in ("averages", "watch"))   # these need the whole chart in view
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(fps), "-i", "-", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
                           "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)

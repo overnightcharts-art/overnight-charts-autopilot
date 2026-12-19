@@ -103,6 +103,8 @@ def _nums(text: str) -> list[float]:
 def check_numbers(script: dict, allowed_text: str) -> list[str]:
     """Numbers in the script that are not in the facts/headlines (small counts and years are fine)."""
     allowed = _nums(allowed_text)
+    for m in re.finditer(r"\$?(\d+(?:\.\d+)?)\s?([kKmM])\b", allowed_text):   # "$50K" in a headline = 50,000
+        allowed.append(float(m.group(1)) * (1e3 if m.group(2).lower() == "k" else 1e6))
     bad = []
     for s in script.get("sentences", []):
         for n in _nums(s["text"]):
