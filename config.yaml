@@ -138,7 +138,7 @@ voice:
     max_pause: 1.0                  # keep natural pauses; only trim silences longer than 1 s
     emotion_tags: false             # this voice reads bracketed cues aloud, so the delivery lives in the direction
     mood: "Hook: intrigued, slightly urgent. Channel intro: welcoming. What happened: clear and confident. The news: conversational. The chart: measured. Levels to watch: deliberate, each price given weight. Outro and closing: friendly and relaxed."
-    direction: "You are a friendly, sharp market presenter talking to one viewer over morning coffee. Sound natural and conversational, like a real person, never like a newsreader. Open intrigued, as if sharing news you just spotted. Sound welcoming on the channel introduction, clear and confident on what happened, a little intrigued on the news, measured on the chart, and deliberate and steady on the price levels to watch, giving each price its weight. Finish friendly and relaxed. Leave a natural breath between lines. Neutral American accent."
+    direction: "You are a friendly, sharp market presenter talking to one viewer over morning coffee. Sound natural and conversational, like a real person, never like a newsreader. Open intrigued, as if sharing news you just spotted. Sound welcoming on the channel introduction, clear and confident on what happened, a little intrigued on the news, measured on the chart, and deliberate and steady on the price levels to watch, giving each price its weight. Finish friendly and relaxed, keeping the same unhurried pace right to the last word; never speed up near the end. Leave a natural breath between lines, and say every word fully and clearly. Neutral American accent."
 
 video:
   width: 1080
