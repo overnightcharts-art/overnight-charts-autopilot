@@ -38,8 +38,8 @@ videos:
     board_title: "CRYPTO BOARD"
     ask: "coin"                          # used in the outro question and its end screen
     ask_title: "WHICH COIN NEXT?"
-    min_words: 140
-    max_words: 175
+    min_words: 110                      # the AI-written lines only; the fixed intro/outro add about 35 words
+    max_words: 140
     days: [1, 2, 3, 4, 5, 6, 7]
     extra: "Spend most of the video on Bitcoin; give the other coins one quick 'board' sentence and mention one of them again only if it broke a level or moved more than 5%."
   gold:
@@ -49,8 +49,8 @@ videos:
     assets: [XAU]
     ask: "coin or market"
     ask_title: "WHICH MARKET NEXT?"
-    min_words: 120
-    max_words: 160
+    min_words: 95
+    max_words: 125
     days: [2, 3, 4, 5, 6]
     extra: "Gold is priced in US dollars: when a headline is about the dollar, interest rates, inflation or the Fed, explain in one sentence how it usually affects gold."
 
@@ -128,18 +128,16 @@ llm:
 
 voice:
   name: "en-US-AndrewNeural"        # free backup voice, used only if the Gemini voice fails
-  rate: "+12%"
+  rate: "+0%"
   gemini:
     enabled: true
     models: ["gemini-3.8-flash-tts", "gemini-3.1-flash-tts-preview", "gemini-2.5-flash-preview-tts"]
-    voice: "Charon"                 # Google's "informative" voice; others: Orus (firm), Kore (firm, female)
-    speed: 1.08                     # breakout recap Shorts are voiced at about 2.6-3 words a second
-    max_pause: 0.45
-    emotion_tags: false
-    mood: "Confident and clear, a little urgency on the big move and the level that matters, calm on the what-to-watch part."
-    profile: "The voice of Overnight Charts: a sharp, trusted market reporter who explains what the charts did overnight to everyday people."
-    scene: "A small broadcast studio before the morning market open, talking straight to the viewer."
-    performance: "Style: crisp financial news anchor, energetic but credible, never hype. Numbers spoken clearly. Pace: brisk and steady from the first line to the last. Accent: neutral American."
+    voice: "Sadaltager"             # Google's "knowledgeable" voice; alternatives: Achird (friendly), Sulafat (warm, female)
+    speed: 1.0                      # natural speed: never sped up
+    max_pause: 1.0                  # keep natural pauses; only trim silences longer than 1 s
+    emotion_tags: true              # one delivery cue per sentence (see tts.py PERFORM)
+    mood: "Hook: intrigued, slightly urgent -> [excitement] or [interest]. Channel intro: warm and welcoming -> [warmly]. What happened: clear and confident -> [interest]. The news: conversational, touch of intrigue -> [thoughtfully] or [curiosity]. Bridge line: beat of suspense -> [short pause] [curiosity]. The chart: thoughtful and measured -> [thoughtfully] or [seriousness]. Levels to watch: slower and serious, stress each price -> [seriousness] [slow]. Outro question: friendly and inviting -> [happy] or [warmly]. Closing line: calm and relaxed -> [gently]."
+    direction: "Read this like a friendly, sharp market presenter talking to one viewer over morning coffee. Natural and conversational, smiling where it fits, never rushed. Take a breath between sentences. Lean in on the key numbers, slow down for the levels to watch, and sound warm at the end. Neutral American accent."
 
 video:
   width: 1080
@@ -155,6 +153,10 @@ clips:
 
 music:
   enabled: true
+
+loudness:
+  target_lufs: -14           # the level Shorts, Reels and TikTok play at
+  true_peak: -1.0
 
 sfx:
   enabled: true              # a soft whoosh on every scene cut (breakout recap Shorts use them)
