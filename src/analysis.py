@@ -193,6 +193,12 @@ def facts_text(f: dict) -> str:
             lines.append(f"{k.replace('_', ' ')}: {f[k]}")
     if "volume_vs_avg" in f:
         lines.append(f"volume: {f['volume_vs_avg']}x its 20-day average")
+    lv = f.get("_levels", {})
+    close = f["_rows"][-1]["c"] if f.get("_rows") else None
+    if close and lv.get("support"):
+        lines.append(f"nearest support is {(1 - lv['support'][0] / close) * 100:.1f}% below the close")
+    if close and lv.get("resistance"):
+        lines.append(f"nearest resistance is {(lv['resistance'][0] / close - 1) * 100:.1f}% above the close")
     lines.append(f"nearest support levels (below): {', '.join(f['support']) or 'none nearby'}")
     lines.append(f"nearest resistance levels (above): {', '.join(f['resistance']) or 'none nearby'}")
     for b in f.get("broke", []):

@@ -211,7 +211,7 @@ def _chart_for(kind: str, f: dict) -> "Chart":
 def camera_zoom(t_sec: float, seconds: float, cam: dict) -> float:
     """Slow push-in over the scene; scenes longer than punch_after cut in closer halfway (a 0.3 s snap)."""
     z = 1.0 + float(cam.get("push", 0.06)) * min(t_sec / max(seconds, 0.1), 1.0)
-    if seconds > float(cam.get("punch_after", 4.5)):
+    if seconds > float(cam.get("punch_after", 4.5)) and cam.get("_punch", True):
         k = ease((t_sec - seconds * 0.5) / 0.3)
         z *= 1.0 + (float(cam.get("punch", 1.22)) - 1.0) * k
     return z
@@ -391,16 +391,21 @@ def scene_frame(kind: str, t: float, sec: float, f: dict, ctx: dict) -> bytes:
             c.pill(60 + k * 270, 345, f"{n}-DAY {f['ma'].get(f'{n}-day average', '')}", font("bold", 24), col, pad=(14, 8))
     if kind in ("levels", "watch"):
         fr = ease((t * sec - (0.2 if kind == "levels" else 0)) / 0.9)
+        placed: list[int] = []
         for p, col, label in ([(p, UP, "SUPPORT") for p in lv["support"][:1 if kind == "watch" else 2]]
                               + [(p, DOWN, "RESISTANCE") for p in lv["resistance"][:1 if kind == "watch" else 2]]):
             yy = ch.y(p)
             _dashed(c, yy, CX0, CX1, col, fr)
-            if fr > 0.6:
+            if fr > 0.6 and kind == "levels":       # the watch scene's arrows already carry the prices
+                ly = yy - 50
+                if any(abs(ly - q) < 46 for q in placed):   # two levels close together: label below the line
+                    ly = yy + 12
+                placed.append(ly)
                 lx = CX0 + 10
                 if ctx.get("_cam"):                    # keep the label inside the frame when the camera zooms
                     z, fx = ctx["_cam"]
                     lx = int(fx + (CX0 + 10 - fx) / z)
-                c.pill(lx, yy - 50, f"{label} {money(p)}", font("bold", 26), col, pad=(14, 8))
+                c.pill(lx, ly, f"{label} {money(p)}", font("bold", 26), col, pad=(14, 8))
     if kind == "watch":
         last = rows[-1]["c"]
         x0, y0 = ch.x(ch.n - 1), ch.y(last)
@@ -424,6 +429,7 @@ def render_scene(kind: str, f: dict, ctx: dict, seconds: float, out: Path, fps: 
     if cam.get("enabled", True) and kind in CHART_KINDS:
         ch = _chart_for(kind, f)                    # the camera aims at yesterday's candle
         focus = (min(ch.x(ch.n - 1) + 20, CX1), min(max(ch.y(f["_rows"][-1]["c"]), CY0 + 60), CY1 - 60))
+        cam = dict(cam, _punch=kind != "averages")   # the averages need the whole chart in view
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
                           "-r", str(fps), "-i", "-", "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
                           "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)

@@ -38,8 +38,10 @@ Write a {min_words} to {max_words} word voiceover script (about {seconds} second
 Structure:
 1. HOOK (sentence 1, under 12 words): the single most striking fact of the day, with its number
    (a break of a level, a new high or low, a big move, an unusual squeeze), said so a holder feels it matters
-   to them, e.g. "If you hold Bitcoin, watch $73,365 now." or "Gold just closed above a level it failed at
-   three times." Urgent but true: no "crash", "collapse" or "explode" unless the facts show a move that big.
+   to them, e.g. "Bitcoin just jumped 2% off its lows, but the real test is $51,100." or "Gold just closed above
+   a level it failed at three times." Lead with what actually happened (the move, a break, a new high or low).
+   Name a support or resistance level in the hook only if it is within 3% of the close (see "nearest support/
+   resistance is X% below/above"). Urgent but true: no "crash", "collapse" or "explode" unless the facts show a move that big.
    Never open with a greeting or the date.
    (A short channel intro is added automatically right after your hook, so never greet the viewer or
    introduce the channel yourself.)
