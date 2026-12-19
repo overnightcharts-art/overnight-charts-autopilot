@@ -221,7 +221,7 @@ def apply_camera(frame: np.ndarray, z: float, fx: float, fy: float) -> np.ndarra
     """Zooms only the chart band around (fx, fy); the header, stats and footer stay still."""
     if z <= 1.001:
         return frame
-    y0, y1 = CY0 - 90, CY1 + 40
+    y0, y1 = CY0 - 30, CY1 + 40         # starts below the moving-average labels so they stay whole
     band = frame[y0:y1]
     m = np.float32([[z, 0, fx * (1 - z)], [0, z, (fy - y0) * (1 - z)]])
     out = frame.copy()
