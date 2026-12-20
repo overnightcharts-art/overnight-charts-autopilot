@@ -1,1 +1,52 @@
-{"topics": [], "sources_used": [], "posts": []}
+{
+  "topics": [],
+  "sources_used": [],
+  "posts": [
+    {
+      "date": "2026-12-20T01:02",
+      "video": "crypto",
+      "day": "2026-12-19",
+      "title": "Bitcoin Bounces to $47K, But Downtrend Looms",
+      "ok": true,
+      "results": {
+        "tiktok": "ok:6b272a2bba690c34a10f76ab",
+        "youtube": "ok:6b272a2b8853afb10bfa6e43",
+        "instagram": "ok:6b272a2bcdca2b4c2a4e6dca"
+      },
+      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261220-bitcoin-bounces-to-47k-but-downtrend-loo.mp4"
+    }
+  ],
+  "last_log": [
+    "[01:02:17] Bitcoin: 399 daily candles from Twelve Data (last 2026-12-19)",
+    "[01:02:18] News feed skipped (www.coindesk.com): 429 Client Error: Too Many Requests for url: https://www.coindesk.com/arc/outbou",
+    "[01:02:18] Bitcoin: 68 headlines from the last 36 h",
+    "[01:02:18] Ethereum: 399 daily candles from Twelve Data (last 2026-12-19)",
+    "[01:02:19] News feed skipped (www.coindesk.com): 429 Client Error: Too Many Requests for url: https://www.coindesk.com/arc/outbou",
+    "[01:02:19] Ethereum: 32 headlines from the last 36 h",
+    "[01:02:19] Solana: 399 daily candles from Twelve Data (last 2026-12-19)",
+    "[01:02:20] News feed skipped (www.coindesk.com): 429 Client Error: Too Many Requests for url: https://www.coindesk.com/arc/outbou",
+    "[01:02:20] Solana: 22 headlines from the last 36 h",
+    "[01:02:20] XRP: 399 daily candles from Twelve Data (last 2026-12-19)",
+    "[01:02:21] News feed skipped (www.coindesk.com): 429 Client Error: Too Many Requests for url: https://www.coindesk.com/arc/outbou",
+    "[01:02:21] XRP: 0 headlines from the last 36 h",
+    "[01:02:21] FACTS\nBitcoin (BTC), daily candle for Saturday 19 December (UTC), data: Twelve Data\nclose $47,077, +2.9% on the day (up $1,335)\nopen $45,742, high $47,478, low $45,712, range $1,766 (0.7x a normal day's range), closed near the middle of its range\n7-day change: -1.2%\n30-day change: -24.1%\n20-day average: $48,607 (price is below it)\n50-day average: $60,295 (price is below it)\n200-day average: $68,956 (price is below it)\nRSI (14-day): 38, neutral\ntrend: downtrend: price below the 50-day and 200-day averages, and the 20-day average is falling\nnearest support is 13.3% below the close\nnea",
+    "[01:02:21] HEADLINES BTC\n- BTC price at 8 PM EST on Dec 19, 2026 (Robinhood, 20 Dec 00:08 UTC)\n- Bitcoin Eyes $50K as Whales Buy $2B Worth BTC (Cryptonews.net, 19 Dec 23:28 UTC)\n- Bitcoin Fear and Greed Index Hits a 10-Year Low as Investors Capitulate (Coinpaper, 19 Dec 23:20 UTC)\n- McGlone Doubles Down on $10K Bitcoin Crash Call for 2027 (Bitcoin News, 19 Dec 23:16 UTC)\n- Bitcoin Options Market Reveals the Odds of a $100,000 Recovery in 2027 (Coinpaper, 19 Dec 23:04 UTC)\n- Bitcoin Faces 2027 With Rate Hikes and Fund Outflows Against Fixed Supply and Corporate Buying (PrimeXBT, 19 Dec 23:01 UT",
+    "[01:02:21] HEADLINES ETH\n- Ethereum Specifications Set January 26, 2027 for Glamsterdam Mainnet Activation (WEEX, 19 Dec 23:31 UTC)\n- ETH price at 6 PM EST on Dec 19, 2026 (Robinhood, 19 Dec 22:04 UTC)\n- Ethereum trends higher amid US Federal Reserve rate guidance and limited risk appetite (Traders Union, 19 Dec 21:51 UTC)",
+    "[01:02:21] HEADLINES SOL\n- Solana Price Outlook as Cup and Handle Breakout Gains Momentum: Is $80 Next? (Cryptonews.net, 19 Dec 23:31 UTC)\n- Solana Growth Story Strengthens as Technical Signals Hint at a Possible Market Bottom (Coinpedia, 19 Dec 16:15 UTC)\n- Solana price on 19 Dec at 6:30 am ET Prediction & Odds - Solana (OG Prediction Markets, 19 Dec 11:30 UTC)",
+    "[01:02:21] HEADLINES XRP\n- (no headlines found)",
+    "[01:02:21] Upcoming high-impact US events (next 3 days): 0",
+    "[01:02:21] UPCOMING EVENTS\n- (no high-impact US events in the next few days)",
+    "[01:04:43] Script OK: 'Bitcoin Bounces to $47K, But Downtrend Looms', 114 words, attempt 1",
+    "[01:04:43] SCRIPT\n[price/BTC] Bitcoin rebounded 2.9% yesterday, climbing back over $47,000.\n[intro/None] Welcome to Overnight Charts: yesterday's charts, the news that moved them, and what's next.\n[candles/BTC] It closed at $47,077 after reaching a high of $47,478, settling near the middle of its range.\n[news/BTC] Cryptonews.net reported that whales bought $2B worth of Bitcoin, offering some fresh relief.\n[candles/BTC] Still, the bigger chart tells a much more cautious story.\n[averages/BTC] Bitcoin sits in a downtrend below its falling 20-day, 50-day, and 200-day moving averages.\n[rsi/BTC] Mom",
+    "[01:05:38] Voice: Gemini gemini-3.8-flash-tts (Sadaltager)",
+    "[01:05:50] Gemini voice: trimmed extra speech ('You are a friendly, sharp market presenter, talking to one v' at the start, 285 words at the end)",
+    "[01:05:50] Gemini voice: word timings matched 88% of the script",
+    "[01:05:50] Voice ending given room to breathe: 2.0s of pauses added, last quarter 2.5 -> 2.2 words/s (opening 2.1); the voice itself is not stretched",
+    "[01:05:51] Voice pauses tightened: 2 cut, 0.7s shorter",
+    "[01:06:46] Video built: final.mp4, 70.4s, 11 scenes, voice Gemini gemini-3.8-flash-tts (Sadaltager)",
+    "[01:06:50] Buffer channels found: instagram, tiktok, youtube",
+    "[01:06:51]   tiktok: drafted (6b272a2bba690c34a10f76ab)",
+    "[01:06:51]   youtube: drafted (6b272a2b8853afb10bfa6e43)",
+    "[01:06:51]   instagram: drafted (6b272a2bcdca2b4c2a4e6dca)"
+  ]
+}
