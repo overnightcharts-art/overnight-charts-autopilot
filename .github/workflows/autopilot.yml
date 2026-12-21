@@ -3,20 +3,19 @@ name: Overnight Charts Autopilot
 on:
   schedule:
     # Times are UTC. Crypto days close at 00:00 UTC; gold's session closes ~22:00 UTC (Mon-Fri).
-    - cron: "17 0 * * *"      # crypto recap of yesterday  (11:17 am Sydney / 7:17 pm New York)
-    - cron: "47 0 * * 2-6"    # gold recap of yesterday, Tue-Sat (covers Mon-Fri sessions)
+    - cron: "23 0 * * *"      # all of yesterday's videos: crypto + gold (Tue-Sat) for TikTok/Instagram, the combined one for YouTube
   workflow_dispatch:
     inputs:
       video:
         description: "Which video"
         type: choice
-        default: crypto
-        options: [crypto, gold, all]
+        default: all
+        options: [all, crypto, gold, daily]
       mode:
-        description: "post = make and post, test = make only (download it from the run), data = facts only"
+        description: "test = make only (download from the run), review = make + hold for approval, approve = post what review made, post = make and post, data = facts only"
         type: choice
-        default: test
-        options: [test, post, data]
+        default: review
+        options: [review, approve, test, post, data]
 
 permissions:
   contents: write             # to save history and host videos on the media branch
@@ -29,7 +28,7 @@ concurrency:
 jobs:
   make-and-post:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -65,11 +64,13 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          VIDEO="${{ github.event.inputs.video || 'crypto' }}"
+          VIDEO="${{ github.event.inputs.video || 'all' }}"
           MODE="${{ github.event.inputs.mode || 'post' }}"
-          if [ "${{ github.event.schedule }}" = "47 0 * * 2-6" ]; then VIDEO=gold; fi
           ARGS="--video $VIDEO"
           if [ "$MODE" = "test" ]; then ARGS="$ARGS --dry-run"; fi
+          if [ "$MODE" = "review" ]; then ARGS="$ARGS --review"; fi
+          if [ "$MODE" = "approve" ]; then ARGS="--approve"; fi
+          if [ -n "${{ github.event.schedule }}" ]; then ARGS="--video all --scheduled"; fi
           if [ "$MODE" = "data" ]; then ARGS="$ARGS --data-only"; fi
           python -m src.main $ARGS
       - name: Save finished videos (downloadable for 7 days)
