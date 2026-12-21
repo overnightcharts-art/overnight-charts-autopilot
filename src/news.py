@@ -115,3 +115,28 @@ def events_text(events: list[dict]) -> str:
                                       f"previous {e['previous']}" if e["previous"] else "") if x)
         lines.append(f"- US {e['title']}: {e['time']:%A %d %b, %H:%M} UTC" + (f" ({extra})" if extra else ""))
     return "\n".join(lines) or "- (no high-impact US events in the next few days)"
+
+
+def fear_greed() -> dict | None:
+    """The Crypto Fear & Greed Index (alternative.me, free, no key): today, a week ago, a month ago."""
+    try:
+        r = requests.get("https://api.alternative.me/fng/", params={"limit": 31}, headers=UA, timeout=20).json()
+        d = r["data"]
+        pick = lambda i: {"value": int(d[i]["value"]), "label": d[i]["value_classification"]}  # noqa: E731
+        out = {"now": pick(0), "week": pick(7) if len(d) > 7 else None, "month": pick(30) if len(d) > 30 else None}
+        log(f"Fear & Greed: {out['now']['value']} ({out['now']['label']})")
+        return out
+    except Exception as e:  # noqa: BLE001
+        log(f"Fear & Greed index skipped: {str(e)[:100]}")
+        return None
+
+
+def fear_greed_text(fg: dict | None) -> str:
+    if not fg:
+        return ""
+    s = f"Crypto Fear & Greed Index (0 = extreme fear, 100 = extreme greed): {fg['now']['value']} ({fg['now']['label']})"
+    if fg.get("week"):
+        s += f"; a week ago {fg['week']['value']} ({fg['week']['label']})"
+    if fg.get("month"):
+        s += f"; a month ago {fg['month']['value']} ({fg['month']['label']})"
+    return s

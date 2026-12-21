@@ -110,8 +110,9 @@ def post_facebook(short: dict, url: str, cfg: dict) -> str:
 
 def post_everywhere(short: dict, url: str, cfg: dict) -> dict:
     results = {}
+    only = short.get("platforms")                  # a video can be meant for some platforms only
     for platform, route in cfg["platforms"].items():
-        if route == "off":
+        if route == "off" or (only and platform not in only):
             continue
         try:
             if route == "graph" and platform == "facebook":

@@ -17,6 +17,23 @@ SCENES = """Scene types (pick the one that shows what the sentence says):
   "board"    - every asset in today's list side by side with its day change (multi-asset videos)
   "watch"    - two arrows from the price: up to the resistance, down to the support (the what-to-watch part)
   "event"    - the upcoming-events card (use for a sentence about a scheduled event coming up)
+  "weekly"   - weekly candlestick chart of the last 26 weeks (the bigger picture, weekly streaks, 1-year high/low)
+  "macd"     - MACD panel under the price (momentum: MACD vs signal line, histogram growing or shrinking)
+  "fib"      - Fibonacci retracement levels of the 90-day swing drawn on the chart
+  "scenario" - two cards: the bull case (IF it closes above X) and the bear case (IF it closes below Y)
+  "sentiment"- Crypto Fear & Greed gauge, today vs a week ago (crypto only, only if the index is in the facts)
+  "alts"     - Ethereum, Solana and XRP side by side: price, day change and nearest support/resistance (crypto)
+  "versus"   - Bitcoin vs gold: their last 60 days rebased to the same start, plus the correlation (only when
+               both are in the facts)
+  "structure"  - swing points labelled HH/HL/LH/LL and any break of structure (BOS) or change of character (CHoCH)
+  "pattern"    - the chart pattern and/or trendlines drawn on the chart (double top/bottom, triangle, wedge, channel)
+  "divergence" - price vs RSI or MACD with the divergence lines drawn (only if a divergence is in the facts)
+  "confluence" - the confluence zones shaded on the chart, with how many levels stack in each
+  "volume"     - the 90-day volume profile with the point of control (crypto; only if it is in the facts)
+  "liquidity"  - fair value gaps shaded and/or yesterday's liquidity sweep marked
+  "candle"     - the last few candles up close with yesterday's candlestick signal boxed
+  "scorecard"  - bullish vs bearish signal count with the list of signals
+  "section"  - a big title card that opens a new part of the video; give "title" (2-3 words, e.g. "NOW: GOLD")
 Every scene also names "asset": the symbol it shows (e.g. "BTC")."""
 
 PROMPT = """You write the script of a daily market recap Short/Reel for the channel {channel}.
@@ -36,33 +53,7 @@ TIMING: the candles are for {day} (UTC). The viewer watches this the next day, s
 
 Write a {min_words} to {max_words} word voiceover script (this count covers YOUR generated sentences only, before
 the automatic intro/outro are added; target total video length ~{seconds} seconds) as JSON.
-Structure:
-1. HOOK (sentence 1, under 12 words): the single most striking fact of the day, with its number
-   (a break of a level, a new high or low, a big move, an unusual squeeze), said so a holder feels it matters
-   to them, e.g. "Bitcoin just jumped 2% off its lows, but the real test is $51,100." or "Gold just closed above
-   a level it failed at three times." Lead with what actually happened (the move, a break, a new high or low).
-   Name a support or resistance level in the hook only if it is within 3% of the close (see "nearest support/
-   resistance is X% below/above"). Urgent but true: no "crash", "collapse" or "explode" unless the facts show a move that big.
-   Never open with a greeting or the date.
-   (A short channel intro is added automatically right after your hook, so never greet the viewer or
-   introduce the channel yourself.)
-2. WHAT HAPPENED: the close, the day's change, the high and low, how it closed, in plain words.
-3. WHY: the news behind it, only from the headlines above, attributed ("CoinDesk reported...", "reports
-   said..."). If no headline explains the move, say the move came without a clear headline. Never invent news,
-   causes, quotes, people or numbers.
-   Then ONE short bridge sentence that raises the stakes before the chart, e.g. "But here's the thing: the chart
-   tells a bigger story." (only if it is true to the facts that follow).
-4. THE CHART: the trend, the moving averages, RSI, and any level that broke or held, explained simply
-   (say what support/resistance/RSI mean in a few words the first time).
-5. COMING UP: if the scheduled events list has one, name the most important one and its day in one sentence,
-   and say in plain words how releases like it usually affect {topic} (e.g. through the dollar and interest
-   rates), without predicting the result. Skip this part if the list is empty.
-6. WHAT TO WATCH: the levels from the "watch" lines, as IF-THEN conditions ("if it closes above X... if it
-   loses Y..."). Never predict, never give targets as expectations, never say buy, sell, long, short, entry,
-   take profit, "should", "will reach" or "guaranteed".
-7. LAST SENTENCE exactly: "{closing}"
-   (A line promising deeper analysis and a question asking which {ask} viewers want analysed next are added
-   automatically just before it, so don't write your own call to action or comment question.)
+{structure}
 Rules:
 - Numbers & rounding: Always write numbers as digits with $ and commas (never spell numbers out as words, and
   never use shorthand like "forty-three eight"). For large prices over $1,000, you may round naturally the way a
@@ -85,7 +76,73 @@ Return only JSON:
   "caption": "1-2 sentence post caption, ending by asking which {ask} viewers want analysed next (answer in the comments)",
   "hashtags": ["5 to 8 relevant hashtags without #"]}}"""
 
-BANNED = re.compile(r"\b(buy|sell|buying|selling|long|short|entry|take profit|stop loss|should|will reach|"
+STRUCTURE_SINGLE = """Structure (an in-depth breakdown; every part uses only the facts above):
+1. HOOK (sentence 1, under 12 words): the single most striking fact of the day, with its number
+   (a break of a level, a new high or low, a big move, an unusual squeeze), said so a holder feels it matters
+   to them, e.g. "Bitcoin just jumped 2% off its lows, but the real test is $51,100." Lead with what actually
+   happened. Name a support or resistance level in the hook only if it is within 3% of the close (see "nearest
+   support/resistance is X% below/above"). Urgent but true: no "crash", "collapse" or "explode" unless the facts
+   show a move that big. Never open with a greeting or the date. (A short channel intro is added automatically
+   right after your hook, so never greet the viewer or introduce the channel yourself.)
+2. WHAT HAPPENED: the close, the day's change, the high and low, how it closed, and the range or volume versus
+   normal when it stands out.
+3. WHY: the news behind it, only from the headlines above, attributed ("CoinDesk reported..."). If no headline
+   explains the move, say the move came without a clear headline. Never invent news, causes, quotes or people.
+   Then ONE short bridge sentence that raises the stakes, e.g. "But here's the thing: the chart tells a bigger story."
+4. THE BIGGER PICTURE: the trend and moving averages, the weekly picture (weekly close, streak) and how far it is
+   from its 1-year high or low.
+5. MOMENTUM: RSI and MACD together in plain words (what each says, whether they agree), and the Bollinger Bands
+   if price is stretched. Explain each term in a few words the first time.
+6. THE SETUP (the heart of the video, about a third of the words): walk through the "SETUP ANALYSIS" lines the way
+   a pro trader reads a chart, one idea per sentence, each on its scene: the market structure (and any BOS or
+   CHoCH), any divergence, the chart pattern or trendlines, yesterday's candlestick signal, any liquidity sweep or
+   unfilled fair value gap, the volume point of control, and the strongest confluence zone (name what stacks up
+   there and why that matters). Skip what is not in the facts or adds nothing; finish with the signal scorecard
+   (how many bullish vs bearish signals). Explain each term in a few plain words the first time.
+   Also mention the nearest Fibonacci level here if it is part of a confluence zone.
+7. {section_extra}
+8. COMING UP: if the scheduled events list has one, name the most important one and its day in one sentence and
+   say in plain words how releases like it usually affect {topic}, without predicting the result. Skip if empty.
+9. SCENARIOS: the bull case and the bear case as IF-THEN conditions from the "watch" lines ("if it closes above
+   X, the next level is Y; if it loses Z, ..."). Never predict, never give targets as expectations, never say buy,
+   sell, long, short, entry, take profit, "should", "will reach" or "guaranteed".
+10. LAST SENTENCE exactly: "{closing}"
+   (A line promising deeper analysis and a question asking which {ask} viewers want analysed next are added
+   automatically just before it, so don't write your own call to action or comment question.)"""
+
+STRUCTURE_COMBINED = """Structure (the full daily breakdown of BOTH markets, in this order; every part uses only the facts above):
+1. HOOK (sentence 1, under 12 words): the single most striking fact across crypto and gold, with its number,
+   e.g. "Bitcoin fell 2% while gold quietly hit a 30-day high." Lead with what actually happened. Urgent but
+   true. Never open with a greeting or the date. (A short channel intro is added automatically right after your
+   hook, so never greet the viewer or introduce the channel yourself.)
+PART 1, CRYPTO (about 55% of the words; keep every sentence tight, there is a lot to cover):
+2. Bitcoin: what happened (close, change, high and low, how it closed), the news behind it (only from the
+   headlines, attributed), then the bigger picture (trend, averages, weekly picture), momentum (RSI and MACD in
+   plain words), then Bitcoin's SETUP from its "SETUP ANALYSIS" lines: the 3 or 4 most important of market
+   structure, divergence, chart pattern or trendlines, candlestick signal, liquidity sweep or fair value gap, and the
+   strongest confluence zone, each on its scene, then its signal scorecard. Explain each term briefly the first time.
+3. Crypto sentiment: the Fear & Greed Index and how it changed since last week (if in the facts).
+4. The altcoins: one "alts" sentence on Ethereum, Solana and XRP (who led, who lagged), and one more only if one
+   broke a level or moved more than 5%.
+PART 2, GOLD (about 30% of the words):
+5. Open with ONE short "section" sentence such as "Now, gold." (scene "section", title "NOW: GOLD").
+6. Gold: what happened, the news behind it (dollar, rates, inflation or the Fed explained in one sentence when a
+   headline is about them), the trend and momentum, then gold's 2 or 3 most important SETUP points (structure,
+   pattern, divergence, candle signal or confluence zone) and its scorecard in one sentence. If the facts note the market was closed
+   after that day, say it's the latest session (e.g. "Friday's session").
+PART 3, THE BIG PICTURE:
+7. Bitcoin vs gold: how they performed against each other over 7 and 30 days and what the correlation says,
+   in plain words (scene "versus").
+8. COMING UP: the most important scheduled event and its day, and how releases like it usually move crypto and
+   gold, without predicting the result. Skip if the list is empty.
+9. SCENARIOS: Bitcoin's bull and bear case, then gold's, as IF-THEN conditions from the "watch" lines (scene
+   "scenario" with asset BTC, then XAU). Never predict, never give targets as expectations, never say buy, sell,
+   long, short, entry, take profit, "should", "will reach" or "guaranteed".
+10. LAST SENTENCE exactly: "{closing}"
+   (A line promising deeper analysis and a question asking which {ask} viewers want analysed next are added
+   automatically just before it, so don't write your own call to action or comment question.)"""
+
+BANNED = re.compile(r"\b(buy|sell|buying|selling|go long|go short|going long|going short|long position|short position|entry|take profit|stop loss|should|will reach|"
                     r"guarantee\w*|moon|to the moon|100x|not financial advice)\b", re.I)
 
 
@@ -140,7 +197,7 @@ def add_channel_lines(script: dict, cfg: dict, video: dict, day: str) -> dict:
     ch = cfg["channel"]
     ask = video.get("ask", "coin")
     sents = script["sentences"]
-    intro = _pick(ch.get("intro_lines") or [], day + "i")
+    intro = _pick(video.get("intro_lines") or ch.get("intro_lines") or [], day + "i")
     outro = _pick(ch.get("outro_lines") or [], day + "o") or []
     if isinstance(outro, str):
         outro = [outro]
@@ -164,9 +221,11 @@ def write(cfg: dict, video: dict, facts: list[dict], news: dict[str, list[dict]]
         or "(no headlines found today)"
     from .news import events_text
     ev_text = events_text(events or [])
-    prompt = PROMPT.format(channel=ch["name"], events=ev_text, ask=video.get("ask", "coin"), video_name=video["name"], topic=video.get("topic", "markets"),
+    structure = STRUCTURE_COMBINED if video.get("style") == "combined" else STRUCTURE_SINGLE
+    structure = structure.replace("{section_extra}", video.get("section_extra", "(skip this part)"))
+    prompt = PROMPT.replace("{structure}", structure).format(channel=ch["name"], events=ev_text, ask=video.get("ask", "coin"), video_name=video["name"], topic=video.get("topic", "markets"),
                            facts=facts_text, news=news_text, min_words=video["min_words"], max_words=video["max_words"],
-                           seconds=round((video["max_words"] + 35) / 2.4), closing=closing, extra=video.get("extra", ""),
+                           seconds=round((video["max_words"] + 40) / 2.1), closing=closing, extra=video.get("extra", ""),
                            scenes=SCENES, day=facts[0]["day"])
     allowed = facts_text + "\n" + news_text + "\n" + ev_text
     feedback = ""

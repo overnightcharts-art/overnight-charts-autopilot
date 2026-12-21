@@ -28,6 +28,14 @@ def build(cfg: dict, video: dict, script: dict, facts: dict[str, dict], ctx: dic
     sents = [s["text"] for s in script["sentences"]]
     voice = job / "voice.mp3"
     words = tts.speak(" ".join(sents), voice, cfg)
+    cap = float(video.get("max_seconds") or 0)
+    if cap and duration(voice) + 0.8 > cap:          # YouTube Shorts stop at 3 minutes: a gentle speed-up, at most 7%
+        speed = min((duration(voice) + 0.8) / (cap - 0.3), 1.07)
+        tmp = job / "voice_fast.mp3"
+        run(["ffmpeg", "-v", "error", "-y", "-i", str(voice), "-filter:a", f"atempo={speed:.4f}", str(tmp)])
+        tmp.replace(voice)
+        words = [dict(w, start=float(w["start"]) / speed, end=float(w["end"]) / speed) for w in words]
+        log(f"Voice sped up {(speed - 1) * 100:.1f}% to stay under {cap:.0f}s")
     total = duration(voice) + 0.8
     starts = _sentence_starts(sents, words) + [total]
     lead = facts[video["lead"]]
@@ -36,13 +44,18 @@ def build(cfg: dict, video: dict, script: dict, facts: dict[str, dict], ctx: dic
         sc = s.get("scene") or {}
         f = facts.get(str(sc.get("asset", "")).upper().replace("XAUUSD", "XAU").replace("GOLD", "XAU"), lead)
         kind = sc.get("type", "candles")
-        if kind not in ("price", "candles", "levels", "averages", "rsi", "news", "board", "watch", "intro", "outro", "event"):
+        if kind not in ("price", "candles", "levels", "averages", "rsi", "news", "board", "watch", "intro", "outro",
+                        "event", *render.NEW_KINDS):
+            kind = "candles"
+        if kind in render.NEW_KINDS and not render.scene_ok(kind, f, ctx):
             kind = "candles"
         if kind == "board" and len(ctx.get("board", [])) < 2:
             kind = "outro" if s.get("fixed") else "candles"
         if kind == "event" and not ctx.get("events"):
             kind = "candles"
         c = dict(ctx)
+        if kind == "section":
+            c["section_title"] = sc.get("title") or s["text"].rstrip(".!").upper()[:24]
         if kind == "news":
             try:
                 c["headline"] = script["headlines"][int(sc.get("headline", 1)) - 1]

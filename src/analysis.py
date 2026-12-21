@@ -59,6 +59,80 @@ def _levels(rows: list[dict], atr: float, lookback: int = 150, w: int = 4) -> li
     return out
 
 
+def _ema(c: list[float], n: int) -> list[float]:
+    k, out = 2 / (n + 1), []
+    for i, v in enumerate(c):
+        out.append(v if i == 0 else v * k + out[-1] * (1 - k))
+    return out
+
+
+def macd_series(c: list[float]) -> tuple[list[float], list[float]]:
+    """MACD line (12-26 EMA) and its 9-day signal line."""
+    e12, e26 = _ema(c, 12), _ema(c, 26)
+    line = [a - b for a, b in zip(e12, e26)]
+    return line, _ema(line, 9)
+
+
+def weekly(rows: list[dict]) -> list[dict]:
+    """Daily candles grouped into ISO weeks (Monday-Sunday), oldest first."""
+    out: dict = {}
+    for r in rows:
+        y, w, _ = dt.date.fromisoformat(r["t"]).isocalendar()
+        k = (y, w)
+        if k not in out:
+            out[k] = {"t": r["t"], "o": r["o"], "h": r["h"], "l": r["l"], "c": r["c"], "v": r["v"], "days": 1}
+        else:
+            b = out[k]
+            b.update(h=max(b["h"], r["h"]), l=min(b["l"], r["l"]), c=r["c"], v=b["v"] + r["v"], days=b["days"] + 1)
+    return list(out.values())
+
+
+def fib_levels(rows: list[dict], n: int = 90) -> dict:
+    """Fibonacci retracement of the biggest swing of the last n days (from its high to its low, or back)."""
+    win = rows[-n:]
+    hi_i = max(range(len(win)), key=lambda i: win[i]["h"])
+    lo_i = min(range(len(win)), key=lambda i: win[i]["l"])
+    hi, lo = win[hi_i]["h"], win[lo_i]["l"]
+    down = hi_i < lo_i                      # the swing went down (high first): retracements measure a bounce
+    lv = {r: (lo + (hi - lo) * r) if down else (hi - (hi - lo) * r) for r in (0.236, 0.382, 0.5, 0.618, 0.786)}
+    return {"high": hi, "low": lo, "down": down, "levels": lv, "high_date": win[hi_i]["t"], "low_date": win[lo_i]["t"]}
+
+
+def correlation(a: list[dict], b: list[dict], n: int = 30) -> float | None:
+    """Correlation of daily % moves over the last n days both markets traded."""
+    ca = {r["t"]: r["c"] for r in a}
+    cb = {r["t"]: r["c"] for r in b}
+    days = sorted(set(ca) & set(cb))
+    ra, rb = [], []
+    for d0, d1 in zip(days, days[1:]):
+        ra.append(ca[d1] / ca[d0] - 1)
+        rb.append(cb[d1] / cb[d0] - 1)
+    ra, rb = ra[-n:], rb[-n:]
+    if len(ra) < 15:
+        return None
+    ma, mb = sum(ra) / len(ra), sum(rb) / len(rb)
+    cov = sum((x - ma) * (y - mb) for x, y in zip(ra, rb))
+    va, vb = sum((x - ma) ** 2 for x in ra), sum((y - mb) ** 2 for y in rb)
+    return cov / math.sqrt(va * vb) if va and vb else None
+
+
+def cross_facts(btc: dict, gold: dict) -> list[str]:
+    """Bitcoin vs gold: how they moved against each other (for the combined video)."""
+    out = []
+    for n in (7, 30):
+        a, b = btc.get(f"change_{n}d"), gold.get(f"change_{n}d")
+        if a and b:
+            lead = "Bitcoin" if float(a.rstrip("%")) > float(b.rstrip("%")) else "gold"
+            out.append(f"{n}-day performance: Bitcoin {a}, gold {b} ({lead} did better)")
+    r = correlation(btc["_rows"], gold["_rows"], 30)
+    if r is not None:
+        word = ("moving together strongly" if r > 0.6 else "moving loosely together" if r > 0.25
+                else "moving in opposite directions" if r < -0.25 else "moving mostly independently")
+        out.append(f"30-day correlation of daily moves between Bitcoin and gold: {r:.2f} ({word}; 1 = in step, "
+                   f"-1 = opposite, 0 = unrelated)")
+    return out
+
+
 def _since(rows: list[dict], value: float, higher: bool) -> str | None:
     """Last date before yesterday with a close at least as high (or low) as `value`."""
     for r in reversed(rows[:-1]):
@@ -166,6 +240,62 @@ def analyse(asset: dict, rows: list[dict], source: str) -> dict:
         watch.append(f"a daily close below {money(sup[0]['price'])} would lose the nearest support"
                      + (f"; the next level below is {nxt}" if nxt else ""))
     f["watch"] = watch
+    # ---- deeper analysis ----
+    ml, sg = macd_series(c)
+    f["macd"] = {"line": ml[-1], "signal": sg[-1], "hist": ml[-1] - sg[-1], "hist_prev": ml[-2] - sg[-2]}
+    hist_txt = "above" if ml[-1] > sg[-1] else "below"
+    grow = abs(ml[-1] - sg[-1]) > abs(ml[-2] - sg[-2])
+    f["macd_note"] = (f"MACD is {hist_txt} its signal line ({'bullish' if ml[-1] > sg[-1] else 'bearish'} momentum), "
+                      f"and the gap is {'widening' if grow else 'narrowing'}"
+                      + ("; the MACD line is below zero, so the bigger momentum is still down" if ml[-1] < 0
+                         else "; the MACD line is above zero, so the bigger momentum is up"))
+    for k in range(1, 6):
+        a0, a1 = ml[-k - 1] - sg[-k - 1], ml[-k] - sg[-k]
+        if a0 <= 0 < a1 or a0 >= 0 > a1:
+            f["macd_cross"] = (f"MACD crossed {'above' if a1 > 0 else 'below'} its signal line {k} day"
+                               f"{'s' if k > 1 else ''} ago ({'a bullish' if a1 > 0 else 'a bearish'} momentum signal)")
+            break
+    if len(c) >= 20:
+        m20 = sum(c[-20:]) / 20
+        sd = math.sqrt(sum((x - m20) ** 2 for x in c[-20:]) / 20)
+        up_b, lo_b = m20 + 2 * sd, m20 - 2 * sd
+        f["bands"] = {"upper": money(up_b), "lower": money(lo_b)}
+        pb = (c[-1] - lo_b) / (up_b - lo_b) if up_b > lo_b else 0.5
+        f["bands_note"] = ("closed above the upper Bollinger Band (stretched to the upside)" if pb > 1 else
+                           "closed below the lower Bollinger Band (stretched to the downside)" if pb < 0 else
+                           "near the upper Bollinger Band" if pb > 0.8 else "near the lower Bollinger Band" if pb < 0.2
+                           else "inside the middle of its Bollinger Bands")
+    fb = fib_levels(rows, 90)
+    f["_fib"] = fb
+    near = min(fb["levels"].items(), key=lambda kv: abs(kv[1] - c[-1]))
+    f["fib"] = {f"{r * 100:.1f}%": money(v) for r, v in fb["levels"].items()}
+    f["fib_note"] = (f"the 90-day swing ran {'down' if fb['down'] else 'up'} from {money(fb['high'] if fb['down'] else fb['low'])} "
+                     f"to {money(fb['low'] if fb['down'] else fb['high'])}; the nearest Fibonacci retracement level is "
+                     f"{near[0] * 100:.1f}% at {money(near[1])}, "
+                     f"{abs(c[-1] / near[1] - 1) * 100:.1f}% {'below' if near[1] < c[-1] else 'above'} the close")
+    wk = weekly(rows)
+    if len(wk) >= 6:
+        last_full = wk[-1] if wk[-1]["days"] >= 7 or f.get("kind") != "crypto" else wk[-2]
+        prev_w = wk[wk.index(last_full) - 1]
+        f["_weekly"] = wk[-26:]
+        streak, d = 0, None
+        for b in reversed(wk[:wk.index(last_full) + 1]):
+            u = b["c"] >= b["o"]
+            if d is None:
+                d = u
+            if u != d:
+                break
+            streak += 1
+        f["weekly_note"] = (f"last full week closed at {money(last_full['c'])}, {pct((last_full['c'] / prev_w['c'] - 1) * 100)} "
+                            f"on the week; {streak} {'green' if d else 'red'} week{'s' if streak > 1 else ''} in a row")
+    hi365 = max(r["h"] for r in rows[-365:])
+    lo365 = min(r["l"] for r in rows[-365:])
+    f["from_high"] = f"{(1 - c[-1] / hi365) * 100:.1f}% below its 1-year high of {money(hi365)}"
+    f["from_low"] = f"{(c[-1] / lo365 - 1) * 100:.1f}% above its 1-year low of {money(lo365)}"
+    f["_ma_raw"] = {n: v for n, v in sma.items() if v}
+    from . import setups
+    f["_setup"] = setups.detect(rows, f, atr, ml, sg)
+    f["atr_pct"] = f"an average day moves about {atr / c[-1] * 100:.1f}% (14-day average true range {money(atr)})"
     # gold trades Monday-Friday: over the weekend the latest candle is Friday's
     f["stale"] = f["kind"] != "crypto" and (dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).date() - dt.date.fromisoformat(y["t"])).days > 1
     f["_rows"] = rows
@@ -193,6 +323,20 @@ def facts_text(f: dict) -> str:
             lines.append(f"{k.replace('_', ' ')}: {f[k]}")
     if "volume_vs_avg" in f:
         lines.append(f"volume: {f['volume_vs_avg']}x its 20-day average")
+    if "macd_note" in f:
+        lines.append(f"MACD (12/26/9): {f['macd_note']}")
+    for k in ("macd_cross", "bands_note", "fib_note", "weekly_note", "from_high", "from_low", "atr_pct"):
+        if k in f:
+            lines.append(f"{k.replace('_note', '').replace('_', ' ')}: {f[k]}")
+    if "fib" in f:
+        lines.append("Fibonacci levels: " + ", ".join(f"{k} {v}" for k, v in f["fib"].items()))
+    if "bands" in f:
+        lines.append(f"Bollinger Bands (20-day): upper {f['bands']['upper']}, lower {f['bands']['lower']}")
+    for x in f.get("_extra", []):
+        lines.append(x)
+    if f.get("setup_lines"):
+        lines.append("SETUP ANALYSIS (what traders look for on this chart):")
+        lines += ["  " + x for x in f["setup_lines"]]
     lv = f.get("_levels", {})
     close = f["_rows"][-1]["c"] if f.get("_rows") else None
     if close and lv.get("support"):
