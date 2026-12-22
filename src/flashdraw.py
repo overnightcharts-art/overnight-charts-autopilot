@@ -208,6 +208,14 @@ def _head(c: C, lines: list[str], t: float, hot: int = 0, y: int = 215, still: b
         if a <= 0:
             return
         size = f.size if a >= 1 else max(int(f.size * (0.72 + 0.28 * a)), 20)
+        if still and k == hot:                                         # the opening: dark on a bright box, the first thing the eye lands on
+            fb = font("anton", int(f.size * 0.94))
+            y += 22 if k else -14
+            w = fb.getlength(x.upper()) / 2 + 34
+            c.d().rounded_rectangle((W // 2 - w, y + 2, W // 2 + w, y + int(f.size * 1.26)), radius=26, fill=HOT)
+            c.text((W // 2, y + 2 + int(f.size * 0.63)), x.upper(), fb, fill=(10, 13, 22), anchor="mm")
+            y += int(f.size * 1.36)
+            continue
         c.text((W // 2, y + (f.size - size) // 2), x.upper(), font("anton", size), fill=HOT if k == hot else TXT, anchor="ma", stroke=8)
         y += int(f.size * 1.2)
 

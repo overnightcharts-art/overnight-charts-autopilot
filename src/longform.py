@@ -126,8 +126,8 @@ Return only JSON:
  "thumb_big": "the 1 or 2 words plus price for the thumbnail, at most 12 characters, e.g. GOLD $3,620",
  "thumb_small": "at most 16 characters that add the tension and don't repeat the title, e.g. PCE DECIDES, LINE BREAKS? or 3-WEEK LOW",
  "thumb_asset": "XAU, XAG or BTC",
- "hook": "first spoken sentence, under 16 words: the most striking true fact or the sharpest version of the question. No greeting",
- "tease": "second sentence, under 22 words: what the viewer will know by the end that they don't know now. Only promise what the parts below deliver",
+ "hook": "first spoken sentence, 8 to 17 words, said the way a friend would tell you: a striking true fact that makes the listener need the next sentence. Good: 'Gold just closed at its lowest price in three weeks, and Wednesday's number could settle the argument.' / 'Everyone draws support lines. We counted how often gold's actually held.' Bad: 'Gold sits at its lowest close as Treasury yields hold above 5%.' (a news headline, no reason to stay). No greeting",
+ "tease": "second sentence, 12 to 24 words, starting with 'By the end, you'll know' and naming two concrete things the parts below deliver: a price that matters and why, a count, or what each result would mean. It is a promise about this video, not a forecast",
  "summary": "two plain sentences for the YouTube description with the words people search for (gold price, silver price, Bitcoin analysis)",
  "hashtags": ["3 to 5 hashtags without #"]}}
 
@@ -149,7 +149,7 @@ line per sentence. It is read aloud by one narrator. Read it from start to end a
 - a sentence that doesn't follow from the one before it: add the missing link in a few words;
 - three sentences in a row built the same way; headline words like "amid" or "underscores"; lines that start with a number or a list marker.
 Keep every number, level, weekday, market and source exactly as it is. Add no new facts, no advice, no prediction. Keep the length of each line about the same.
-Leave good lines alone: usually 5 to 20 lines need a change.
+Leave good lines alone: usually 5 to 20 lines need a change. Lines 1 and 2 are fixed.
 
 {script}
 
@@ -333,7 +333,7 @@ def _polish(cfg: dict, parts: list[dict], facts: str, T: dict) -> None:
             n = int(e.get("n", 0)) - 1
         except (TypeError, ValueError, AttributeError):
             continue
-        if not 0 <= n < len(flat):
+        if not 2 <= n < len(flat):                                    # hook and promise stay as they are
             continue
         new, was = re.sub(r"\s+", " ", str(e.get("text") or "")).replace("—", ", ").replace(" ,", ",").strip(), flat[n][1]["text"]
         if not new:
@@ -466,6 +466,8 @@ def write(cfg: dict, g: dict, weekday: int, recent: list[str]) -> dict:
         raw, sents = best
         cname = re.sub(r"\s+", " ", str(raw.get("chapter") or title)).strip(" .")
         parts.append({"id": pid, "chapter": cname if 3 < len(cname) <= 42 and not _problems([{"text": cname}], allowed) else title, "sentences": sents})
+        if pid == "open" and len(sents) > 2:                          # the first two lines decide who stays: they are kept as planned
+            sents[0]["text"], sents[1]["text"] = str(plan["hook"]).strip(), str(plan["tease"]).strip()
         sofar += [s["text"] for s in sents]
         log(f"  part {i + 1}/{len(order)} {pid}: {sum(len(s['text'].split()) for s in sents)} words, chapter {parts[-1]['chapter']!r}")
     _polish(cfg, parts, all_facts, T)

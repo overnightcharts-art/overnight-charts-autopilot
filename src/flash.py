@@ -83,14 +83,14 @@ def event(g):
     s, r = f["_levels"]["support"][0], f["_levels"]["resistance"][0]
     beats = [
         dict(kind="replay", rp=rp, rewind=True, head=["GOLD:", "UP OR DOWN TODAY?"], hot=1,
-             say=f"Gold: up or down today? At {ny_t} {half} New York time, the US releases {spoken}."),
+             say="Gold: up or down today?"),
         dict(kind="stat", value=float(re.sub(r"[^\d.\-]", "", e["forecast"]) or 0), fmt=(lambda v, u=re.sub(r"[\d.\-]", "", e["forecast"]): f"{v:.1f}{u}"),
              label="forecast", sub=f"last time: {e['previous']}" if e.get("previous") else "", head=[label, f"{e['time']:%H:%M} UTC"], hot=0,
-             say=f"The forecast is {e['forecast']}" + (f", after {e['previous']} last time." if e.get("previous") else ".")),
+             say=f"At {ny_t} {half} New York time, the US releases {spoken}. The forecast is {e['forecast']}" + (f", after {e['previous']} last time." if e.get("previous") else ".")),
         dict(kind="effect", rows=[("HIGHER THAN FORECAST", D.DOWN, [("YIELDS", True), ("DOLLAR", True), ("GOLD", False)]),
                                   ("LOWER THAN FORECAST", D.UP, [("YIELDS", False), ("DOLLAR", False), ("GOLD", True)])],
              head=["WHAT USUALLY", "HAPPENS FIRST"], hot=1,
-             say="A higher number usually lifts yields and the dollar, and that weighs on gold. A lower one usually does the opposite."),
+             say="Higher usually lifts yields and the dollar, and that weighs on gold. Lower usually does the opposite."),
         dict(kind="replay", rp=rp, hold=True, levels=[(s, money(s), D.UP, 0.5), (r, money(r), D.DOWN, 1.5)], head=["THE TWO LINES", "TO WATCH"], hot=1,
              say=f"The lines to watch are {money(s)} below, and {money(r)} above."),
         dict(_poll(rp, ask="COMMENT BEFORE THE NUMBER"), head=["UP OR DOWN?", "CALL IT NOW"], hot=0, say="So, up or down? Call it before the number drops."),
@@ -159,17 +159,17 @@ def cycle(g):
         return None
     base = dict(kind="lines", xr=(0, 520), yr=(-92, 2), ticks=[0, -20, -40, -60, -80], fmt=lambda v: f"{v:.0f}%")
     late = now > max(info[0]["day"], info[1]["day"])
-    say_now = f"This time, the deepest point so far is {_k(info[2]['fall'])}, on day {info[2]['day']}."
+    say_now = f"This time, {_k(info[2]['fall'])} so far."
     beats = [
-        dict(base, series=[S[2]], rewind=True, speed=0.85, tags=False, head=[f"DAY {now}", "OF BITCOIN'S CRASH"], hot=0, **{"from": 0.1},
-             say=f"This is day {now} of Bitcoin's crash. " + _var(g, "cycle", ["Look at where the last two ended.", "Now compare it with the last two."])),
+        dict(base, series=[dict(S[0], full=True, w=4), dict(S[1], full=True, w=4), S[2]], rewind=True, speed=0.85, tags=False, **{"from": 0.1},
+             marks=[(info[0]["day"], -info[0]["fall"], f"2018: DAY {info[0]['day']}", BLUE, -9, False), (info[1]["day"], -info[1]["fall"], f"2022: DAY {info[1]['day']}", (196, 150, 255), -9, True)],
+             head=(["THE LAST TWO WERE OVER", f"THIS IS DAY {now}"] if late else ["BITCOIN'S CRASH:", f"THIS IS DAY {now}"]), hot=1,
+             say=f"Bitcoin's last two crashes ended on day {info[0]['day']}, and day {info[1]['day']}. This is day {now}."),
         dict(base, series=[S[0], dict(S[2], full=True)], speed=0.7, marks=[(info[0]["day"], -info[0]["fall"], f"DAY {info[0]['day']}: -{_k(info[0]['fall'])}", BLUE, None, False)],
-             head=["2018: THE LOW", f"CAME ON DAY {info[0]['day']}"], hot=1,
-             say=f"In 2018, the low came on day {info[0]['day']}, after a fall of {_k(info[0]['fall'])}."),
+             head=["2018: IT FELL", _k(info[0]["fall"])], hot=1, say=f"In 2018, it fell {_k(info[0]['fall'])}."),
         dict(base, series=[dict(S[0], full=True, w=3), S[1], dict(S[2], full=True)], speed=0.7,
              marks=[(info[1]["day"], -info[1]["fall"], f"DAY {info[1]['day']}: -{_k(info[1]['fall'])}", (196, 150, 255), None, False)],
-             head=(["2022: ALMOST", f"THE SAME. DAY {info[1]['day']}"] if abs(info[0]["day"] - info[1]["day"]) < 30 else ["2022: THE LOW", f"CAME ON DAY {info[1]['day']}"]), hot=1,
-             say=f"In 2022, it came on day {info[1]['day']}, after {_k(info[1]['fall'])}."),
+             head=["2022: IT FELL", _k(info[1]["fall"])], hot=1, say=f"In 2022, {_k(info[1]['fall'])}."),
         dict(base, series=[dict(S[0], full=True, w=3), dict(S[1], full=True, w=3), dict(S[2], full=True)],
              tags=False, marks=[(info[2]["day"], -info[2]["fall"], f"DAY {info[2]['day']}: -{_k(info[2]['fall'])}", ORANGE, 0.3, True)],
              head=["THIS TIME:", f"-{_k(info[2]['fall'])} SO FAR"], hot=1, say=say_now),
@@ -235,8 +235,11 @@ def _level(g, sym):
         return None
     rp = _replay(f)
     N = n[0].upper() + n[1:]
+    s2 = next((v for v in f["_levels"]["support"][1:] if 3 < (1 - v / s) * 100 < 15), None)
     beats = [
-        dict(kind="replay", rp=rp, rewind=True, head=[f"{n} IS {_pc(dn)}", "ABOVE THIS LINE"], hot=0, levels=[(s, money(s), D.UP, -9)],
+        dict(kind="replay", rp=rp, rewind=True, head=[f"IF {n} BREAKS THIS", f"THE NEXT LINE IS {money(s2)}"], hot=1, levels=[(s, money(s), D.UP, -9), (s2, money(s2), D.DOWN, -9)],
+             say=f"If {n} breaks {money(s)}, the next line on our chart is all the way down at {money(s2)}.") if s2 else
+        dict(kind="replay", rp=rp, rewind=True, head=[f"{n} IS {_pc(dn)}", "ABOVE THIS LINE"], hot=1, levels=[(s, money(s), D.UP, -9)],
              say=f"{N} is {_pc(dn)} above the line that matters most right now. That line is {money(s)}."),
         dict(kind="replay", rp=rp, hold=True, zoom=(46, 100), levels=[(s, money(s), D.UP, -9)], head=["PRICE HAS TURNED", "HERE BEFORE"], hot=1,
              say=_var(g, sym, ["It's where price turned around the last time.", "Price has turned around there before."]) + " But do lines like that really work?"),
@@ -374,11 +377,11 @@ def race(g):
     step = 250 if top - low < 1500 else 500
     base = dict(kind="lines", series=S, xr=(0, xb), yr=(low - 60, top + 60), ticks=[v for v in range(0, 8001, step) if low - 60 < v < top + 60], fmt=usd, values=True, vfmt=usd, x1=640)
     worst, hue = end[::-1], {NAMES[k]: D.ACC[k] for k in ("XAU", "XAG", "BTC", "ETH")}          # one at a time, the best one last
-    full = max(end[0][0], 1000)
+    full, btc = max(end[0][0], 1000), next(v for v, n in end if n == "Bitcoin")
     rows = [(n, v / full * 92, hue[n], usd(v)) for v, n in worst]
     reveal = [dict(kind="bars", plain=True, room=len(rows), rows=rows[:i + 1], new=i, head=["WHAT'S LEFT:", f"{n} {usd(v)}"], hot=1, say=f"{n[0].upper() + n[1:]}: {usd(v)}.") for i, (v, n) in enumerate(worst)]
     beats = [
-        dict(base, rewind=True, speed=0.98, head=[f"$1,000 IN EACH", f"ON 1 JANUARY {y}"], hot=0, say=f"$1,000 in each, on the first of January {y}. Watch what's left."),
+        dict(base, rewind=True, speed=0.98, head=["$1,000 IN BITCOIN", f"IS NOW {usd(btc)}"], hot=1, say=f"$1,000 in Bitcoin on the first of January {y} is now {usd(btc)}. But what about the others?"),
         *reveal,
         dict(kind="stat", value=end[0][0], fmt=usd, col=D.UP if end[0][0] >= 1000 else D.DOWN, label=f"best of the {len(end)}: {end[0][1]}", sub=f"{(end[0][0] / 10 - 100):+.0f}%",
              head=["EVEN THE BEST ONE", "LOST MONEY"] if len(lost) == len(end) else ["THE WINNER:", end[0][1]], hot=1,

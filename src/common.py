@@ -30,7 +30,7 @@ def _scrub(text: str) -> str:
 
 def log(msg: str) -> None:
     line = _scrub(f"[{dt.datetime.now(dt.timezone.utc).replace(tzinfo=None):%H:%M:%S}] {msg}")
-    LOG_LINES.append(line[:600])
+    LOG_LINES.append(line[:16000] if " LONG " in line[:20] else line[:900])
     print(line, flush=True)
 
 

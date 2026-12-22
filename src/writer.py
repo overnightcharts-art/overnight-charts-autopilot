@@ -197,7 +197,8 @@ Report only real errors: a claim the facts contradict, a claim the facts don't s
 wrong thing (wrong asset, wrong period, wrong level), a completed period confused with one in progress, a cause
 stated as certain when the headline doesn't say so, something credited to a news source that its own headline doesn't
 say (another outlet's words count as an error too), or advice/prediction wording. Natural rounding, plain-English
-definitions of terms and general market background are fine.
+definitions of terms and general market background are fine. A sentence that says what the viewer will know or see by the end
+of the video is a promise about the video, not a prediction: leave it alone unless a fact in it is wrong.
 
 FACTS:
 {facts}
