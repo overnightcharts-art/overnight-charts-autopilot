@@ -100,7 +100,7 @@ review_mode: true
 
 # What the daily scheduled run does: "review" = make the videos and hold them until you approve them
 # (Actions > Run workflow > mode: approve), "post" = make them and post them straight away.
-schedule_mode: review
+schedule_mode: post
 
 label_ai_voice: [instagram, tiktok]   # both require the AI label for a realistic AI voice; without it Instagram
                                       # stops recommending the reel to new people (rule of 2 Dec 2026)
