@@ -119,14 +119,20 @@ def _moved(g, sym, limit):
                   head=["HOW BIG", "IS THAT?"], hot=0,
                   say=(f"That's its biggest one-day {'gain' if up else 'fall'} since {_nice(rows[prev]['t'], True)}." if days > 13 else
                        f"That's {f['change_usd']} {'added' if up else 'gone'} in a single session."))]
+    thr, wk, sgn = int(abs(ch)), 7 if sym == "BTC" else 5, 1 if up else -1          # what came a week after earlier days this big
+    after = [int(c[i + wk] > c[i]) for i in range(1, len(c) - wk) if (c[i] / c[i - 1] - 1) * 100 * sgn >= thr]
+    if 10 <= len(after) <= 260:
+        beats.append(dict(kind="dots", n=len(after), k=sum(after), seq=after, yes="higher", no="lower", head=["ONE WEEK AFTER", f"{'GAINS' if up else 'FALLS'} LIKE THIS"], hot=1,
+                          say=f"It has {'gained' if up else 'lost'} {thr}% or more in a day {len(after)} times since {rows[0]['t'][:4]}. A week later, it was higher {sum(after)} times, and lower {len(after) - sum(after)}."))
     if lv:
         beats.append(dict(kind="replay", rp=rp, hold=True, levels=[(lv[0], money(lv[0]), D.DOWN if up else D.UP, 0.4)], head=["NEXT LINE", money(lv[0])], hot=1,
-                          say=f"The next line {'above' if up else 'below'} is {money(lv[0])}. Price has turned there before."))
+                          say=f"The next line {'above' if up else 'below'} is {money(lv[0])}."))
     beats.append(dict(_poll(rp, "BOUNCE" if not up else "MORE", "MORE" if not up else "FADE", arrows=False), head=["WHAT COMES", "NEXT?"], hot=1,
                       say=_var(g, sym, ["Bounce, or more of the same? Tell me in the comments." if not up else "More of the same, or does it fade? Tell me in the comments.",
                                         "What happens next? Leave your call in the comments."])))
     return _story(f"moved_{SHORT[sym]}", sym, f"{n[0].upper() + n[1:]} {'jumps' if up else 'drops'} {_pc(ch)} in one day: what now?", beats,
-                  f"{n[0].upper() + n[1:]} price today: {f['change']} on {_close_word(f)}, closing at {f['close']}. What comes next?",
+                  f"{n[0].upper() + n[1:]} price today: {f['change']} on {_close_word(f)}, closing at {f['close']}. "
+                  + (f"One week after earlier days with a {'gain' if up else 'fall'} of {thr}% or more, it was higher {sum(after)} times out of {len(after)}. " if 10 <= len(after) <= 260 else "") + "What comes next?",
                   ["bitcoin", "btc", "crypto", "cryptonews"] if sym == "BTC" else ["gold", "xauusd", "goldprice", "forex"], mood="epic")
 
 
