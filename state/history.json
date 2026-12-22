@@ -39,6 +39,18 @@
         "tiktok": "ok:6b29cf05b3b57be55d0af7b9",
         "instagram": "ok:6b29cf10b73269c5660f8c2c"
       }
+    },
+    {
+      "date": "2026-12-22T01:17",
+      "video": "gold",
+      "day": "2026-12-21",
+      "title": "Gold Price Today: XAU Cracks $3,628 as Yields Rise",
+      "ok": true,
+      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-gold-price-today-xau-cracks-3-628-as-yie.mp4",
+      "results": {
+        "tiktok": "ok:6b29cf85b3fbd43a63a2d713",
+        "instagram": "ok:6b29cf8f57f52dcb11eb9476"
+      }
     }
   ],
   "last_log": [
@@ -112,24 +124,6 @@
     "[01:04:44] Review: 20261222-bitcoin-gold-analysis-btc-hits-45k-as-go.mp4 is hosted and waiting for approval (youtube)"
   ],
   "pending": [
-    {
-      "date": "2026-12-22T00:50",
-      "video": "gold",
-      "day": "2026-12-21",
-      "title": "Gold Price Today: XAU Cracks $3,628 as Yields Rise",
-      "ok": false,
-      "short": {
-        "kind": "recap",
-        "title": "Gold Price Today: XAU Cracks $3,628 as Yields Rise",
-        "text": "Gold pulled back toward $3,620 as yields pressured commodities ahead of key inflation data. Which market should we break down next? Let us know in the comments!\n\nOvernight Charts: crypto and gold charts, explained. Every number is calculated from public market data. Narrated with an AI voice. Information only, not financial advice.\n\n#gold #xauusd #goldprice #preciousmetals #macro #overnightcharts",
-        "path": "/home/runner/work/overnight-charts-autopilot/overnight-charts-autopilot/out/20261222-gold-price-today-xau-cracks-3-628-as-yie.mp4",
-        "platforms": [
-          "tiktok",
-          "instagram"
-        ]
-      },
-      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-gold-price-today-xau-cracks-3-628-as-yie.mp4"
-    },
     {
       "date": "2026-12-22T00:54",
       "video": "daily",
