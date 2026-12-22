@@ -287,7 +287,7 @@ def main() -> None:
     failed = False
 
     def keep() -> None:                         # after every video, so a crash later in the run can't lose what was already posted
-        if not a.dry_run and not a.data_only:
+        if not a.dry_run:                       # a facts-only run changes nothing but the log
             state.data["last_log"] = LOG_LINES[-200:]
             state.save()
             host.save_file(STATE_FILE, "state/history.json", "Update history [skip ci]")

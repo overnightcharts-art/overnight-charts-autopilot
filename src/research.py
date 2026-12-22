@@ -135,7 +135,7 @@ def level_record(name: str, rows: list[dict], sessions: int = 250) -> dict | Non
     if len(rows) < sessions + 200:
         return None
     rec = {"support": [0, 0], "resistance": [0, 0]}         # tested, held
-    last = None
+    last, seq = None, {"support": [], "resistance": []}
     for i in range(len(rows) - sessions, len(rows)):
         hist = rows[:i]
         y, day = hist[-1], rows[i]
@@ -147,11 +147,13 @@ def level_record(name: str, rows: list[dict], sessions: int = 250) -> dict | Non
             rec["support"][0] += 1
             held = day["c"] > sup
             rec["support"][1] += held
+            seq["support"].append(int(held))
             out["support"] = (sup, held)
         if res and day["h"] >= res:
             rec["resistance"][0] += 1
             held = day["c"] < res
             rec["resistance"][1] += held
+            seq["resistance"].append(int(held))
             out["resistance"] = (res, held)
         last = {"day": day, "sup": sup, "res": res, "out": out}
     from .setups import money
@@ -171,7 +173,7 @@ def level_record(name: str, rows: list[dict], sessions: int = 250) -> dict | Non
             else:
                 parts.append(f"nearest {k} going into the last session was {money(p)}: not touched")
         lines += ["  " + x for x in parts]
-    return {"name": name, "rec": rec, "last": last, "lines": lines, "sessions": sessions} if len(lines) > 1 else None
+    return {"name": name, "rec": rec, "last": last, "lines": lines, "sessions": sessions, "seq": seq} if len(lines) > 1 else None
 
 
 # ---------------------------------------------------------------- gold/silver ratio

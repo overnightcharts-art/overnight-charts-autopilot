@@ -904,6 +904,14 @@ def render_segment(args) -> str:
     try:
         for i in range(n):
             t = i / fps if i or seg["at"] > 0 else 6.0               # the first frame of the video is a finished picture
+            if seg["kind"] == "cover":
+                if t < 2.5 or still is None:
+                    still = cover(seg["big"], seg["small"], seg["f"], t if seg["at"] == 0 else 99.0)
+                z = 1 + 0.03 * min(i / n, 1)
+                a = cv2.warpAffine(still, np.float32([[z, 0, W * 0.5 * (1 - z)], [0, z, H * 0.45 * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+                _progress(a, ctx, seg["at"] + i / fps)
+                p.stdin.write(a.tobytes())
+                continue
             busy = i == 0 or t < 2.4 or any(0 <= t - s < 0.45 for s, _ in seg["points"])
             if busy:
                 a, still = frame(seg, ctx, base, t), None
@@ -936,19 +944,23 @@ def render_all(segs: list[dict], ctx: dict, job: Path, fps: int = 30) -> list[Pa
     return outs
 
 
-# ---------------------------------------------------------------- thumbnail
-def thumbnail(big: str, small: str, f: dict, out: Path) -> Path:
-    """1280x720: a few huge words, the chart behind them, one accent colour. Readable at phone size."""
+# ---------------------------------------------------------------- cover and thumbnail
+def cover(big: str, small: str, f: dict, t: float = 99.0, clean: bool = False) -> np.ndarray:
+    """A few huge words over the moving chart. It opens the video, and it sits exactly in the middle of it, because YouTube takes
+    its automatic thumbnail from there; the thumbnail file is the same picture without room for captions (clean)."""
     c = C()
-    ch = Ch(f["_rows"], 45, (760, 90, 1880, 960))
+    rows, n = f["_rows"], 45
+    k = ease(min(t / 2.4, 1))
+    back = int(round((1 - k) * 26))
+    ch = Ch(rows[:len(rows) - back] if back else rows, n, (760, 90, 1880, 960 if clean else 860))
     ch.candles(c, last=False)
     a = c.a
     fade = np.clip((np.arange(W, dtype=np.float32) - 560) / 620, 0.12, 1)[None, :, None]
     c.a = (a * fade + _bg() * (1 - fade)).astype(np.uint8)
-    acc = ACC.get(_sym(f), GOLD_C)
     lines = textwrap.wrap(big.upper(), 9)[:2]
-    fonts = [fit("anton", 360, ln, 1180) for ln in lines]
-    y = (400 if small else 460) - sum(int(q.size * 1.12) for q in fonts) // 2
+    top = 1.0 if clean else 0.86
+    fonts = [fit("anton", int(360 * top), ln, 1180) for ln in lines]
+    y = int((400 if small else 460) * (1 if clean else 0.86)) - sum(int(q.size * 1.12) for q in fonts) // 2
     d, low = c.pil(), 0
     for ln, q in zip(lines, fonts):
         hot = any(ch_.isdigit() for ch_ in ln)
@@ -956,9 +968,14 @@ def thumbnail(big: str, small: str, f: dict, out: Path) -> Path:
         low = d.textbbox((76, y), ln, font=q, stroke_width=14)[3]
         y += int(q.size * 1.12)
     if small:
-        c.pill(80, max(low + 34, 868), small.upper(), fit("anton", 100, small.upper(), 1200), DOWN if not f["up"] else UP, fg=(255, 255, 255), pad=(36, 20))
+        c.pill(80, max(low + 34, 868) if clean else low + 30, small.upper(), fit("anton", int(100 * top), small.upper(), 1200), DOWN if not f["up"] else UP, fg=(255, 255, 255), pad=(36, 20))
     cv2.circle(c.a, (1810, 90), 46, GOLD_C, -1, cv2.LINE_AA)
     cv2.circle(c.a, (1832, 76), 40, (10, 15, 27), -1, cv2.LINE_AA)
-    img = cv2.resize(cv2.cvtColor(c.a, cv2.COLOR_RGB2BGR), (1280, 720), interpolation=cv2.INTER_AREA)
+    return c.a
+
+
+def thumbnail(big: str, small: str, f: dict, out: Path) -> Path:
+    """1280x720, readable at phone size."""
+    img = cv2.resize(cv2.cvtColor(cover(big, small, f, clean=True), cv2.COLOR_RGB2BGR), (1280, 720), interpolation=cv2.INTER_AREA)
     cv2.imwrite(str(out), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
     return out

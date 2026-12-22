@@ -122,9 +122,9 @@ RECENT TITLES OF THIS CHANNEL (be clearly different from these):
 Find the ONE question this video answers: concrete, about the next days, with a price level or an event in it, and genuinely open.
 Return only JSON:
 {{"question": "the question, under 70 characters",
- "title": "YouTube title, 45 to 70 characters. Lead with the market and a number or the event, then the tension, the way people search and click: a level that is being tested, the day that decides it, or a surprising count from the history check. It must read as plain, natural English that a beginner understands at once (support holds or breaks; it doesn't 'hold yields'). True, specific, no clickbait lies, no all-caps words, no emoji",
+ "title": "YouTube title, 45 to 70 characters. Lead with the market and its price or level, then the tension, then the scheduled release that settles it if there is one within two days. Patterns that work for small channels in this niche: 'Gold at $3,750: Tuesday's Two Numbers Decide the Next Move', 'Silver Broke $42.80. Gold Is Next to Its Own Line', 'PCE Wednesday: The Number That Could Decide Gold and Silver', 'Gold, Stocks and Bitcoin Fell Together. The Dollar Didn't', 'Gold Looked Like This 180 Times. Here Is What Came Next'. Copy the pattern, never the numbers. It must read as plain, natural English that a beginner understands at once (support holds or breaks; it doesn't 'hold yields'). True, specific, no clickbait lies, no all-caps words, no emoji",
  "thumb_big": "the 1 or 2 words plus price for the thumbnail, at most 12 characters, e.g. GOLD $3,620",
- "thumb_small": "at most 16 characters, e.g. PCE WEDNESDAY or 3 WEEKS LOW",
+ "thumb_small": "at most 16 characters that add the tension and don't repeat the title, e.g. PCE DECIDES, LINE BREAKS? or 3-WEEK LOW",
  "thumb_asset": "XAU, XAG or BTC",
  "hook": "first spoken sentence, under 16 words: the most striking true fact or the sharpest version of the question. No greeting",
  "tease": "second sentence, under 22 words: what the viewer will know by the end that they don't know now. Only promise what the parts below deliver",
@@ -604,6 +604,30 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
 
 # ---------------------------------------------------------------- build
+def thumb_words(plan: dict, f: dict) -> tuple[str, str]:
+    return str(plan.get("thumb_big") or f"{f['asset']} {f['close']}")[:18].strip(" ,.;:"), str(plan.get("thumb_small") or "")[:20].strip(" ,.;:")
+
+
+def _covers(segs: list[dict], card: dict, first: float, total: float, half: float = 1.7) -> list[dict]:
+    """Puts the cover card over the first sentence and over 3.4 seconds in the exact middle (YouTube's default thumbnail frame)."""
+    for a, b in ((0.0, min(first, 7.0)), (total / 2 - half, total / 2 + half)):
+        out = []
+        for s in segs:
+            e = s["at"] + s["sec"]
+            if e <= a or s["at"] >= b:
+                out.append(s)
+                continue
+            if s["at"] < a - 0.05:
+                out.append(dict(s, sec=a - s["at"], points=[(q, p) for q, p in s["points"] if q < a - s["at"]]))
+            if not any(x["kind"] == "cover" and x["at"] == a for x in out):
+                out.append(dict(card, at=a, sec=b - a))
+            if e > b + 0.05:
+                cut = b - s["at"]
+                out.append(dict(s, at=b, sec=e - b, points=[(-9.0 if q <= cut else q - cut, p) for q, p in s["points"]]))
+        segs = out
+    return segs
+
+
 def build(cfg: dict, g: dict, plan: dict, job: Path) -> tuple[Path, list[tuple[float, str]]]:
     from .make import _sentence_starts
     job.mkdir(parents=True, exist_ok=True)
@@ -633,6 +657,9 @@ def build(cfg: dict, g: dict, plan: dict, job: Path) -> tuple[Path, list[tuple[f
         old = [(-9.0, p) for _, p in segs[-1]["points"]] if same else []         # the chapter's earlier points stay in the list
         segs.append({"key": key, "kind": sc["type"], "f": F[sc["asset"]], "ctx": c, "points": old + ([(0.15, s["point"])] if s.get("point") else []),
                      "chapter": plan["parts"][pi]["chapter"], "sec": sec, "at": starts[i]})
+    sym = plan.get("thumb_asset") if plan.get("thumb_asset") in F else "XAU"
+    big, small = thumb_words(plan, F[sym])
+    segs = _covers(segs, {"key": "cover", "kind": "cover", "f": F[sym], "ctx": ctx, "points": [], "chapter": "", "big": big, "small": small}, starts[1], total)
     glob = {"day": F["XAU"]["day"] if not F["XAU"].get("stale") else F["BTC"]["day"], "ticker": g["ctx"]["board"], "total": total, "spans": spans,
             "foot": f"Data: {', '.join(g['sources'])}  ·  AI narration  ·  Information only, not financial advice"}
     for s in segs:                                                    # whole frames, so picture and voice can't drift apart
@@ -681,7 +708,7 @@ def make(cfg: dict, state, job: Path, weekday: int | None = None) -> dict:
                                                                           for s in p["sentences"]) for p in plan["parts"]))
     video, chapters = build(cfg, g, plan, job)
     sym = plan.get("thumb_asset") if plan.get("thumb_asset") in g["F"] else "XAU"
-    thumb = wide.thumbnail(str(plan.get("thumb_big") or f"{g['F'][sym]['asset']} {g['F'][sym]['close']}")[:18], str(plan.get("thumb_small") or "")[:20], g["F"][sym], job / "thumb.jpg")
+    thumb = wide.thumbnail(*thumb_words(plan, g["F"][sym]), g["F"][sym], job / "thumb.jpg")
     return {"title": plan["title"][:100], "text": description(plan, chapters, g), "path": video, "thumb": thumb, "format": plan["format"], "facts": g["T"], "trouble": trouble,
             "script": [f"== {p['chapter']}" if s is None else f"[{s['scene']['type']}/{s['scene']['asset']}] {s['text']}" + (f"  <{s['point']}>" if s.get("point") else "")
                        for p in plan["parts"] for s in [None] + p["sentences"]]}

@@ -240,7 +240,7 @@ def _level(g, sym):
              say=f"{N} is {_pc(dn)} above the line that matters most right now. That line is {money(s)}."),
         dict(kind="replay", rp=rp, hold=True, zoom=(46, 100), levels=[(s, money(s), D.UP, -9)], head=["PRICE HAS TURNED", "HERE BEFORE"], hot=1,
              say=_var(g, sym, ["It's where price turned around the last time.", "Price has turned around at it before."]) + " But do lines like that really work?"),
-        dict(kind="dots", n=rec[0], k=rec[1], seq=_mix(rec[1], rec[0]), yes="held", no="broke", head=["WE TESTED", "250 DAYS"], hot=1,
+        dict(kind="dots", n=rec[0], k=rec[1], seq=g["ctx"]["record"][sym]["seq"]["support"], yes="held", no="broke", head=["WE TESTED", "250 DAYS"], hot=1,
              say=f"We tested ours on 250 days. Price touched the line {rec[0]} times, and it held {rec[1]} times. That's {rec[1] / rec[0] * 100:.0f}%."),
         dict(kind="replay", rp=rp, hold=True, levels=[(s, money(s), D.UP, -9), (r, money(r), D.DOWN, 0.4)], head=["ABOVE:", money(r)], hot=1, say=f"Above, the next wall is {money(r)}."),
         dict(_poll(rp, money(r), money(s), arrows=True, ask="WHICH ONE FIRST?"), head=["WHICH LINE", "BREAKS FIRST?"], hot=1, say="Which one breaks first? Comment your number."),
@@ -248,11 +248,6 @@ def _level(g, sym):
     return _story(f"level_{SHORT[sym]}", sym, f"{N}: {money(s)} or {money(r)} first?", beats,
                   f"{N} price levels: {money(s)} below, {money(r)} above. {N} closed {_close_word(f)} at {f['close']}. Our support line held {rec[1]} of {rec[0]} tests in the last 250 sessions. Which breaks first?",
                   ["bitcoin", "btc", "crypto", "technicalanalysis"] if sym == "BTC" else ["gold", "xauusd", "goldprice", "technicalanalysis"])
-
-
-def _mix(k: int, n: int) -> list[int]:
-    """k wins among n cases in a fixed, evenly scattered order (the picture shows the count, not the sequence)."""
-    return [int((i * 7919 % n) < k) for i in range(n)] if n % 7919 else [1] * k + [0] * (n - k)
 
 
 def level_btc(g):
@@ -273,7 +268,7 @@ def support_gold(g):
         dict(kind="replay", rp=rp, rewind=True, levels=[(s, "SUPPORT?", D.UP, -9)], head=["DOES SUPPORT", "EVEN WORK?"], hot=1, say="Everyone draws support lines. So we tested if they work."),
         dict(kind="stat", value=250, fmt=lambda v: f"{v:.0f}", label="trading days of gold", sub=f"line touched {rec[0]} times", head=["THE TEST"], hot=0,
              say=f"250 trading days of gold. Price touched the nearest line {rec[0]} times."),
-        dict(kind="dots", n=rec[0], k=rec[1], seq=_mix(rec[1], rec[0]), yes="held", no="broke", head=["IT HELD", f"{share:.0f}% OF THE TIME"], hot=1,
+        dict(kind="dots", n=rec[0], k=rec[1], seq=g["ctx"]["record"]["XAU"]["seq"]["support"], yes="held", no="broke", head=["IT HELD", f"{share:.0f}% OF THE TIME"], hot=1,
              say=f"It held {rec[1]} times, and broke {rec[0] - rec[1]} times. {share:.0f}%. " + ("Basically a coin flip." if abs(share - 50) < 6 else "Better than a coin flip." if share > 50 else "Worse than a coin flip.")),
         dict(kind="replay", rp=rp, hold=True, levels=[(s, money(s), D.UP, 0.2)], head=["THE LINE UNDER", f"GOLD NOW: {money(s)}"], hot=1, say=f"The one under gold right now is {money(s)}."),
         dict(_poll(rp, "TRUST IT", "DON'T", arrows=False, ask="COMMENT YOUR ANSWER"), head=["DO YOU STILL", "TRUST SUPPORT?"], hot=1, say="Do you still trust support lines? Be honest."),
