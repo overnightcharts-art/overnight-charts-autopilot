@@ -12,10 +12,10 @@ on:
         default: all
         options: [all, flash, extra, long, crypto, gold, daily]
       mode:
-        description: "test = make only (download from the run), review = make + hold for approval, approve = post what review made (all, or the chosen video), post = make and post, data = facts only"
+        description: "test = make only (download from the run), review = make + hold for approval, approve = post what review made (all, or the chosen video), post = make and post, data = facts only, script = write the next long video's script and stop"
         type: choice
         default: review
-        options: [review, approve, test, post, data]
+        options: [review, approve, test, post, data, script]
 
 permissions:
   contents: write             # to save history and host videos on the media branch
@@ -79,6 +79,7 @@ jobs:
           if [ "$MODE" = "approve" ]; then ARGS="--approve --video $VIDEO"; fi
           if [ -n "${{ github.event.schedule }}" ]; then ARGS="--video all --scheduled"; fi
           if [ "$MODE" = "data" ]; then ARGS="$ARGS --data-only"; fi
+          if [ "$MODE" = "script" ]; then ARGS="--script-only"; fi
           python -m src.main $ARGS
       - name: Save finished videos (downloadable for 7 days)
         if: always()
