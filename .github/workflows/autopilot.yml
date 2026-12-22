@@ -31,6 +31,8 @@ jobs:
     timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}      # the newest files when the job starts, not when it was queued (else the post history is overwritten)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
