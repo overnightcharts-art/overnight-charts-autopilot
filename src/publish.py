@@ -54,16 +54,20 @@ def post_buffer(service: str, short: dict, url: str, cfg: dict) -> str:
     # don't require to be labelled (their rules cover realistic-looking AI content)
     ai = ((bool(cfg.get("label_ai_generated", True)) and short["kind"] == "scratch")
           or (bool(short.get("ai_images")) and bool(cfg.get("label_cartoon_ai", True))))
+    # The narrator is a realistic AI voice. Instagram requires the label for that and stops recommending unlabelled
+    # reels (2 Dec 2026); TikTok requires it for realistic audio; YouTube doesn't for a voice that imitates nobody.
+    ai = ai or service in (cfg.get("label_ai_voice") or [])
     meta: dict = {}
     if service == "youtube":
         meta = {"youtube": {"title": short["title"][:100], "categoryId": str(cfg["youtube"]["category_id"]),
                             "privacy": "public", "madeForKids": False,
-                            "type": "video" if short.get("kind") == "compilation" else "short",
+                            # Buffer: "regularVideo" = landscape or over 3 minutes (up to 15), "short" = vertical, up to 3
+                            "type": "regularVideo" if short.get("kind") == "long" else "short",
                             "isAiGenerated": ai}}
     elif service == "tiktok":
         meta = {"tiktok": {"title": short["title"][:90], "isAiGenerated": ai}}
     elif service == "instagram":
-        meta = {"instagram": {"type": "reel", "shouldShareToFeed": True}}
+        meta = {"instagram": {"type": "reel", "shouldShareToFeed": True, "isAiGenerated": ai}}
     elif service == "facebook":
         meta = {"facebook": {"type": "reel"}}
     review = bool(cfg.get("review_mode", True))

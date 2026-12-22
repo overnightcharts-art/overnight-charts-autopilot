@@ -261,7 +261,8 @@ def _scene_weekly(c, t, sec, f, ctx):
     ch = Chart(wk, 26, box=(520, 1120))
     ch.grid(c, 5)
     ch.candles(c, ease(t * sec / 1.4) * (ch.n - 1), highlight=t)
-    hi = max(r["h"] for r in f["_rows"][-365:])
+    from .analysis import _last_days
+    hi = max(r["h"] for r in _last_days(f["_rows"], 365) + f["_rows"][-1:])
     if ch.lo < hi < ch.hi:
         yy = ch.y(hi)
         _dashed(c, yy, CX0, CX1, GOLD_C, ease((t * sec - 1.0) / 0.8))

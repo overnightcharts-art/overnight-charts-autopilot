@@ -273,18 +273,13 @@ def volume_profile(rows: list[dict], n: int = 90, bins: int = 40) -> dict | None
             "vah": price(max(va)) + step / 2}
 
 
-def weekly_pivots(rows: list[dict]) -> dict | None:
-    """Classic floor pivots from the last complete Monday-Sunday week."""
-    by: dict = {}
-    for r in rows:
-        y, w, _ = dt.date.fromisoformat(r["t"]).isocalendar()
-        by.setdefault((y, w), []).append(r)
-    weeks = list(by.values())
-    last_day = dt.date.fromisoformat(rows[-1]["t"])
-    wk = weeks[-1] if last_day.isoweekday() == 7 else (weeks[-2] if len(weeks) > 1 else None)
-    if not wk:
+def weekly_pivots(rows: list[dict], kind: str = "crypto") -> dict | None:
+    """Classic floor pivots from the last completed week (crypto weeks end Sunday, gold's end Friday)."""
+    from .analysis import complete_weeks
+    full = complete_weeks(rows, kind)
+    if not full:
         return None
-    h, l, c = max(r["h"] for r in wk), min(r["l"] for r in wk), wk[-1]["c"]
+    h, l, c = full[-1]["h"], full[-1]["l"], full[-1]["c"]
     p = (h + l + c) / 3
     return {"P": p, "R1": 2 * p - l, "S1": 2 * p - h, "R2": p + (h - l), "S2": p - (h - l)}
 
@@ -329,7 +324,7 @@ def detect(rows: list[dict], f: dict, atr: float, macd_line: list[float], macd_s
     sp = sweep(rows, sw)
     fv = fair_value_gaps(rows)
     vp = volume_profile(rows)
-    pv = weekly_pivots(rows)
+    pv = weekly_pivots(rows, f.get("kind", "crypto"))
     lines = [f"market structure: {st['bias']}"]
     if st["event"]:
         lines.append("structure break: " + st["event"]["text"])

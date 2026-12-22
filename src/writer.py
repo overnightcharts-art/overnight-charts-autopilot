@@ -148,7 +148,7 @@ PART 3, THE BIG PICTURE:
    (A line promising deeper analysis and a question asking which {ask} viewers want analysed next are added
    automatically just before it, so don't write your own call to action or comment question.)"""
 
-BANNED = re.compile(r"\b(buy|sell|buying|selling|go long|go short|going long|going short|long position|short position|entry|take profit|stop loss|should|will reach|"
+BANNED = re.compile(r"\b(buy|sell|buying|selling|go long|go short|going long|going short|long position|short position|entry|take profit|(?:price |next |upside |downside )?targets?(?:'s)?|stop loss|should|will reach|"
                     r"guarantee\w*|moon|to the moon|100x|not financial advice)\b", re.I)
 
 
@@ -185,9 +185,81 @@ def check_words(script: dict, closing: str) -> list[str]:
     body = " ".join(s["text"] for s in script.get("sentences", [])).replace(closing, "")
     for m in BANNED.finditer(body):
         problems.append(f"forbidden word '{m.group(0)}'")
+    if re.search(r"\btoday\b", body, re.I):
+        problems.append("the word 'today' (the candles are yesterday's: say 'yesterday' or the weekday)")
     if not script.get("sentences") or script["sentences"][-1]["text"].strip() != closing:
         problems.append("last sentence is not the closing line")
     return problems
+
+
+FACT_CHECK = """You are the fact-checker of a market channel. Compare every sentence of the SCRIPT with the FACTS.
+Report only real errors: a claim the facts contradict, a claim the facts don't support, a number attached to the
+wrong thing (wrong asset, wrong period, wrong level), a completed period confused with one in progress, a cause
+stated as certain when the headline doesn't say so, or advice/prediction wording. Natural rounding, plain-English
+definitions of terms and general market background are fine.
+
+FACTS:
+{facts}
+
+HEADLINES:
+{news}
+
+EVENTS:
+{events}
+
+SCRIPT (numbered sentences):
+{script}
+
+Return only JSON: {{"errors": [{{"sentence": 3, "problem": "what is wrong", "fix": "a corrected sentence"}}]}}
+Return {{"errors": []}} when everything is supported."""
+
+
+EXTRA = {901: "title", 902: "hook_text", 903: "caption"}
+
+
+def fact_check(script: dict, facts_text: str, news_text: str, ev_text: str, cfg: dict) -> list[dict] | None:
+    """A second AI pass that checks what is said, not only the numbers. None = the check could not run."""
+    lines = [f"{i + 1}. {s['text']}" for i, s in enumerate(script["sentences"])]
+    lines += [f"{n}. ({k.replace('_', ' ')}) {script[k]}" for n, k in EXTRA.items() if script.get(k)]
+    try:
+        r = llm.ask_json(FACT_CHECK.format(facts=facts_text, news=news_text, events=ev_text, script="\n".join(lines)),
+                         cfg, temperature=0.1)
+    except Exception as e:  # noqa: BLE001
+        log(f"Fact check could not run: {str(e)[:120]}")
+        return None
+    out = []
+    for e in (r.get("errors") or [])[:10]:
+        try:
+            n = int(e.get("sentence", 0))
+        except (TypeError, ValueError):
+            continue
+        if n in EXTRA or 1 <= n <= len(script["sentences"]):
+            out.append({"n": n, "problem": str(e.get("problem", ""))[:220], "fix": str(e.get("fix") or "").strip()})
+    return out
+
+
+def apply_fixes(script: dict, errors: list[dict], allowed: str, closing: str) -> dict:
+    """Last resort after the rewrites: use the checker's corrected sentence if it passes the number and word
+    rules, otherwise drop the sentence (never the hook or the closing line)."""
+    drop = []
+    for e in errors:
+        fix, n = e["fix"], e["n"]
+        ok = bool(fix) and not check_numbers({"sentences": [{"text": fix}]}, allowed) \
+            and not BANNED.search(fix) and not re.search(r"\btoday\b", fix, re.I)
+        if n in EXTRA:
+            if ok:
+                script[EXTRA[n]] = fix
+            continue
+        if script["sentences"][n - 1]["text"].strip() == closing:
+            continue
+        if ok:
+            script["sentences"][n - 1]["text"] = fix
+        elif n > 1:
+            drop.append(n - 1)
+    for i in sorted(drop, reverse=True):
+        script["sentences"].pop(i)
+    log(f"Fact check: corrected {len(errors) - len(drop)} line(s), dropped {len(drop)}")
+    return script
 
 
 def _pick(options: list, key: str):
@@ -244,12 +316,21 @@ def write(cfg: dict, video: dict, facts: list[dict], news: dict[str, list[dict]]
         n = sum(len(s["text"].split()) for s in script.get("sentences", []))
         if not video["min_words"] * 0.85 <= n <= video["max_words"] * 1.15:
             problems.append(f"{n} words (needs {video['min_words']}-{video['max_words']})")
+        if not problems:                                  # words and numbers pass: now check the claims themselves
+            wrong = fact_check(script, facts_text, news_text, ev_text, cfg)
+            if wrong and attempt < 2:
+                problems += [f"FACT ERROR in {EXTRA.get(e['n']) or 'sentence ' + str(e['n'])}: {e['problem']} "
+                             f"Suggested: {e['fix']}" for e in wrong]
+            elif wrong:
+                script = apply_fixes(script, wrong, allowed, closing)
+            elif wrong is not None:
+                log("Fact check: every line is supported by the data")
         if not problems:
             log(f"Script OK: {script.get('title')!r}, {n} words, attempt {attempt + 1}")
             script["headlines"] = headlines
             script["events"] = events or []
             return add_channel_lines(script, cfg, video, facts[0]["date"])
-        log(f"Script problems (attempt {attempt + 1}): {' | '.join(problems)[:400]}")
+        log(f"Script problems (attempt {attempt + 1}): {' | '.join(problems)[:1500]}")
         feedback = ("\n\nYOUR LAST ANSWER HAD THESE PROBLEMS, FIX THEM ALL:\n- " + "\n- ".join(problems)
                     + "\nYour last answer was:\n" + json.dumps(script)[:4000])
     raise RuntimeError("Script failed its checks 3 times: " + " | ".join(problems)[:400])

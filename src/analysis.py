@@ -128,7 +128,7 @@ def cross_facts(btc: dict, gold: dict) -> list[str]:
     if r is not None:
         word = ("moving together strongly" if r > 0.6 else "moving loosely together" if r > 0.25
                 else "moving in opposite directions" if r < -0.25 else "moving mostly independently")
-        out.append(f"30-day correlation of daily moves between Bitcoin and gold: {r:.2f} ({word}; 1 = in step, "
+        out.append(f"correlation of daily moves between Bitcoin and gold over the last 30 trading days: {r:.2f} ({word}; 1 = in step, "
                    f"-1 = opposite, 0 = unrelated)")
     return out
 
@@ -139,6 +139,29 @@ def _since(rows: list[dict], value: float, higher: bool) -> str | None:
         if (r["c"] >= value) if higher else (r["c"] <= value):
             return r["t"]
     return None
+
+
+def _close_days_ago(rows: list[dict], days: int) -> float | None:
+    """The close `days` CALENDAR days before the last candle (the last session on or before that date).
+    Gold trades five days a week and crypto seven, so counting candles would compare different periods."""
+    cut = (dt.date.fromisoformat(rows[-1]["t"]) - dt.timedelta(days=days)).isoformat()
+    if rows[0]["t"] > cut:
+        return None
+    return next(r["c"] for r in reversed(rows) if r["t"] <= cut)
+
+
+def _last_days(rows: list[dict], days: int) -> list[dict]:
+    """The candles of the last `days` calendar days before (not including) the last candle."""
+    end = dt.date.fromisoformat(rows[-1]["t"])
+    cut = (end - dt.timedelta(days=days)).isoformat()
+    return [r for r in rows[:-1] if r["t"] >= cut]
+
+
+def complete_weeks(rows: list[dict], kind: str) -> list[dict]:
+    """Weekly candles without the week still in progress. Crypto weeks end on Sunday, gold's on Friday."""
+    wk = weekly(rows)
+    last = dt.date.fromisoformat(rows[-1]["t"]).isoweekday()
+    return wk if last >= (7 if kind == "crypto" else 5) else wk[:-1]
 
 
 def _nice_date(d: str) -> str:
@@ -162,8 +185,9 @@ def analyse(asset: dict, rows: list[dict], source: str) -> dict:
         "closed_near": "the high" if pos > 0.8 else "the low" if pos < 0.2 else "the middle of its range",
     }
     for n in (7, 30):
-        if len(c) > n:
-            f[f"change_{n}d"] = pct((c[-1] / c[-1 - n] - 1) * 100)
+        past = _close_days_ago(rows, n)
+        if past:
+            f[f"change_{n}d"] = pct((c[-1] / past - 1) * 100)
     sma = {n: _sma(c, n) for n in (20, 50, 200)}
     f["ma"] = {f"{n}-day average": money(v) for n, v in sma.items() if v}
     f["above_ma"] = {f"{n}-day average": c[-1] > v for n, v in sma.items() if v}
@@ -201,8 +225,8 @@ def analyse(asset: dict, rows: list[dict], source: str) -> dict:
         f["squeeze"] = "the last 10 days have been unusually tight; tight ranges often end with a big move (direction unknown)"
     # highs / lows
     for n in (30, 90, 365):
-        if len(rows) > n:
-            win = rows[-n - 1:-1]
+        if (dt.date.fromisoformat(y["t"]) - dt.date.fromisoformat(rows[0]["t"])).days > n:
+            win = _last_days(rows, n)
             if y["h"] > max(r["h"] for r in win):
                 f["new_high"] = f"highest price in {n} days"
             if y["l"] < min(r["l"] for r in win):
@@ -224,9 +248,9 @@ def analyse(asset: dict, rows: list[dict], source: str) -> dict:
     broke = []
     for l in lv:
         if p["c"] < l["price"] <= y["c"] and l["touches"] >= 2:
-            broke.append(f"closed above {money(l['price'])}, a level that capped price {l['touches']} times before")
+            broke.append(f"closed above {money(l['price'])}, a level price had turned at {l['touches']} times before")
         if p["c"] > l["price"] >= y["c"] and l["touches"] >= 2:
-            broke.append(f"closed below {money(l['price'])}, a level that held {l['touches']} times before")
+            broke.append(f"closed below {money(l['price'])}, a level price had turned at {l['touches']} times before")
     if broke:
         f["broke"] = broke[:2]
     # what to watch (conditional, never a forecast)
@@ -273,23 +297,25 @@ def analyse(asset: dict, rows: list[dict], source: str) -> dict:
                      f"to {money(fb['low'] if fb['down'] else fb['high'])}; the nearest Fibonacci retracement level is "
                      f"{near[0] * 100:.1f}% at {money(near[1])}, "
                      f"{abs(c[-1] / near[1] - 1) * 100:.1f}% {'below' if near[1] < c[-1] else 'above'} the close")
-    wk = weekly(rows)
-    if len(wk) >= 6:
-        last_full = wk[-1] if wk[-1]["days"] >= 7 or f.get("kind") != "crypto" else wk[-2]
-        prev_w = wk[wk.index(last_full) - 1]
+    wk, full = weekly(rows), complete_weeks(rows, f["kind"])
+    if len(full) >= 6:
         f["_weekly"] = wk[-26:]
+        last_w, prev_w = full[-1], full[-2]
         streak, d = 0, None
-        for b in reversed(wk[:wk.index(last_full) + 1]):
+        for b in reversed(full):
             u = b["c"] >= b["o"]
-            if d is None:
-                d = u
+            d = u if d is None else d
             if u != d:
                 break
             streak += 1
-        f["weekly_note"] = (f"last full week closed at {money(last_full['c'])}, {pct((last_full['c'] / prev_w['c'] - 1) * 100)} "
-                            f"on the week; {streak} {'green' if d else 'red'} week{'s' if streak > 1 else ''} in a row")
-    hi365 = max(r["h"] for r in rows[-365:])
-    lo365 = min(r["l"] for r in rows[-365:])
+        f["weekly_note"] = (f"last completed week closed at {money(last_w['c'])}, {pct((last_w['c'] / prev_w['c'] - 1) * 100)} "
+                            f"on the week; {streak} completed {'green' if d else 'red'} week{'s' if streak > 1 else ''} in a row")
+        if len(wk) > len(full):
+            f["weekly_note"] += (f"; the week in progress is {pct((c[-1] / last_w['c'] - 1) * 100)} so far "
+                                 f"({wk[-1]['days']} session{'s' if wk[-1]['days'] > 1 else ''} in)")
+    year = _last_days(rows, 365) + [y]
+    hi365 = max(r["h"] for r in year)
+    lo365 = min(r["l"] for r in year)
     f["from_high"] = f"{(1 - c[-1] / hi365) * 100:.1f}% below its 1-year high of {money(hi365)}"
     f["from_low"] = f"{(c[-1] / lo365 - 1) * 100:.1f}% above its 1-year low of {money(lo365)}"
     f["_ma_raw"] = {n: v for n, v in sma.items() if v}
