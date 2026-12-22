@@ -41,9 +41,9 @@ videos:
     days: [1, 2, 3, 4, 5, 6, 7]
     platforms: [tiktok, instagram]
     slots:
-      - {name: bitcoin, pool: [moved_btc, cycle, fear, level_btc, history_btc], youtube_days: [6, 7]}
-      - {name: gold, at: "12:00", pool: [event, moved_gold, support_gold, level_gold, history_gold, year_gold]}
-      - {name: evening, at: "17:30", pool: [race, ratio, year_gold, fear, support_gold, history_btc, cycle]}
+      - {name: bitcoin, pool: [moved_btc, cycle, climb, fear, level_btc, weekday_btc, year_btc, history_btc, month_btc], youtube_days: [6, 7]}
+      - {name: gold, at: "12:00", pool: [event, moved_gold, support_gold, month_gold, level_gold, year_gold, history_gold]}
+      - {name: evening, at: "17:30", pool: [race, dca, best_days, ratio, climb, year_gold, month_btc, weekday_btc, fear]}
   long:
     # The YouTube video that counts towards monetisation (Shorts watch time doesn't): landscape, 11-13 minutes, gold,
     # silver and Bitcoin, with a different format each weekday. Everything about it is in src/longform.py. It is made first, so it gets
