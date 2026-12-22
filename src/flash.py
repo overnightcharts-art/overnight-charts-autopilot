@@ -71,7 +71,7 @@ def event(g):
     for key, spoken, label in HOT_DATA:
         for e in g["events"]:
             h = (e["time"].replace(tzinfo=None) - now).total_seconds() / 3600
-            if pick is None and key in e["title"].lower() and 0.7 < h < 23 and e.get("forecast"):
+            if pick is None and key in e["title"].lower() and 0.7 < h < 15 and e.get("forecast"):
                 pick = (e, spoken, label)
     if not pick or not f["support"] or not f["resistance"]:
         return None
@@ -214,7 +214,7 @@ def fear(g):
         dict(kind="stat", value=streak, fmt=lambda v: f"{v:.0f}", col=D.DOWN, label="days in a row", sub="below 25", head=["AND IT WON'T", "LET GO"], hot=1,
              say=f"It has been below 25 for {streak} days in a row."),
         dict(kind="dots", n=n, k=k, seq=res, yes="higher", no="lower", head=["ONE MONTH AFTER", "DAYS THIS SCARED"], hot=1,
-             say=f"So we checked every other time it got this low since 2018. That's {n} times. A month later, Bitcoin was higher {k} times, and lower {n - k} times."),
+             say=f"So we checked every other time it got this low since 2018, counting once a month. That's {n} times. A month later, Bitcoin was higher {k} times, and lower {n - k} times."),
         dict(_poll(rp, "SCARED", "CALM", arrows=False, cols=(D.DOWN, D.UP), ask="COMMENT ONE WORD"), head=["ARE YOU SCARED", "OR CALM?"], hot=0,
              say=("That's better than a coin flip, but far from a promise. Are you scared, or calm?" if k / n > 0.57 else
                   "So extreme fear on its own tells you very little. Are you scared, or calm?")),
@@ -239,9 +239,9 @@ def _level(g, sym):
         dict(kind="replay", rp=rp, rewind=True, head=[f"{n} IS {_pc(dn)}", "ABOVE THIS LINE"], hot=0, levels=[(s, money(s), D.UP, -9)],
              say=f"{N} is {_pc(dn)} above the line that matters most right now. That line is {money(s)}."),
         dict(kind="replay", rp=rp, hold=True, zoom=(46, 100), levels=[(s, money(s), D.UP, -9)], head=["PRICE HAS TURNED", "HERE BEFORE"], hot=1,
-             say=_var(g, sym, ["It's where price turned around the last time.", "Price has turned around at it before."]) + " But do lines like that really work?"),
+             say=_var(g, sym, ["It's where price turned around the last time.", "Price has turned around there before."]) + " But do lines like that really work?"),
         dict(kind="dots", n=rec[0], k=rec[1], seq=g["ctx"]["record"][sym]["seq"]["support"], yes="held", no="broke", head=["WE TESTED", "250 DAYS"], hot=1,
-             say=f"We tested ours on 250 days. Price touched the line {rec[0]} times, and it held {rec[1]} times. That's {rec[1] / rec[0] * 100:.0f}%."),
+             say=f"We tested ours on 250 days. Price touched the line on {rec[0]} of them, and it held {rec[1]} times. That's {rec[1] / rec[0] * 100:.0f}%."),
         dict(kind="replay", rp=rp, hold=True, levels=[(s, money(s), D.UP, -9), (r, money(r), D.DOWN, 0.4)], head=["ABOVE:", money(r)], hot=1, say=f"Above, the next wall is {money(r)}."),
         dict(_poll(rp, money(r), money(s), arrows=True, ask="WHICH ONE FIRST?"), head=["WHICH LINE", "BREAKS FIRST?"], hot=1, say="Which one breaks first? Comment your number."),
     ]
@@ -278,6 +278,10 @@ def support_gold(g):
                   ["gold", "xauusd", "supportandresistance", "technicalanalysis", "trading"], mood="mystery")
 
 
+def _past(cond: str) -> str:
+    return cond if cond.startswith("had ") else "had " + cond
+
+
 def _signal(cond: str) -> str:
     """The condition of the history check in a few words, for the screen."""
     m = re.search(r"RSI (below|above|between) (\d+)(?: and (\d+))?", cond)
@@ -309,7 +313,7 @@ def _history(g, sym):
         dict(kind="picks", options=[("RSI", D.HOT), ("MACD", BLUE), ("Golden cross", ORANGE), ("Volume", (52, 211, 153))], ask="OR NAME YOUR OWN", head=["WHAT DO WE", "TEST NEXT?"], hot=1, say="Which signal do we test next? Drop it in the comments."),
     ]
     return _story(f"history_{SHORT[sym]}", sym, f"{N} did this {total} times before. What came next?", beats,
-                  f"We checked {total} earlier days when {n} had {h['cond']}. A month later: higher {x['up']}, lower {x['down']}. Any random day: {_k(x['base'])} higher. Which signal do we test next?",
+                  f"We checked {total} earlier days when {n} {_past(h['cond'])}. A month later: higher {x['up']}, lower {x['down']}. Any random day: {_k(x['base'])} higher. Which signal do we test next?",
                   (["bitcoin", "btc", "crypto"] if sym == "BTC" else ["gold", "xauusd", "goldprice"]) + ["technicalanalysis", "trading"], mood="mystery")
 
 
@@ -483,7 +487,7 @@ def best_days(g):
              say=f"You'd have {usd(b)}."),
         dict(kind="bars", plain=True, rows=[("stayed the whole time", a / top * 92, GREY, usd(a)), ("missed the 10 best days", max(b / top * 92, 6), D.DOWN, usd(b)), ("missed the 10 worst days", c / top * 92, D.UP, usd(c))],
              head=["AND THE", "TEN WORST DAYS?"], hot=1, say=f"But miss the ten worst instead, and it's {usd(c)}. Nobody knows either list in advance."),
-        dict(_poll(None, "STAY IN", "TIME IT", arrows=False, cols=(BLUE, ORANGE), ask="WHICH ONE ARE YOU?"), head=["STAY IN", "OR TIME IT?"], hot=1, say="So are you a stay in person, or a time it person?"),
+        dict(_poll(None, "STAY IN", "TIME IT", arrows=False, cols=(BLUE, ORANGE), ask="WHICH ONE ARE YOU?"), head=["STAY IN", "OR TIME IT?"], hot=1, say="So, would you stay in, or try to time it?"),
     ]
     return _story("best_days", "BTC", "What if you missed Bitcoin's 10 best days?", beats,
                   f"$1,000 in Bitcoin since the start of 2019: {usd(a)}. Without the 10 best days: {usd(b)}. Without the 10 worst days: {usd(c)}. Prices only, no fees. Do you stay in or time it?",

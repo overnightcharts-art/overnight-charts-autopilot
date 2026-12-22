@@ -242,10 +242,19 @@ def approve(cfg: dict, state: State, only: str = "all") -> bool:
     if not pend:
         log("Nothing is waiting for approval")
         return True
-    ok = True
+    ok, waves = True, 0
     for rec in pend:
         log(f"Posting {rec['video']}: {rec['title']}")
         due = rec["short"].get("due") or {}
+        if rec["video"] == "flash":             # several at once: an hour and a quarter apart instead of all together
+            now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+            for p in rec["short"].get("platforms") or []:
+                if p != "youtube" and (due.get(p) or "") <= now.isoformat():
+                    due.pop(p, None)
+                    if waves:
+                        due[p] = (now + dt.timedelta(minutes=75 * waves)).isoformat(timespec="minutes")
+            waves += 1
+            rec["short"]["due"] = rec["due"] = due
         if "youtube" in due:                    # another video may have gone out since this one was made
             now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
             due["youtube"] = max(due["youtube"], youtube_due(state, now, f"{now:%H:%M}"))
@@ -276,12 +285,18 @@ def main() -> None:
         cfg["review_mode"] = False if mode == "post" else cfg.get("review_mode", False)
         log(f"Scheduled run: {mode}")
     state = State()
+    extra = a.video == "extra"
+    if extra:
+        a.video = "flash"
     if a.approve:
         ok = approve(cfg, state, a.video)
         state.save()
         host.save_file(STATE_FILE, "state/history.json", "Update history [skip ci]")
         sys.exit(0 if ok else 1)
     vids = list(cfg["videos"]) if a.video == "all" else [a.video]
+    if extra:                                   # two more shorts, on top of the three of the day
+        pools = [s["pool"] for s in cfg["videos"]["flash"]["slots"]]
+        cfg["videos"]["flash"]["slots"] = [{"name": f"extra-{dt.datetime.now(dt.timezone.utc):%H%M}-{k}", "pool": p} for k, p in enumerate((pools[0], pools[-1]), 1)]
     if a.review and a.video != "all":           # asking for one video again replaces the version that was waiting
         state.data["pending"] = [p for p in state.data.get("pending", []) if p.get("video") != a.video]
     failed = False
