@@ -388,13 +388,13 @@ def race(g):
                   ["bitcoin", "gold", "silver", "ethereum", "investing"], mood="epic")
 
 
-def year_gold(g):
-    """Gold's year as one fast chart."""
-    f, W = g["F"]["XAU"], 64
-    rows = f["_long"][-(250 + W + 6):]
-    if len(rows) < 250 + W:
+def _year(g, sym):
+    """One market's year as one fast chart."""
+    f, W, Y, N = g["F"][sym], 64, 250 if sym == "XAU" else 365, NAMES[sym][0].upper() + NAMES[sym][1:]
+    rows = f["_long"][-(Y + W + 6):]
+    if len(rows) < Y + W:
         return None
-    k0 = len(rows) - 250                                                # the year starts here; the rows before it fill the window
+    k0 = len(rows) - Y                                                # the year starts here; the rows before it fill the window
     idx, c = range(k0, len(rows)), [r["c"] for r in rows]
     hi, lo, wd = max(idx, key=lambda i: rows[i]["h"]), min(idx, key=lambda i: rows[i]["l"]), min(idx, key=lambda i: c[i] / c[i - 1])
     worst, chg, end = (1 - c[wd] / c[wd - 1]) * 100, (c[-1] / c[k0 - 1] - 1) * 100, len(rows) - 1
@@ -404,23 +404,203 @@ def year_gold(g):
     upto = lambda b: D.Replay(rows[:b + 1], W)                          # noqa: E731
     pts = [dict(i=hi, word="high", v=money(rows[hi]["h"])), dict(i=lo, word="low", v=money(rows[lo]["l"]))]
     pts.sort(key=lambda p: p["i"])
-    beats, at = [dict(kind="replay", rp=D.Replay(rows, 250), rewind=True, start=k0, zoom=(250, 250), dates=True, marks=marks[:2], head=["GOLD'S YEAR", "IN 20 SECONDS"], hot=1,
-                      say="Gold's whole year, in twenty seconds.")], k0
+    beats, at = [dict(kind="replay", rp=D.Replay(rows, Y), rewind=True, start=k0, zoom=(Y, Y), dates=True, marks=marks[:2], head=[f"{N}'S YEAR", "IN 20 SECONDS"], hot=1,
+                      say=f"{N}'s whole year, in twenty seconds.")], k0
     if pts[0]["i"] < wd < pts[1]["i"]:
         pts.insert(1, dict(i=wd, word="worst", v=f"-{worst:.1f}%"))
     for p in pts:
-        month = f"{_d(rows[p['i']]['t']):%B}"
+        when = _d(rows[p["i"]]["t"])
+        month = f"{when:%B}" + (f" {when.year}" if when.year != g["today"].year else "")
         beats.append(dict(kind="replay", rp=upto(p["i"]), start=max(at, p["i"] - 90), dates=True, marks=marks, head=["WORST DAY" if p["word"] == "worst" else f"{month}: THE {p['word']}", p["v"]], hot=1,
                           say=f"The worst day, {_nice(rows[wd]['t'])}, took off {worst:.1f}%." if p["word"] == "worst" else f"{month}: the {p['word']}, {p['v']}."))
         at = p["i"]
     beats += [dict(kind="replay", rp=D.Replay(rows, W), start=at, dates=True, marks=marks, head=["AND NOW", f["close"]], hot=1, say=f"And now: {f['close']}, {'up' if chg > 0 else 'down'} {_pc(chg)} over the year."),
               dict(_poll(D.Replay(rows, W), "HIGHER", "LOWER", ask="COMMENT YOUR CALL"), head=["A YEAR FROM NOW:", "HIGHER OR LOWER?"], hot=1, say="A year from now: higher or lower?")]
-    return _story("year_gold", "XAU", "Gold's whole year in 20 seconds", beats,
-                  f"Gold price over one year: high {money(rows[hi]['h'])} ({_nice(rows[hi]['t'])}), low {money(rows[lo]['l'])} ({_nice(rows[lo]['t'])}), now {f['close']}. A year from now, higher or lower?",
-                  ["gold", "xauusd", "goldprice", "investing", "2026"], mood="epic")
+    return _story(f"year_{SHORT[sym]}", sym, f"{N}'s whole year in 20 seconds", beats,
+                  f"{N} price over one year: high {money(rows[hi]['h'])} ({_nice(rows[hi]['t'])}), low {money(rows[lo]['l'])} ({_nice(rows[lo]['t'])}), now {f['close']}. A year from now, higher or lower?",
+                  ["gold", "xauusd", "goldprice", "investing"] if sym == "XAU" else ["bitcoin", "btc", "crypto", "cryptonews"], mood="epic")
 
 
-STORIES = {f.__name__: f for f in (event, moved_btc, moved_gold, cycle, fear, level_btc, level_gold, support_gold, history_gold, history_btc, ratio, race, year_gold)}
+def year_gold(g):
+    return _year(g, "XAU")
+
+
+def year_btc(g):
+    return _year(g, "BTC")
+
+
+def climb(g):
+    """What a fall needs to be made good: the sum most people get wrong."""
+    f = g["F"]["BTC"]
+    rows = f["_long"]
+    p = max(range(len(rows)), key=lambda i: rows[i]["h"])
+    top, now = rows[p]["h"], rows[-1]["c"]
+    fall, need = (1 - now / top) * 100, (top / now - 1) * 100
+    if fall < 25:
+        return None
+    rp = D.Replay(rows[p - 20:], len(rows) - p + 20)
+    lo = min((i for i, r in enumerate(rows) if "2022-06-01" <= r["t"] <= "2023-03-01"), key=lambda i: rows[i]["l"], default=None)
+    old = max((r["h"] for r in rows if "2021-01-01" <= r["t"] <= "2022-01-31"), default=None)
+    back = next((i for i in range(lo, len(rows)) if rows[i]["h"] > old), None) if lo and old else None
+    days = (_d(rows[back]["t"]) - _d(rows[lo]["t"])).days if back else 0
+    pc = lambda v: f"{v:.0f}%"                                          # noqa: E731
+    beats = [
+        dict(kind="replay", rp=rp, rewind=True, zoom=(len(rows) - p + 20,) * 2, head=[f"BITCOIN FELL {pc(fall)}", f"TO GET BACK: +{pc(need)}"], hot=1,
+             say=f"Bitcoin has fallen {pc(fall)} from its high. To get back there, it needs {pc(need)}."),
+        dict(kind="bars", plain=True, rows=[("fall 20%", 25 / need * 88, GREY, "needs +25%"), ("fall 50%", 100 / need * 88, BLUE, "needs +100%"), (f"fall {pc(fall)}", 88, D.HOT, f"needs +{pc(need)}")],
+             head=["THE MATHS", "PEOPLE FORGET"], hot=1, say=f"Fall 20%, and you need 25% to recover. Fall 50%, and you need 100%. The deeper the hole, the steeper the climb."),
+    ]
+    if days > 100:
+        beats.append(dict(kind="stat", value=days, fmt=lambda v: f"{v:.0f}", label="days from the low", sub="to a new record high", head=["LAST TIME", "IT TOOK"], hot=0,
+                          say=f"Last time, after the 2022 low, a new record took {days} days."))
+    beats.append(dict(kind="picks", options=[("2027", D.HOT), ("2028", BLUE), ("Later", ORANGE), ("Never", (248, 130, 130))], ask="COMMENT YOUR ANSWER", head=["WHEN DOES IT", "GET BACK?"], hot=1,
+                      say="So when does it get back? Pick one, in the comments."))
+    return _story("climb", "BTC", f"Bitcoin fell {pc(fall)}. It needs +{pc(need)} to get back", beats,
+                  f"Bitcoin is {pc(fall)} below its record high, so it needs +{pc(need)} to get back." + (f" After the 2022 low, a new record took {days} days." if days else "") + " When does it get back: 2027, 2028, later or never?",
+                  ["bitcoin", "btc", "crypto", "cryptonews", "investing"], mood="tension")
+
+
+def best_days(g):
+    """How much of Bitcoin's return came from a handful of days."""
+    rows = [r for r in g["F"]["BTC"]["_long"] if r["t"] >= "2018-12-31"]
+    if len(rows) < 1500 or rows[0]["t"] > "2019-01-05":
+        return None
+    r = [b["c"] / a["c"] for a, b in zip(rows, rows[1:])]
+    total, order = rows[-1]["c"] / rows[0]["c"], sorted(r)
+    no_best, no_worst = total, total
+    for x in order[-10:]:
+        no_best /= x
+    for x in order[:10]:
+        no_worst /= x
+    a, b, c, usd = 1000 * total, 1000 * no_best, 1000 * no_worst, lambda v: f"${v:,.0f}"
+    if a < 1500 or b > a * 0.7:
+        return None
+    base, pts = rows[0]["c"], []
+    pts = [(i, 1000 * q["c"] / base) for i, q in enumerate(rows)]
+    hi = max(v for _, v in pts)
+    step = next(s for s in (2000, 5000, 10000, 20000, 50000) if hi / s < 6)
+    top = max(a, b, c)
+    beats = [
+        dict(kind="lines", rewind=True, speed=0.95, series=[dict(name="", col=D.ACC["BTC"], pts=pts, w=6, live=True)], xr=(0, len(pts)), yr=(-hi * 0.04, hi * 1.05), ticks=list(range(0, int(hi) + 1, step)), fmt=usd,
+             values=True, vfmt=usd, x1=700, head=["$1,000 IN BITCOIN", "SINCE 2019"], hot=0, say=f"One thousand dollars in Bitcoin at the start of 2019 is now {usd(a)}."),
+        dict(kind="stat", value=10, fmt=lambda v: f"{v:.0f}", label="best days", sub=f"out of {len(r):,}", head=["NOW TAKE AWAY", "ONLY THESE"], hot=1, say=f"Now miss just the ten best days, out of {len(r):,}."),
+        dict(kind="bars", plain=True, rows=[("stayed the whole time", a / top * 92, GREY, usd(a)), ("missed the 10 best days", max(b / top * 92, 6), D.DOWN, usd(b))], head=["TEN DAYS CHANGED", "EVERYTHING"], hot=1,
+             say=f"You'd have {usd(b)}."),
+        dict(kind="bars", plain=True, rows=[("stayed the whole time", a / top * 92, GREY, usd(a)), ("missed the 10 best days", max(b / top * 92, 6), D.DOWN, usd(b)), ("missed the 10 worst days", c / top * 92, D.UP, usd(c))],
+             head=["AND THE", "TEN WORST DAYS?"], hot=1, say=f"But miss the ten worst instead, and it's {usd(c)}. Nobody knows either list in advance."),
+        dict(_poll(None, "STAY IN", "TIME IT", arrows=False, cols=(BLUE, ORANGE), ask="WHICH ONE ARE YOU?"), head=["STAY IN", "OR TIME IT?"], hot=1, say="So are you a stay in person, or a time it person?"),
+    ]
+    return _story("best_days", "BTC", "What if you missed Bitcoin's 10 best days?", beats,
+                  f"$1,000 in Bitcoin since the start of 2019: {usd(a)}. Without the 10 best days: {usd(b)}. Without the 10 worst days: {usd(c)}. Prices only, no fees. Do you stay in or time it?",
+                  ["bitcoin", "btc", "crypto", "investing", "trading"], mood="epic")
+
+
+def _month(g, sym):
+    """What this market did in the coming (or current) month, every year on record."""
+    t, f, n = g["today"], g["F"][sym], NAMES[sym]
+    m = t.month if t.day < 18 else t.month % 12 + 1
+    ends = {}
+    for r in f["_long"]:
+        ends[r["t"][:7]] = r["c"]
+    keys = sorted(ends)[1:]
+    keys = [k for k in keys if k < t.isoformat()[:7]]                   # full months only
+    prev = lambda k: f"{int(k[:4]) - (k[5:] == '01')}-{(int(k[5:]) - 2) % 12 + 1:02d}"       # noqa: E731
+    ret = {k: (ends[k] / ends[prev(k)] - 1) * 100 for k in keys if prev(k) in ends}
+    mine = [(k, v) for k, v in sorted(ret.items()) if int(k[5:]) == m]
+    if len(mine) < 7:
+        return None
+    up, tot = sum(v > 0 for _, v in mine), len(mine)
+    anyup = sum(v > 0 for v in ret.values()) / len(ret) * 100
+    best, worst = max(mine, key=lambda x: x[1]), min(mine, key=lambda x: x[1])
+    name, N, rp = f"{dt.date(2026, m, 1):%B}", n[0].upper() + n[1:], _replay(f)
+    gap = up / tot * 100 - anyup
+    beats = [
+        dict(kind="replay", rp=rp, rewind=True, head=[f"WHAT DOES {n}", f"DO IN {name}?"], hot=1, say=f"What does {n} usually do in {name}? We counted every one since {mine[0][0][:4]}."),
+        dict(kind="dots", n=tot, k=up, seq=[int(v > 0) for _, v in mine], yes="up", no="down", head=[f"{name}, SINCE {mine[0][0][:4]}:", f"UP {up} OF {tot}"], hot=1, say=f"It rose {up} times out of {tot}."),
+        dict(kind="bars", rows=[(name, up / tot * 100, D.HOT), ("any month", anyup, GREY)], head=["COMPARED WITH", "ANY MONTH"], hot=1,
+             say=f"That's {_k(up / tot * 100)}, against {_k(anyup)} for any month. " + ("Basically no difference." if abs(gap) < 7 else "Better than usual." if gap > 0 else "Worse than usual.")),
+        dict(kind="bars", plain=True, rows=[(f"best: {best[0][:4]}", abs(best[1]) / max(abs(best[1]), abs(worst[1])) * 90, D.UP, f"{best[1]:+.1f}%"),
+                                            (f"worst: {worst[0][:4]}", max(abs(worst[1]) / max(abs(best[1]), abs(worst[1])) * 90, 5), D.DOWN, f"{worst[1]:+.1f}%")], head=[f"BEST AND WORST", name], hot=1,
+             say=f"The best was {best[0][:4]}, up {_pc(best[1])}. The worst was {worst[0][:4]}, {'down' if worst[1] < 0 else 'up'} {_pc(worst[1])}."),
+        dict(_poll(rp, "UP", "DOWN", ask=f"COMMENT YOUR CALL FOR {name.upper()}"), head=[f"THIS {name}:", "UP OR DOWN?"], hot=1, say=f"So this {name}: up or down?"),
+    ]
+    return _story(f"month_{SHORT[sym]}", sym, f"What does {n} usually do in {name}?", beats,
+                  f"{N} in {name}: up {up} of {tot} years since {mine[0][0][:4]} ({_k(up / tot * 100)}; any month: {_k(anyup)}). Best {best[0][:4]} {best[1]:+.1f}%, worst {worst[0][:4]} {worst[1]:+.1f}%. Up or down this time?",
+                  ["gold", "xauusd", "goldprice", "seasonality"] if sym == "XAU" else ["bitcoin", "btc", "crypto", "seasonality"], mood="mystery")
+
+
+def month_gold(g):
+    return _month(g, "XAU")
+
+
+def month_btc(g):
+    return _month(g, "BTC")
+
+
+def weekday_btc(g):
+    """Is there a bad day of the week?"""
+    rows = [r for r in g["F"]["BTC"]["_long"] if r["t"] >= "2017-12-31"]
+    if len(rows) < 1500:
+        return None
+    by = {i: [] for i in range(7)}
+    for a, b in zip(rows, rows[1:]):
+        by[_d(b["t"]).weekday()].append(b["c"] > a["c"])
+    sh = {i: sum(v) / len(v) * 100 for i, v in by.items()}
+    best, worst = max(sh, key=sh.get), min(sh, key=sh.get)
+    dn = lambda i: ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")[i]       # noqa: E731
+    gap, rp = sh[best] - sh[worst], _replay(g["F"]["BTC"])
+    beats = [
+        dict(kind="replay", rp=rp, rewind=True, head=["BITCOIN'S WORST DAY", "OF THE WEEK IS..."], hot=1, say=f"Does Bitcoin have a worst day of the week? We checked {len(rows) - 1:,} days."),
+        dict(kind="bars", rows=[(dn(worst), sh[worst], D.DOWN)], head=[f"WORST: {dn(worst)}", f"GREEN {_k(sh[worst])} OF THE TIME"], hot=0, say=f"The worst is {dn(worst)}. It closed higher only {_k(sh[worst])} of the time."),
+        dict(kind="bars", rows=[(dn(worst), sh[worst], D.DOWN), (dn(best), sh[best], D.UP)], head=[f"BEST: {dn(best)}", f"GREEN {_k(sh[best])} OF THE TIME"], hot=0, say=f"The best is {dn(best)}, with {_k(sh[best])}."),
+        dict(kind="stat", value=gap, fmt=lambda v: f"{v:.0f}", label="points between them", sub="over 8 years" if len(rows) > 2900 else "since 2018", head=["SO IS IT", "A REAL PATTERN?"], hot=1,
+             say=f"That's a gap of {gap:.0f} points. " + ("Small enough to be pure chance." if gap < 9 else "Big enough to notice, but no guarantee.")),
+        dict(_poll(rp, "REAL", "LUCK", arrows=False, cols=(BLUE, ORANGE), ask="COMMENT ONE WORD"), head=["REAL PATTERN", "OR LUCK?"], hot=1, say="Real pattern, or luck? You decide."),
+    ]
+    return _story("weekday_btc", "BTC", f"Bitcoin's worst day of the week, checked on {len(rows) - 1:,} days", beats,
+                  f"Bitcoin by day of the week since 2018: {dn(worst)} closed higher {_k(sh[worst])} of the time, {dn(best)} {_k(sh[best])}. Real pattern or luck?", ["bitcoin", "btc", "crypto", "trading", "cryptonews"], mood="mystery")
+
+
+def dca(g):
+    """Ten dollars a day since New Year, in gold and in Bitcoin."""
+    t = g["today"]
+    y = t.year if t.timetuple().tm_yday > 75 else t.year - 1
+    start = f"{y}-01-01"
+    put, S, end, usd = 0, [], [], lambda v: f"${v:,.0f}"
+    days = sorted({r["t"] for r in g["F"]["BTC"]["_long"] if r["t"] >= start})
+    if len(days) < 60:
+        return None
+    for sym in ("XAU", "BTC"):
+        px, last, units, pts = {r["t"]: r["c"] for r in g["F"][sym]["_long"]}, None, 0.0, []
+        last = next((r["c"] for r in reversed(g["F"][sym]["_long"]) if r["t"] < start), None)
+        for i, d in enumerate(days):
+            last = px.get(d, last)
+            if not last:
+                return None
+            units += 10 / last
+            pts.append((i, units * last))
+        S.append(dict(name=NAMES[sym].upper(), col=D.ACC[sym], pts=pts, w=7, live=True))
+        end.append((pts[-1][1], NAMES[sym]))
+    put = 10 * len(days)
+    S.insert(0, dict(name="PAID IN", col=GREY, pts=[(i, 10 * (i + 1)) for i in range(len(days))], w=4))
+    top = max(v for s in S for _, v in s["pts"])
+    step = next(s for s in (500, 1000, 2000) if top / s < 6)
+    line = dict(kind="lines", series=S, xr=(0, len(days)), yr=(-top * 0.03, top * 1.05), ticks=list(range(0, int(top) + 1, step)), fmt=usd, values=True, vfmt=usd, x1=640)
+    pct = lambda v: (v / put - 1) * 100                                 # noqa: E731
+    txt = lambda v: f"{'up' if pct(v) > 0 else 'down'} {abs(pct(v)):.0f}%"       # noqa: E731
+    (gv, _), (bv, _) = end
+    beats = [
+        dict(line, rewind=True, speed=0.97, head=["$10 A DAY", f"ALL OF {y}"], hot=0, say=f"Ten dollars a day, every day since the first of January {y}. That's {usd(put)} paid in."),
+        dict(line, **{"from": 0.99}, head=["IN GOLD:", usd(gv)], hot=1, say=f"In gold, you'd have {usd(gv)}. That's {txt(gv)}."),
+        dict(line, **{"from": 0.99}, head=["IN BITCOIN:", usd(bv)], hot=1, say=f"In Bitcoin, {usd(bv)}. That's {txt(bv)}."),
+        dict(_poll(None, "GOLD", "BITCOIN", arrows=False, cols=(D.ACC["XAU"], D.ACC["BTC"]), ask="COMMENT ONE"), head=["$10 A DAY", f"IN {y + 1}: WHERE?"], hot=1, say=f"Ten dollars a day through {y + 1}: which one, or neither?"),
+    ]
+    return _story("dca", "BTC", f"$10 a day in gold vs Bitcoin, all of {y}", beats,
+                  f"$10 a day since 1 January {y} ({usd(put)} paid in): gold {usd(gv)} ({txt(gv)}), Bitcoin {usd(bv)} ({txt(bv)}). Prices only, no fees. Which one, or neither?", ["bitcoin", "gold", "dca", "investing", "crypto"], mood="epic")
+
+
+STORIES = {f.__name__: f for f in (event, moved_btc, moved_gold, cycle, fear, level_btc, level_gold, support_gold, history_gold, history_btc, ratio, race, year_gold,
+                                     year_btc, climb, best_days, month_gold, month_btc, weekday_btc, dca)}
 FIRST = ("event", "moved_btc", "moved_gold")          # news of the day beats the rotation
 
 

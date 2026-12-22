@@ -365,17 +365,23 @@ def b_effect(c, t, sec, b, st):
 
 
 def b_bars(c, t, sec, b, st):
+    n = len(b["rows"])
+    pitch, top, tall, size = {1: (250, 80, 90, 52), 2: (250, 80, 90, 52), 3: (192, 62, 84, 44)}.get(n, (148, 50, 72, 36))
+    first = 690 if n < 3 else 645
     for j, (lab, v, col, *txt) in enumerate(b["rows"]):
         k = ease((t - 0.35 * j) / 0.7)
-        y0 = 690 + j * 250
-        c.text((70, y0), lab.upper(), fit("anton", 52, lab.upper(), 840), fill=TXT)
-        c.d().rounded_rectangle((70, y0 + 80, 900, y0 + 170), radius=18, fill=(24, 32, 50))
+        y0 = first + j * pitch
+        c.text((70, y0), lab.upper(), fit("anton", size, lab.upper(), 840), fill=TXT)
+        c.d().rounded_rectangle((70, y0 + top, 900, y0 + top + tall), radius=18, fill=(24, 32, 50))
         if k > 0:
-            c.d().rounded_rectangle((70, y0 + 80, 70 + max(int(830 * v / 100 * k), 40), y0 + 170), radius=18, fill=col)
-            c.text((94, y0 + 125), txt[0] if txt else f"{v * k:.0f}%", font("anton", 64), fill=(12, 14, 22), anchor="lm")
+            c.d().rounded_rectangle((70, y0 + top, 70 + max(int(830 * v / 100 * k), 40), y0 + top + tall), radius=18, fill=col)
+            s = txt[0] if txt else f"{v * k:.0f}%"
+            f = font("anton", 64 if n < 4 else 52)
+            inside = 830 * v / 100 > f.getlength(s) + 50
+            c.text((94 if inside else 70 + max(830 * v / 100, 40) + 20, y0 + top + tall / 2), s, f, fill=(12, 14, 22) if inside else TXT, anchor="lm")
     x = 70 + 415
-    if not b.get("plain"):
-        c.d().line((x, 750, x, 690 + (len(b["rows"]) - 1) * 250 + 185), fill=(150, 160, 182), width=3)
+    if not b.get("plain"):                      # the 50% line
+        c.d().line((x, first + top - 20, x, first + (n - 1) * pitch + top + tall + 15), fill=(150, 160, 182), width=3)
 
 
 def b_picks(c, t, sec, b, st):
