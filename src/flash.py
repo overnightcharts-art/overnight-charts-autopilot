@@ -163,11 +163,11 @@ def cycle(g):
     beats = [
         dict(base, series=[S[2]], rewind=True, speed=0.85, tags=False, head=[f"DAY {now}", "OF BITCOIN'S CRASH"], hot=0, **{"from": 0.1},
              say=f"This is day {now} of Bitcoin's crash. " + _var(g, "cycle", ["Look at where the last two ended.", "Now compare it with the last two."])),
-        dict(base, series=[S[0], dict(S[2], full=True)], speed=0.7, marks=[(info[0]["day"], -info[0]["fall"], f"DAY {info[0]['day']}: -{_k(info[0]['fall'])}", BLUE, 1.5, False)],
+        dict(base, series=[S[0], dict(S[2], full=True)], speed=0.7, marks=[(info[0]["day"], -info[0]["fall"], f"DAY {info[0]['day']}: -{_k(info[0]['fall'])}", BLUE, None, False)],
              head=["2018: THE LOW", f"CAME ON DAY {info[0]['day']}"], hot=1,
              say=f"In 2018, the low came on day {info[0]['day']}, after a fall of {_k(info[0]['fall'])}."),
         dict(base, series=[dict(S[0], full=True, w=3), S[1], dict(S[2], full=True)], speed=0.7,
-             marks=[(info[1]["day"], -info[1]["fall"], f"DAY {info[1]['day']}: -{_k(info[1]['fall'])}", (196, 150, 255), 1.3, False)],
+             marks=[(info[1]["day"], -info[1]["fall"], f"DAY {info[1]['day']}: -{_k(info[1]['fall'])}", (196, 150, 255), None, False)],
              head=(["2022: ALMOST", f"THE SAME. DAY {info[1]['day']}"] if abs(info[0]["day"] - info[1]["day"]) < 30 else ["2022: THE LOW", f"CAME ON DAY {info[1]['day']}"]), hot=1,
              say=f"In 2022, it came on day {info[1]['day']}, after {_k(info[1]['fall'])}."),
         dict(base, series=[dict(S[0], full=True, w=3), dict(S[1], full=True, w=3), dict(S[2], full=True)],
@@ -378,7 +378,7 @@ def race(g):
     rows = [(n, v / full * 92, hue[n], usd(v)) for v, n in worst]
     reveal = [dict(kind="bars", plain=True, room=len(rows), rows=rows[:i + 1], new=i, head=["WHAT'S LEFT:", f"{n} {usd(v)}"], hot=1, say=f"{n[0].upper() + n[1:]}: {usd(v)}.") for i, (v, n) in enumerate(worst)]
     beats = [
-        dict(base, rewind=True, speed=0.98, head=[f"$1,000 IN EACH", f"ON 1 JANUARY {y}"], hot=0, say=f"One thousand dollars in each, on the first of January {y}. Watch what's left."),
+        dict(base, rewind=True, speed=0.98, head=[f"$1,000 IN EACH", f"ON 1 JANUARY {y}"], hot=0, say=f"$1,000 in each, on the first of January {y}. Watch what's left."),
         *reveal,
         dict(kind="stat", value=end[0][0], fmt=usd, col=D.UP if end[0][0] >= 1000 else D.DOWN, label=f"best of the {len(end)}: {end[0][1]}", sub=f"{(end[0][0] / 10 - 100):+.0f}%",
              head=["EVEN THE BEST ONE", "LOST MONEY"] if len(lost) == len(end) else ["THE WINNER:", end[0][1]], hot=1,
@@ -484,7 +484,7 @@ def best_days(g):
     top = max(a, b, c)
     beats = [
         dict(kind="lines", rewind=True, speed=0.95, series=[dict(name="", col=D.ACC["BTC"], pts=pts, w=6, live=True)], xr=(0, len(pts)), yr=(-hi * 0.04, hi * 1.05), ticks=list(range(0, int(hi) + 1, step)), fmt=usd,
-             values=True, vfmt=usd, x1=700, head=["$1,000 IN BITCOIN", "SINCE 2019"], hot=0, say=f"One thousand dollars in Bitcoin at the start of 2019 is now {usd(a)}."),
+             values=True, vfmt=usd, x1=700, head=["$1,000 IN BITCOIN", "SINCE 2019"], hot=0, say=f"$1,000 in Bitcoin at the start of 2019 is now {usd(a)}."),
         dict(kind="stat", value=10, fmt=lambda v: f"{v:.0f}", label="best days", sub=f"out of {len(r):,}", head=["NOW TAKE AWAY", "ONLY THESE"], hot=1, say=f"Now miss just the ten best days, out of {len(r):,}."),
         dict(kind="bars", plain=True, rows=[("stayed the whole time", a / top * 92, GREY, usd(a)), ("missed the 10 best days", max(b / top * 92, 6), D.DOWN, usd(b))], head=["TEN DAYS CHANGED", "EVERYTHING"], hot=1,
              say=f"You'd have {usd(b)}."),
@@ -592,10 +592,10 @@ def dca(g):
     txt = lambda v: f"{'up' if pct(v) > 0 else 'down'} {abs(pct(v)):.0f}%"       # noqa: E731
     (gv, _), (bv, _) = end
     beats = [
-        dict(line, rewind=True, speed=0.97, head=["$10 A DAY", f"ALL OF {y}"], hot=0, say=f"Ten dollars a day, every day since the first of January {y}. That's {usd(put)} paid in."),
+        dict(line, rewind=True, speed=0.97, head=["$10 A DAY", f"ALL OF {y}"], hot=0, say=f"$10 a day, every day since the first of January {y}. That's {usd(put)} paid in."),
         dict(line, **{"from": 0.99}, head=["IN GOLD:", usd(gv)], hot=1, say=f"In gold, you'd have {usd(gv)}. That's {txt(gv)}."),
         dict(line, **{"from": 0.99}, head=["IN BITCOIN:", usd(bv)], hot=1, say=f"In Bitcoin, {usd(bv)}. That's {txt(bv)}."),
-        dict(_poll(None, "GOLD", "BITCOIN", arrows=False, cols=(D.ACC["XAU"], D.ACC["BTC"]), ask="COMMENT ONE"), head=["$10 A DAY", f"IN {y + 1}: WHERE?"], hot=1, say=f"Ten dollars a day through {y + 1}: which one, or neither?"),
+        dict(_poll(None, "GOLD", "BITCOIN", arrows=False, cols=(D.ACC["XAU"], D.ACC["BTC"]), ask="COMMENT ONE"), head=["$10 A DAY", f"IN {y + 1}: WHERE?"], hot=1, say=f"$10 a day through {y + 1}: which one, or neither?"),
     ]
     return _story("dca", "BTC", f"$10 a day in gold vs Bitcoin, all of {y}", beats,
                   f"$10 a day since 1 January {y} ({usd(put)} paid in): gold {usd(gv)} ({txt(gv)}), Bitcoin {usd(bv)} ({txt(bv)}). Prices only, no fees. Which one, or neither?", ["bitcoin", "gold", "dca", "investing", "crypto"], mood="epic")

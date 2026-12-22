@@ -694,6 +694,19 @@ def description(plan: dict, chapters: list[tuple[float, str]], g: dict) -> str:
             f"{tags}").strip()
 
 
+def show(plan: dict) -> None:
+    log("LONG SCRIPT\n" + "\n".join(f"== {p['chapter']}\n" + "\n".join(f"[{s['scene']['type']}/{s['scene']['asset']}] {s['text']}" + (f"  <{s['point']}>" if s.get("point") else "")
+                                                                          for s in p["sentences"]) for p in plan["parts"]))
+
+
+def rehearse(cfg: dict, state) -> None:
+    """Writes the next video's script and stops: to judge the writing without using up the voice allowance."""
+    wd = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=12)).isoweekday()
+    plan = write(cfg, gather(cfg), wd if wd in FORMATS else 4, [p.get("title", "") for p in state.data.get("posts", []) if p.get("title")])
+    log("LONG PLAN " + " | ".join(f"{k}: {plan.get(k)}" for k in ("title", "thumb_big", "thumb_small", "question", "summary", "hashtags")))
+    show(plan)
+
+
 def make(cfg: dict, state, job: Path, weekday: int | None = None) -> dict:
     """The whole video. Returns what the publisher needs."""
     wd = weekday or dt.datetime.now(dt.timezone.utc).isoweekday()
@@ -704,8 +717,7 @@ def make(cfg: dict, state, job: Path, weekday: int | None = None) -> dict:
             log(f"LONG FACTS {k}\n{g['T'][k]}")
     recent = [p.get("title", "") for p in state.data.get("posts", []) if p.get("title")]
     plan = ready(cfg, g) or write(cfg, g, wd if wd in FORMATS else 4, recent)
-    log("LONG SCRIPT\n" + "\n".join(f"== {p['chapter']}\n" + "\n".join(f"[{s['scene']['type']}/{s['scene']['asset']}] {s['text']}" + (f"  <{s['point']}>" if s.get("point") else "")
-                                                                          for s in p["sentences"]) for p in plan["parts"]))
+    show(plan)
     video, chapters = build(cfg, g, plan, job)
     sym = plan.get("thumb_asset") if plan.get("thumb_asset") in g["F"] else "XAU"
     thumb = wide.thumbnail(*thumb_words(plan, g["F"][sym]), g["F"][sym], job / "thumb.jpg")

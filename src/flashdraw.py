@@ -282,7 +282,7 @@ def b_lines(c, t, sec, b, st):
             xx = min(px + 18, 938 - wd)
             c.pill(int(xx), int(yy), lab, f, s["col"], fg=(12, 14, 22) if sum(s["col"]) > 380 else (255, 255, 255), pad=(14, 9), radius=10)
     for x, y, lab, col, at, above in b.get("marks", []):
-        k = ease((t - at) / 0.3)
+        k = ease((t - at) / 0.3) if at is not None else ease((now - x) / ((xb - xa) * 0.03))         # None: when the line gets there
         if k > 0:
             c.dot(X(x), Y(y), 12 * k, col)
             f = font("anton", 40)

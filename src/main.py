@@ -134,7 +134,7 @@ def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, r
     """The landscape YouTube breakdown (src/longform.py): one a day, a different format every weekday."""
     vid, day = video["id"], today.date().isoformat()
     pool = state.data["posts"] + (state.data.get("pending", []) if review else [])
-    if not dry and not force and any(p.get("video") == vid and p.get("day") == day and (p.get("ok") or p.get("short")) for p in pool):
+    if not dry and not force and not cfg.get("script_only") and any(p.get("video") == vid and p.get("day") == day and (p.get("ok") or p.get("short")) for p in pool):
         log(f"{vid}: this day's video already exists")
         return
     if data_only:
@@ -143,6 +143,8 @@ def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, r
             log(f"LONG FACTS {k}\n{v}")
         longform.ready(cfg, g)                  # says whether a hand-written script is waiting and passes its checks
         return
+    if cfg.get("script_only"):
+        return longform.rehearse(cfg, state)
     r = longform.make(cfg, state, ROOT / "out" / f"{today:%Y%m%d}-{vid}")
     final = ROOT / "out" / f"{today:%Y%m%d}-{slug(r['title'])}.mp4"
     r["path"].replace(final)
@@ -277,6 +279,7 @@ def main() -> None:
     ap.add_argument("--review", action="store_true")
     ap.add_argument("--approve", action="store_true")
     ap.add_argument("--scheduled", action="store_true")
+    ap.add_argument("--script-only", action="store_true")
     a = ap.parse_args()
     cfg = load_config()
     if a.scheduled:
@@ -284,6 +287,8 @@ def main() -> None:
         a.review = mode == "review"
         cfg["review_mode"] = False if mode == "post" else cfg.get("review_mode", False)
         log(f"Scheduled run: {mode}")
+    if a.script_only:
+        a.video, cfg["script_only"] = "long", True
     state = State()
     extra = a.video == "extra"
     if extra:
