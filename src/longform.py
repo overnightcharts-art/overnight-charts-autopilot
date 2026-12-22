@@ -197,8 +197,18 @@ def _top(f: dict) -> str:
     return "\n".join([ls[0]] + [x for x in ls[1:] if x.startswith(keep) or x.startswith("NOTE")])
 
 
+_GATHERED: dict = {}
+
+
 def gather(cfg: dict) -> dict:
-    """Everything the video can talk about: facts per market, research, macro, news, events."""
+    """Everything the videos can talk about, fetched once per run (the long video and the shorts share it)."""
+    if "g" not in _GATHERED:
+        _GATHERED["g"] = _gather(cfg)
+    return _GATHERED["g"]
+
+
+def _gather(cfg: dict) -> dict:
+    """Facts per market, research, macro, news, events."""
     F, src = {}, []
     for sym in ("XAU", "XAG", "BTC", "ETH", "SOL", "XRP"):
         a = dict(cfg["assets"][sym], symbol=sym)

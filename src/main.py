@@ -15,7 +15,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import analysis, host, longform, make, market, news, publish, writer
+from . import analysis, flash, host, longform, make, market, news, publish, writer
 from .common import LOG_LINES, ROOT, STATE_FILE, State, load_config, log, slug
 
 
@@ -26,6 +26,16 @@ def _cached(key, fn):
     if key not in _CACHE:
         _CACHE[key] = fn()
     return _CACHE[key]
+
+
+def youtube_due(state: State, now: dt.datetime, at: str = "06:00") -> str:
+    """When the next YouTube post may go out: at the usual hour, never within 24 hours of the last one (Buffer's free limit)."""
+    h, m = map(int, at.split(":"))
+    t = now.replace(hour=h, minute=m, second=0, microsecond=0)
+    last = [(p.get("due") or {}).get("youtube") or p.get("date") for p in state.data["posts"] if str((p.get("results") or {}).get("youtube", "")).startswith("ok")]
+    if last:
+        t = max(t, dt.datetime.fromisoformat(max(last)) + dt.timedelta(hours=24, minutes=1))
+    return t.isoformat(timespec="minutes")
 
 
 def facts_for(cfg: dict, video: dict) -> tuple[dict, dict, str]:
@@ -61,6 +71,8 @@ def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, rev
         return
     if video.get("style") == "long":
         return run_long(cfg, video, dry, data_only, state, review, today, force)
+    if video.get("style") == "flash":
+        return run_flash(cfg, video, dry, data_only, state, review, today, force)
     facts, heads, ftext = facts_for(cfg, video)
     lead = facts[video["lead"] if video["lead"] in facts else "XAU"]
     video["lead"] = lead["symbol"] if lead["kind"] == "crypto" else "XAU"
@@ -140,8 +152,10 @@ def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, r
         log(f"{vid}: the two price sources disagree, so this video is held for approval instead of posted")
         review = True
     log(f"LONG DESCRIPTION\n{r['title']}\n{r['text']}")
-    short = {"kind": "long", "title": r["title"], "text": r["text"], "path": str(final), "platforms": video.get("platforms")}
-    rec = {"date": today.isoformat(timespec="minutes"), "video": vid, "day": day, "title": r["title"], "format": r["format"], "ok": False}
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    due = {"youtube": youtube_due(state, now, str(video.get("at") or "06:00"))}
+    short = {"kind": "long", "title": r["title"], "text": r["text"], "path": str(final), "platforms": video.get("platforms"), "due": due}
+    rec = {"date": today.isoformat(timespec="minutes"), "video": vid, "day": day, "title": r["title"], "format": r["format"], "ok": False, "due": due}
     if dry:
         log(f"Dry run: not posting {final.name}")
         return
@@ -154,6 +168,67 @@ def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, r
     res = publish.post_everywhere(short, urls[final.name], cfg)
     rec.update(ok=any(v.startswith("ok") for v in res.values()), results=res, url=urls[final.name])
     state.add_post(rec)
+
+
+def run_flash(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, review: bool, today: dt.datetime, force: bool = False) -> None:
+    """The short videos (src/flash.py): one idea each, 20 to 35 seconds, spread over the day."""
+    vid, day = video["id"], today.date().isoformat()
+    g = longform.gather(cfg)
+    g = dict(g, now=today, today=today.date())
+    trouble = [x for k in ("XAU", "BTC") for x in market.cross_check(k, g["F"][k]["_rows"])]
+    if trouble and not review and not dry:
+        log(f"{vid}: the two price sources disagree, so today's shorts are held for approval instead of posted")
+        review = True
+    pool = state.data["posts"] + (state.data.get("pending", []) if review else [])
+    made = {p.get("slot") for p in pool if p.get("video") == vid and p.get("day") == day and (p.get("ok") or p.get("short"))}
+    slots = [s for s in video["slots"] if force or dry or data_only or s["name"] not in made]
+    used = state.data.setdefault("flash_used", {})
+    if data_only:
+        for name in flash.STORIES:
+            st = flash.STORIES[name](g)
+            log(f"SHORT {name}: " + ("does not fit today" if not st else st["title"] + "\n  " + "\n  ".join(b["say"] for b in st["beats"]) + "\n  CAPTION " + st["caption"]))
+        return
+    log("SHORT EVENTS\n" + news.events_text(g["events"]))
+    failed = []
+    for slot, st in flash.choose(g, slots, used):
+        try:
+            log(f"SHORT {slot['name']}/{st['id']}: {st['title']}\n" + "\n".join(f"[{' / '.join(b['head'])}] {b['say']}" for b in st["beats"]))
+            final = ROOT / "out" / f"{today:%Y%m%d}-{slot['name']}-{st['id']}.mp4"
+            flash.build(cfg, st, g, ROOT / "out" / f"{today:%Y%m%d}-{vid}-{slot['name']}").replace(final)
+            now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+            at = now
+            if slot.get("at"):
+                h, m = map(int, slot["at"].split(":"))
+                at = now.replace(hour=h, minute=m, second=0, microsecond=0)
+            at = min(at, st["due"]) if st.get("due") else at
+            due = {p: at.isoformat(timespec="minutes") for p in video["platforms"]} if at > now else {}
+            plats = list(video["platforms"])
+            if slot.get("youtube_days") and today.isoweekday() in slot["youtube_days"]:
+                yt, usual = youtube_due(state, now), now.replace(hour=6, minute=0)
+                if dt.datetime.fromisoformat(yt) < usual + dt.timedelta(hours=2):       # else skip YouTube today: the 24-hour rule
+                    plats.append("youtube")                                              # must not push Monday's long video past the news
+                    due["youtube"] = yt
+            short = {"kind": "recap", "title": st["title"], "text": flash.post_text(st, cfg), "path": str(final), "platforms": plats, "due": due}
+            rec = {"date": now.isoformat(timespec="minutes"), "video": vid, "slot": slot["name"], "story": st["id"], "day": day, "title": st["title"], "ok": False, "due": due}
+            log(f"SHORT CAPTION\n{short['text']}")
+            if dry:
+                log(f"Dry run: not posting {final.name}")
+                continue
+            url = host.publish([final], cfg)[final.name]
+            if review:
+                state.data.setdefault("pending", []).append(dict(rec, short=short, url=url, script=[b["say"] for b in st["beats"]]))
+                log(f"Review: {final.name} is hosted and waiting for approval ({', '.join(plats)})")
+            else:
+                res = publish.post_everywhere(short, url, cfg)
+                rec.update(ok=any(v.startswith("ok") for v in res.values()), results=res, url=url)
+                state.add_post(rec)
+            used[st["id"]] = day
+        except Exception as e:  # noqa: BLE001
+            log(f"Short {slot['name']}/{st['id']} FAILED: {type(e).__name__} {str(e)[:300]}")
+            traceback.print_exc()
+            failed.append(st["id"])
+    if failed:
+        raise RuntimeError(f"shorts not made: {', '.join(failed)}")
 
 
 def approve(cfg: dict, state: State, only: str = "all") -> bool:
@@ -170,6 +245,11 @@ def approve(cfg: dict, state: State, only: str = "all") -> bool:
     ok = True
     for rec in pend:
         log(f"Posting {rec['video']}: {rec['title']}")
+        due = rec["short"].get("due") or {}
+        if "youtube" in due:                    # another video may have gone out since this one was made
+            now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+            due["youtube"] = max(due["youtube"], youtube_due(state, now, f"{now:%H:%M}"))
+            rec["due"] = dict(due)
         res = publish.post_everywhere(rec["short"], rec["url"], cfg)
         rec = {k: v for k, v in rec.items() if k not in ("short", "script", "facts")}
         rec.update(ok=any(v.startswith("ok") for v in res.values()), results=res,

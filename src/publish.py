@@ -2,6 +2,7 @@
 Facebook Reels directly through Meta's Graph API."""
 from __future__ import annotations
 
+import datetime as dt
 import time
 
 import requests
@@ -46,6 +47,16 @@ def buffer_channels() -> dict[str, str]:
     return _channels
 
 
+def _later(service: str, short: dict) -> str | None:
+    """The time this post is meant to go out (UTC, ISO 8601), or None for straight away."""
+    due = (short.get("due") or {}).get(service)
+    if not due:
+        return None
+    t = dt.datetime.fromisoformat(due)
+    now = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+    return t.strftime("%Y-%m-%dT%H:%M:00.000Z") if t > now + dt.timedelta(minutes=8) else None
+
+
 def post_buffer(service: str, short: dict, url: str, cfg: dict) -> str:
     channel_id = buffer_channels().get(service)
     if not channel_id:
@@ -80,9 +91,26 @@ def post_buffer(service: str, short: dict, url: str, cfg: dict) -> str:
         "metadata": meta,
         "aiAssisted": True,
     }
+    later = None if review else _later(service, short)
     if review:
         inp["saveToDraft"] = True
-    res = _gql(CREATE, {"input": inp})["createPost"]
+    elif later:
+        inp.update(mode="customScheduled", dueAt=later)
+    try:
+        res = _gql(CREATE, {"input": inp})["createPost"]
+        if "post" not in res and later:
+            raise RuntimeError(res.get("message", str(res)))
+    except RuntimeError as e:
+        if not later:
+            raise
+        # the chosen time was refused: YouTube takes the next free slot of the queue (one post a day), the others go out now
+        log(f"  {service}: could not schedule for {later} ({str(e)[:160]})")
+        inp.pop("dueAt")
+        inp["mode"] = "addToQueue" if service == "youtube" else "shareNow"
+        later = None
+        res = _gql(CREATE, {"input": inp})["createPost"]
+    if later:
+        log(f"  {service}: scheduled for {later}")
     if "post" not in res:
         raise RuntimeError(res.get("message", str(res)))
     return res["post"]["id"]
