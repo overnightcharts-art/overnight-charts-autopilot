@@ -51,7 +51,7 @@ ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
 Style: Cap,{font},88,&H00FFFFFF,&H000000FF,&H00000000,&H78000000,0,0,0,0,100,100,1,0,1,7,3,2,60,190,{int(H*0.255)},1
-Style: Hook,{font},84,&H00FFFFFF,&H000000FF,&H00101010,&H00101010,0,0,0,0,100,100,1,0,3,18,0,8,90,90,{int(H*0.12)},1
+Style: Hook,{font},104,&H00101010,&H000000FF,&H0033C8FF,&H0033C8FF,0,0,0,0,100,100,1,0,3,20,0,8,80,80,{int(H*0.095)},1
 Style: Tag,{font},50,&H0000E5FF,&H000000FF,&H00101010,&H00101010,0,0,0,0,100,100,2,0,3,12,0,8,90,90,{int(H*0.05)},1
 Style: Outro,{font},78,&H00101010,&H000000FF,&H0000E5FF,&H0000E5FF,0,0,0,0,100,100,1,0,3,22,0,5,90,90,0,1
 Style: Credit,DejaVu Sans,30,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,1,0,0,0,100,100,0,0,1,2,1,2,60,60,70,1
@@ -89,7 +89,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 
     if hook:
         hook_txt = _esc(hook).upper() if upper else _esc(hook)
-        lines.append(f"Dialogue: 2,{_t(0)},{_t(hook_seconds)},Hook,,0,0,0,,{{\\fad(150,250)}}{hook_txt}")
+        lines.append(f"Dialogue: 2,{_t(0)},{_t(hook_seconds)},Hook,,0,0,0,,{{\\fad(0,250)}}{hook_txt}")
     if tag:   # series badge, top centre, whole video
         tag_end = total if total else 3600
         lines.append(f"Dialogue: 3,{_t(0)},{_t(tag_end)},Tag,,0,0,0,,{_esc(tag).upper()}")

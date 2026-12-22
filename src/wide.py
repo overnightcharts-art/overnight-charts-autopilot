@@ -881,8 +881,8 @@ def render_segment(args) -> str:
                                             "fib", "versus", "ratio")
     try:
         for i in range(n):
-            t = i / fps
-            busy = t < 2.4 or any(0 <= t - s < 0.45 for s, _ in seg["points"])
+            t = i / fps if i or seg["at"] > 0 else 6.0               # the first frame of the video is a finished picture
+            busy = i == 0 or t < 2.4 or any(0 <= t - s < 0.45 for s, _ in seg["points"])
             if busy:
                 a, still = frame(seg, ctx, base, t), None
             else:
@@ -895,9 +895,9 @@ def render_segment(args) -> str:
                 roi = a[y0:y1, x0:x1]
                 m = np.float32([[z, 0, (x1 - x0) * (1 - z)], [0, z, (y1 - y0) * 0.5 * (1 - z)]])
                 a[y0:y1, x0:x1] = cv2.warpAffine(roi, m, (x1 - x0, y1 - y0), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-            if i < 6 and n > 12:
+            if i < 6 and n > 12 and seg["at"] > 0:
                 a = cv2.convertScaleAbs(a, alpha=0.6 + 0.4 * i / 6)
-            _progress(a, ctx, seg["at"] + t)
+            _progress(a, ctx, seg["at"] + i / fps)
             p.stdin.write(a.tobytes())
     finally:
         p.stdin.close()

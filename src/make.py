@@ -70,7 +70,7 @@ def build(cfg: dict, video: dict, script: dict, facts: dict[str, dict], ctx: dic
     cuts, at = [], 0.0
     for i, (kind, f, c, secs) in enumerate(plan):
         c["camera"] = cfg.get("camera") or {}
-        parts.append(render.render_scene(kind, f, c, secs, job / f"scene_{i:02d}.mp4", fps))
+        parts.append(render.render_scene(kind, f, dict(c, _cover=i == 0), secs, job / f"scene_{i:02d}.mp4", fps))
         at += max(int(round(secs * fps)), 1) / fps
         cuts.append(at)
     lst = job / "scenes.txt"

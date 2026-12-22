@@ -1047,13 +1047,16 @@ def render_scene(kind: str, f: dict, ctx: dict, seconds: float, out: Path, fps: 
                           "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)
     try:
         for i in range(n):
-            if focus:
+            cover = i == 0 and ctx.get("_cover")     # the very first frame is what Instagram and TikTok use as the cover:
+            if cover:                                # show the finished card, not the start of the animation
+                fr = scene_frame(kind, 1.0, seconds, f, ctx)
+            elif focus:
                 z = camera_zoom(i / fps, seconds, cam)
                 fr = scene_frame(kind, i / max(n - 1, 1), seconds, f, dict(ctx, _cam=(z, focus[0])))
                 fr = apply_camera(np.frombuffer(fr, np.uint8).reshape(H, W, 3), z, *focus).tobytes()
             else:
                 fr = scene_frame(kind, i / max(n - 1, 1), seconds, f, ctx)
-            if i < 6 and n > 12:                     # a quick pop-in: 3% zoom settling + brightness lift (0.2 s)
+            if i < 6 and n > 12 and not ctx.get("_cover"):   # a quick pop-in: 3% zoom settling + brightness lift (0.2 s)
                 k = ease(i / 6)
                 z = 1.03 - 0.03 * k
                 a = np.frombuffer(fr, np.uint8).reshape(H, W, 3)
