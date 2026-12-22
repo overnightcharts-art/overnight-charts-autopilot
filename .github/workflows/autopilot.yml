@@ -3,16 +3,16 @@ name: Overnight Charts Autopilot
 on:
   schedule:
     # Times are UTC. Crypto days close at 00:00 UTC; gold's session closes ~22:00 UTC (Mon-Fri).
-    - cron: "23 0 * * *"      # all of yesterday's videos: crypto + gold (Tue-Sat) for TikTok/Instagram, the combined one for YouTube
+    - cron: "23 0 * * *"      # all of yesterday's videos: crypto + gold for TikTok/Instagram, the long one (Mon-Fri) and the combined Short for YouTube
   workflow_dispatch:
     inputs:
       video:
         description: "Which video"
         type: choice
         default: all
-        options: [all, crypto, gold, daily]
+        options: [all, crypto, gold, long, daily]
       mode:
-        description: "test = make only (download from the run), review = make + hold for approval, approve = post what review made, post = make and post, data = facts only"
+        description: "test = make only (download from the run), review = make + hold for approval, approve = post what review made (all, or the chosen video), post = make and post, data = facts only"
         type: choice
         default: review
         options: [review, approve, test, post, data]
@@ -28,7 +28,7 @@ concurrency:
 jobs:
   make-and-post:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -69,7 +69,7 @@ jobs:
           ARGS="--video $VIDEO"
           if [ "$MODE" = "test" ]; then ARGS="$ARGS --dry-run"; fi
           if [ "$MODE" = "review" ]; then ARGS="$ARGS --review"; fi
-          if [ "$MODE" = "approve" ]; then ARGS="--approve"; fi
+          if [ "$MODE" = "approve" ]; then ARGS="--approve --video $VIDEO"; fi
           if [ -n "${{ github.event.schedule }}" ]; then ARGS="--video all --scheduled"; fi
           if [ "$MODE" = "data" ]; then ARGS="$ARGS --data-only"; fi
           python -m src.main $ARGS
@@ -78,6 +78,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: videos-${{ github.run_number }}
-          path: out/*.mp4
+          path: |
+            out/*.mp4
+            out/*.jpg
           retention-days: 7
           if-no-files-found: ignore
