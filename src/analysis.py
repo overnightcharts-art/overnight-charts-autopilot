@@ -38,9 +38,11 @@ def _atr(rows: list[dict], n: int = 14) -> float:
     return sum(tr[-n:]) / min(n, len(tr))
 
 
-def _levels(rows: list[dict], atr: float, lookback: int = 150, w: int = 4) -> list[dict]:
+def _levels(rows: list[dict], atr: float, lookback: int = 150, w: int | None = None) -> list[dict]:
     """Swing highs/lows of the last `lookback` days, merged into zones no wider than half an ATR; strength = touches."""
     rs = rows[-lookback:-1]          # yesterday is judged against levels made before it
+    if w is None:                    # a turning point needs about four calendar days on each side: 4 candles for crypto, 3 for gold
+        w = 4 if any(dt.date.fromisoformat(r["t"]).isoweekday() > 5 for r in rows[-10:]) else 3
     piv = []
     for i in range(w, len(rs) - w):
         win = rs[i - w:i + w + 1]

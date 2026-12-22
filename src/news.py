@@ -19,6 +19,18 @@ CRYPTO_FEEDS = ["https://www.coindesk.com/arc/outboundfeeds/rss/", "https://coin
                 "https://decrypt.co/feed"]
 
 
+NAMES = {"tmgm": "TMGM", "stonex": "StoneX", "cointelegraph": "Cointelegraph", "coindesk": "CoinDesk", "fxstreet": "FXStreet", "cnbc": "CNBC",
+         "marketwatch": "MarketWatch", "theblock": "The Block", "fxempire": "FX Empire"}
+
+
+def _name(source: str) -> str:
+    """"www.tmgm.com" -> "TMGM": a web address reads badly on screen and worse out loud."""
+    m = re.fullmatch(r"(?:https?://)?(?:www\.)?([a-z0-9-]+)(?:\.[a-z0-9-]+)*\.[a-z]{2,}/?", source.strip().lower())
+    if not m or not source.strip().islower():
+        return source.strip()
+    return NAMES.get(m.group(1), m.group(1).replace("-", " ").title())
+
+
 def _items(url: str) -> list[dict]:
     try:
         r = requests.get(url, headers=UA, timeout=25)
@@ -38,7 +50,7 @@ def _items(url: str) -> list[dict]:
         except Exception:  # noqa: BLE001
             continue
         title = re.sub(r"\s+-\s+[^-]{2,60}$", "", title) if " - " in title and src is not None else title
-        out.append({"title": title, "source": source.strip(), "time": t})
+        out.append({"title": title, "source": _name(source), "time": t})
     return out
 
 
