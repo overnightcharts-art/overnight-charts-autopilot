@@ -384,13 +384,18 @@ def _scene_sentiment(c, t, sec, f, ctx):
 
     def ang(v):
         return math.radians(180 + 180 * v / 100)
+    used: list[tuple[int, int]] = []
     for key, lab in (("week", "WEEK AGO"), ("month", "MONTH AGO")):
         o = fg.get(key)
         if o and t * sec > 1.2:
             a = ang(o["value"])
             px, py = int(cx + (R + 46) * math.cos(a)), int(cy + (R + 46) * math.sin(a))
             cv2.circle(c.a, (px, py), 12, TXT, -1, cv2.LINE_AA)
-            c.text((px, py - 34), f"{lab} {o['value']}", font("bold", 22), fill=DIM, anchor="mm")
+            ty = py - 34
+            if any(abs(ty - uy) < 30 and abs(px - ux) < 200 for ux, uy in used):
+                ty -= 32                                 # two markers close together: lift the second label
+            used.append((px, ty))
+            c.text((px, ty), f"{lab} {o['value']}", font("bold", 22), fill=DIM, anchor="mm")
     v = fg["now"]["value"] * ease(t * sec / 1.2)
     a = ang(v)
     cv2.line(c.a, (cx, cy), (int(cx + (R - 70) * math.cos(a)), int(cy + (R - 70) * math.sin(a))), TXT, 12, cv2.LINE_AA)
@@ -661,6 +666,7 @@ def _scene_confluence(c, t, sec, f, ctx):
     ch = Chart(rows, 60, [z["lo"] for z in zones] + [z["hi"] for z in zones])
     ch.grid(c)
     ch.candles(c, ch.n, dim=0.6, highlight=t)
+    placed: list[int] = []
     for j, z in enumerate(sorted(zones, key=lambda z: -z["mid"])):
         k = ease((t * sec - 0.3 - 0.3 * j) / 0.6)
         if k <= 0:
@@ -675,7 +681,13 @@ def _scene_confluence(c, t, sec, f, ctx):
         if k > 0.8:
             names = z["names"]
             lab = f"{len(names)} LEVELS: " + ", ".join(n_.upper() for n_ in names[:2]) + ("…" if len(names) > 2 else "")
-            c.pill(CX0 + 10, ya - 40 if j % 2 == 0 else yb + 6, lab, fit("bold", 24, lab, CX1 - CX0 - 40), col, pad=(10, 6))
+            ly = ya - 42
+            for _ in range(6):                          # keep labels of nearby zones from stacking on each other
+                if all(abs(ly - q) >= 44 for q in placed):
+                    break
+                ly = ly + 44 if ly + 44 < CY1 else ly - 88
+            placed.append(ly)
+            c.pill(CX0 + 10, ly, lab, fit("bold", 24, lab, CX1 - CX0 - 40), col, pad=(10, 6))
     if t * sec > 0.6:
         c.pill(W // 2 - 40, 372, "CONFLUENCE ZONES", font("anton", 40), YEL, anchor="c", pad=(18, 6))
     footer(c, f)
