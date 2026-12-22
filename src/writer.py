@@ -148,7 +148,7 @@ PART 3, THE BIG PICTURE:
    (A line promising deeper analysis and a question asking which {ask} viewers want analysed next are added
    automatically just before it, so don't write your own call to action or comment question.)"""
 
-BANNED = re.compile(r"\b(buy|sell|buying|selling|go long|go short|going long|going short|long position|short position|entry|take profit|(?:price |next |upside |downside )?targets?(?:'s)?|stop loss|should|will reach|"
+BANNED = re.compile(r"\b(buy|sell(?![- ]?offs?\b)|(?:start|keep|consider|avoid|worth) (?:buying|selling)|(?:buying|selling) (?:now|here|opportunity)|go long|go short|going long|going short|long position|short position|entry|take profit|(?:price |next |upside |downside )?targets?(?:'s)?|stop loss|should|will reach|"
                     r"guarantee\w*|moon|to the moon|100x|not financial advice)\b", re.I)
 
 
@@ -288,6 +288,22 @@ def add_channel_lines(script: dict, cfg: dict, video: dict, day: str) -> dict:
     return script
 
 
+def _drop_bad_lines(script: dict, allowed: str, closing: str) -> dict:
+    """Takes out single sentences that break a number or word rule; the hook must be sound, the closing line is restored."""
+    keep, out = [], 0
+    for i, s in enumerate(script.get("sentences") or []):
+        t = str(s.get("text") or "").strip()
+        bad = not t or check_numbers({"sentences": [s]}, allowed) or BANNED.search(t.replace(closing, "")) or re.search(r"\btoday\b", t, re.I)
+        if t == closing or (bad and i > 0):
+            out += t != closing
+            continue
+        keep.append(s)
+    if out:
+        log(f"Last attempt: left out {out} line(s) that broke a rule")
+    script["sentences"] = keep + [{"text": closing, "scene": {"type": "outro"}}]
+    return script
+
+
 def write(cfg: dict, video: dict, facts: list[dict], news: dict[str, list[dict]], facts_text: str,
           events: list[dict] | None = None) -> dict:
     ch = cfg["channel"]
@@ -306,9 +322,11 @@ def write(cfg: dict, video: dict, facts: list[dict], news: dict[str, list[dict]]
                            seconds=round((video["max_words"] + 40) / 2.1), closing=closing, extra=video.get("extra", ""),
                            scenes=SCENES, day=facts[0]["day"])
     allowed = facts_text + "\n" + news_text + "\n" + ev_text
-    feedback = ""
-    for attempt in range(3):
+    feedback, tries = "", 4
+    for attempt in range(tries):
         script = llm.ask_json(prompt + feedback, cfg, temperature=0.6 if attempt == 0 else 0.4)
+        if attempt == tries - 1:                          # last try: repair it line by line instead of losing the day's video
+            script = _drop_bad_lines(script, allowed, closing)
         bad = check_numbers(script, allowed)
         problems = check_words(script, closing)
         if bad:
@@ -318,7 +336,7 @@ def write(cfg: dict, video: dict, facts: list[dict], news: dict[str, list[dict]]
             problems.append(f"{n} words (needs {video['min_words']}-{video['max_words']})")
         if not problems:                                  # words and numbers pass: now check the claims themselves
             wrong = fact_check(script, facts_text, news_text, ev_text, cfg)
-            if wrong and attempt < 2:
+            if wrong and attempt < tries - 1:
                 problems += [f"FACT ERROR in {EXTRA.get(e['n']) or 'sentence ' + str(e['n'])}: {e['problem']} "
                              f"Suggested: {e['fix']}" for e in wrong]
             elif wrong:
@@ -333,4 +351,4 @@ def write(cfg: dict, video: dict, facts: list[dict], news: dict[str, list[dict]]
         log(f"Script problems (attempt {attempt + 1}): {' | '.join(problems)[:1500]}")
         feedback = ("\n\nYOUR LAST ANSWER HAD THESE PROBLEMS, FIX THEM ALL:\n- " + "\n- ".join(problems)
                     + "\nYour last answer was:\n" + json.dumps(script)[:4000])
-    raise RuntimeError("Script failed its checks 3 times: " + " | ".join(problems)[:400])
+    raise RuntimeError(f"Script failed its checks {tries} times: " + " | ".join(problems)[:400])
