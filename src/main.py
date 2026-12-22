@@ -134,7 +134,7 @@ def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, r
     """The landscape YouTube breakdown (src/longform.py): one a day, a different format every weekday."""
     vid, day = video["id"], today.date().isoformat()
     pool = state.data["posts"] + (state.data.get("pending", []) if review else [])
-    if not dry and not force and not cfg.get("script_only") and any(p.get("video") == vid and p.get("day") == day and (p.get("ok") or p.get("short")) for p in pool):
+    if not dry and not force and not data_only and not cfg.get("script_only") and any(p.get("video") == vid and p.get("day") == day and (p.get("ok") or p.get("short")) for p in pool):
         log(f"{vid}: this day's video already exists")
         return
     if data_only:
