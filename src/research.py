@@ -121,6 +121,9 @@ def history_check(name: str, rows: list[dict], horizons: tuple[int, ...] = (5, 2
                      f"{min(fw):+.1f}%")
     lines.append("  (past behaviour only; it does not say what happens next)")
     res["lines"] = lines
+    log(f"History detail {name}: " + "; ".join(f"{h}d up {v['up']}/{len(idx)}, any day {v['base']:.2f}%, median {v['median']:+.3f}%" for h, v in res["h"].items())
+        + f"; {sum(1 for i in range(1, n) if c[i] == c[i - 1])} unchanged closes of {n}; sample "
+        + ", ".join(f"{rows[i]['t']} {c[i]:.0f}>{c[i + horizons[0]]:.0f}>{c[i + horizons[-1]]:.0f}" for i in idx[::max(len(idx) // 9, 1)]))
     return res
 
 
