@@ -29,10 +29,21 @@ assets:
   XAG: {name: Silver, symbol: XAG, kind: gold, news_query: "silver price XAGUSD", news_words: [silver, xag]}   # long-form only
 
 # The daily videos. days: UTC weekdays to run (1 = Monday ... 7 = Sunday). platforms: where each one goes.
-# TikTok and Instagram get the crypto and gold videos; YouTube gets ONE combined video a day (Buffer's free plan
-# allows one YouTube video a day), kept under 3 minutes so it counts as a Short.
-# Gold trades Monday-Friday, so its recap runs Tuesday-Saturday (each covers the day before).
+# Every day: three shorts (20 to 35 seconds) for TikTok and Instagram. YouTube gets one post a day, because Buffer's free
+# plan allows one in 24 hours: the long breakdown Monday to Friday, one of the shorts on Saturday and Sunday.
 videos:
+  flash:
+    # One idea per video, a moving chart from the first frame, a question at the end. The stories are in src/flash.py;
+    # each slot shows today's news first (a big release, a big move), then whichever of its stories ran longest ago.
+    # at: posting time in UTC (none = straight after the run). Made first: they are quick and need few AI calls.
+    name: "Shorts: three a day"
+    style: flash
+    days: [1, 2, 3, 4, 5, 6, 7]
+    platforms: [tiktok, instagram]
+    slots:
+      - {name: bitcoin, pool: [moved_btc, cycle, fear, level_btc, history_btc], youtube_days: [6, 7]}
+      - {name: gold, at: "12:00", pool: [event, moved_gold, support_gold, level_gold, history_gold, year_gold]}
+      - {name: evening, at: "17:30", pool: [race, ratio, year_gold, fear, support_gold, history_btc, cycle]}
   long:
     # The YouTube video that counts towards monetisation (Shorts watch time doesn't): landscape, 11-13 minutes, gold,
     # silver and Bitcoin, with a different format each weekday. Everything about it is in src/longform.py. It is made first, so it gets
@@ -40,6 +51,7 @@ videos:
     name: "Long-form breakdown: gold, silver and Bitcoin"
     style: long
     days: [1, 2, 3, 4, 5]
+    at: "06:00"                         # UTC; moved later by itself when the last YouTube post is less than 24 hours old
     platforms: [youtube]
   crypto:
     name: "Daily crypto deep dive: Bitcoin in depth, plus Ethereum, Solana and XRP"
@@ -51,7 +63,7 @@ videos:
     ask_title: "WHICH COIN NEXT?"
     min_words: 210                      # the AI-written lines only; the fixed intro/outro add about 40 words
     max_words: 260
-    days: [1, 2, 3, 4, 5, 6, 7]
+    days: []                            # replaced by the shorts on 23 Dec 2026: two-minute recaps were watched for 4 to 9 seconds
     platforms: [tiktok, instagram]
     caption_extra: "The full breakdown of gold, silver and Bitcoin is on our YouTube channel, Overnight Charts."
     section_extra: "SENTIMENT AND THE ALTS: the Fear & Greed Index and how it changed since last week (scene \"sentiment\"), then one \"alts\" sentence on Ethereum, Solana and XRP (who led, who lagged, one level that matters), and one more alt sentence only if one broke a level or moved more than 5%."
@@ -66,7 +78,7 @@ videos:
     ask_title: "WHICH MARKET NEXT?"
     min_words: 190
     max_words: 235
-    days: [2, 3, 4, 5, 6]
+    days: []                            # replaced by the shorts
     platforms: [tiktok, instagram]
     caption_extra: "The full breakdown of gold, silver and Bitcoin is on our YouTube channel, Overnight Charts."
     section_extra: "GOLD VS BITCOIN: one or two sentences on how gold and Bitcoin performed against each other over 7 and 30 days and what their correlation says (scene \"versus\"). Do not analyse Bitcoin otherwise."
@@ -83,7 +95,7 @@ videos:
     min_words: 260
     max_words: 300
     max_seconds: 176                    # YouTube Shorts can be up to 3 minutes
-    days: [6, 7]                        # Monday to Friday YouTube gets the long video instead (one YouTube post a day)
+    days: []                            # replaced by the shorts (Saturday and Sunday) and the long video
     platforms: [youtube]
     intro_lines:
       - "This is Overnight Charts: crypto and gold, the news behind every move, and what's coming next."
