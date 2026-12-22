@@ -89,23 +89,5 @@
     "[02:07:52] AI answer from gemini-3-flash-preview in 3 s",
     "[02:07:52] long FAILED: 'list' object has no attribute 'get'"
   ],
-  "pending": [
-    {
-      "date": "2026-12-22T00:54",
-      "video": "daily",
-      "day": "2026-12-21",
-      "title": "Bitcoin & Gold Analysis: BTC Hits $45K as Gold Drops Below $3,628",
-      "ok": false,
-      "short": {
-        "kind": "recap",
-        "title": "Bitcoin & Gold Analysis: BTC Hits $45K as Gold Drops Below $3,628",
-        "text": "Bitcoin dips to $45K while gold loses $3,628 ahead of high-impact US Core PCE inflation numbers. Which coin or market do you want analysed next? Let us know in the comments!\n\nOvernight Charts: crypto and gold charts, explained. Every number is calculated from public market data. Narrated with an AI voice. Information only, not financial advice.\n\n#bitcoin #crypto #gold #marketrecap #trading #finance",
-        "path": "/home/runner/work/overnight-charts-autopilot/overnight-charts-autopilot/out/20261222-bitcoin-gold-analysis-btc-hits-45k-as-go.mp4",
-        "platforms": [
-          "youtube"
-        ]
-      },
-      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-bitcoin-gold-analysis-btc-hits-45k-as-go.mp4"
-    }
-  ]
+  "pending": []
 }
