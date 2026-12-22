@@ -26,6 +26,7 @@ assets:
   SOL: {name: Solana, kind: crypto, coingecko_id: solana, news_query: "solana price", news_words: [solana, sol]}
   XRP: {name: XRP, kind: crypto, coingecko_id: ripple, news_query: "XRP price", news_words: [xrp, ripple]}
   XAU: {name: Gold, symbol: XAU, kind: gold, news_query: "gold price XAUUSD", news_words: [gold, xau, bullion]}
+  XAG: {name: Silver, symbol: XAG, kind: gold, news_query: "silver price XAGUSD", news_words: [silver, xag]}   # long-form only
 
 # The daily videos. days: UTC weekdays to run (1 = Monday ... 7 = Sunday). platforms: where each one goes.
 # TikTok and Instagram get the crypto and gold videos; YouTube gets ONE combined video a day (Buffer's free plan
@@ -60,6 +61,13 @@ videos:
     platforms: [tiktok, instagram]
     section_extra: "GOLD VS BITCOIN: one or two sentences on how gold and Bitcoin performed against each other over 7 and 30 days and what their correlation says (scene \"versus\"). Do not analyse Bitcoin otherwise."
     extra: "Gold is priced in US dollars: when a headline is about the dollar, interest rates, inflation or the Fed, explain in one sentence how it usually affects gold."
+  long:
+    # The YouTube video that counts towards monetisation (Shorts watch time doesn't): landscape, 11-13 minutes, gold,
+    # silver and Bitcoin, with a different format each weekday. Everything about it is in src/longform.py.
+    name: "Long-form breakdown: gold, silver and Bitcoin"
+    style: long
+    days: [1, 2, 3, 4, 5]
+    platforms: [youtube]
   daily:
     name: "The full daily breakdown: crypto and gold"
     style: combined
@@ -202,4 +210,4 @@ camera:
   punch_after: 4.5
 
 hosting:
-  keep_days: 14              # how long finished videos stay on the media branch for Buffer to fetch
+  keep_days: 5               # how long finished videos stay on the media branch for Buffer to fetch
