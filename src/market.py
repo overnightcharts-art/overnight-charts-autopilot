@@ -120,12 +120,32 @@ def _yahoo(symbol: str, days: int) -> list[dict]:
     return rows
 
 
+def _yahoo_hourly(symbol: str) -> list[dict]:
+    """Two years of hourly bars grouped into days, Sunday evening counted as Monday (the usual five-day week). Yahoo's own
+    daily bars for futures are thin and late: on 22 Dec 2026 silver's were up to 3% off and a session behind."""
+    r = _get(f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}", params={"range": "730d", "interval": "60m"}).json()
+    res = r["chart"]["result"][0]
+    q, out = res["indicators"]["quote"][0], {}
+    for i, ts in enumerate(res["timestamp"]):
+        o, h, l, c = q["open"][i], q["high"][i], q["low"][i], q["close"][i]
+        if None in (o, h, l, c):
+            continue
+        d = dt.date.fromisoformat(_day(ts))
+        if d.isoweekday() == 6:
+            continue
+        k = (d + dt.timedelta(days=1) if d.isoweekday() == 7 else d).isoformat()
+        x = out.setdefault(k, {"t": k, "o": o, "h": h, "l": l, "c": c, "v": 0, "_n": 0})
+        x.update(h=max(x["h"], h), l=min(x["l"], l), c=c, v=x["v"] + (q["volume"][i] or 0), _n=x["_n"] + 1)
+    return [{k: v for k, v in x.items() if k != "_n"} for x in out.values() if x["_n"] >= 6]      # skip half-holidays with no trade
+
+
 # symbol -> (Twelve Data, Stooq, Yahoo) names for markets that aren't crypto
 SPOT = {"XAU": ("XAU/USD", "xauusd", "GC=F"), "XAG": ("XAG/USD", "xagusd", "SI=F"), "EUR": ("EUR/USD", "eurusd", "EURUSD=X")}
 
 
 def _weekdays(rows: list[dict]) -> list[dict]:
-    """Metals and currencies trade Monday to Friday; some feeds add a tiny Sunday-evening candle."""
+    """Metals and currencies are charted Monday to Friday. Twelve Data started sending weekend candles for gold in October
+    2026, which bent every average and even flipped the MACD (checked against TradingView, 22 Dec 2026)."""
     return [r for r in rows if dt.date.fromisoformat(r["t"]).isoweekday() <= 5]
 
 
@@ -141,13 +161,15 @@ def candles(asset: dict, days: int = 400) -> tuple[list[dict], str]:
         td, st, yh = SPOT[sym]
         fut = " futures" if yh.endswith("=F") else ""
         tries = [(f"Twelve Data {td} spot", lambda: _weekdays(_twelvedata(td, days))),
-                 (f"Stooq {st.upper()} spot", lambda: _weekdays(_stooq(st, days))),
-                 (f"Yahoo {asset['name'].lower()}{fut} ({yh})", lambda: _weekdays(_yahoo(yh, days)))]
+                 (f"Yahoo {asset['name'].lower()}{fut} ({yh})", lambda: _yahoo_hourly(yh)),
+                 (f"Stooq {st.upper()} spot", lambda: _weekdays(_stooq(st, days)))]
     errors = []
     for name, fn in tries:
         try:
             rows = _closed(fn())
             if len(rows) >= 60:
+                if errors:
+                    log(f"{asset['name']}: tried first: {' | '.join(errors)}")
                 log(f"{asset['name']}: {len(rows)} daily candles from {name} (last {rows[-1]['t']})")
                 return rows[-days:], name
             errors.append(f"{name}: only {len(rows)} candles")

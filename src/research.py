@@ -182,16 +182,16 @@ def ratio(gold: list[dict], silver: list[dict]) -> dict | None:
     rank = sum(1 for x in v if x < now) / len(v) * 100
     lines = [f"GOLD/SILVER RATIO: {now:.1f} ounces of silver buy one ounce of gold (a month ago {v[-22]:.1f}); "
              f"1-year range {min(yr):.1f} to {max(yr):.1f}; higher than on {rank:.0f}% of days since {_year(days[0])}; "
-             f"long-run average {sum(v) / len(v):.1f}",
+             f"average since then {sum(v) / len(v):.1f}",
              "  a rising ratio means silver is weaker than gold; a falling ratio means silver is stronger"]
-    return {"days": days[-520:], "v": v[-520:], "now": now, "avg": sum(v) / len(v), "lines": lines}
+    return {"days": days[-520:], "v": v[-520:], "now": now, "avg": sum(v) / len(v), "since": _year(days[0]), "lines": lines}
 
 
 # ---------------------------------------------------------------- macro (FRED, free, no key)
 def _fred(series: str, days: int = 420) -> list[tuple[str, float]]:
     start = (dt.date.today() - dt.timedelta(days=days)).isoformat()
     r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv", params={"id": series, "cosd": start},
-                     headers=UA, timeout=30)
+                     headers=UA, timeout=12)
     r.raise_for_status()
     out = []
     for row in list(csv.reader(io.StringIO(r.text)))[1:]:
@@ -204,29 +204,52 @@ def _fred(series: str, days: int = 420) -> list[tuple[str, float]]:
     return out
 
 
+def _yield10() -> list[tuple[str, float]]:
+    """US 10-year Treasury yield, daily (Yahoo ^TNX; FRED blocks or stalls on cloud servers)."""
+    from .market import _day
+    r = requests.get("https://query1.finance.yahoo.com/v8/finance/chart/%5ETNX", params={"range": "2y", "interval": "1d"}, headers=UA, timeout=25)
+    r.raise_for_status()
+    x = r.json()["chart"]["result"][0]
+    today = dt.datetime.now(dt.timezone.utc).date().isoformat()
+    out = [(_day(t), float(c)) for t, c in zip(x["timestamp"], x["indicators"]["quote"][0]["close"]) if c and _day(t) < today]
+    if len(out) < 30 or not 0.1 < out[-1][1] < 20:
+        raise RuntimeError("no usable data")
+    return out[-300:]
+
+
+def _nice(d: str) -> str:
+    x = dt.date.fromisoformat(d)
+    return f"{x:%A} {x.day} {x:%B}"
+
+
 def macro(eurusd: list[dict] | None = None) -> dict:
     """Yields, the Fed rate and the dollar. Each part is optional: what can't be fetched is left out."""
     out: dict = {"lines": [], "series": {}}
-    for key, sid, label in (("y10", "DGS10", "US 10-year Treasury yield"),
-                            ("real", "DFII10", "US 10-year real yield (after expected inflation)")):
+    for key, fn, label in (("y10", _yield10, "US 10-year Treasury yield"),
+                           ("real", lambda: _fred("DFII10"), "US 10-year real yield (after expected inflation)")):
         try:
-            s = _fred(sid)
+            s = fn()
             now = s[-1]
             cut = lambda d: next((v for t, v in reversed(s) if t <= (dt.date.fromisoformat(now[0]) - dt.timedelta(days=d)).isoformat()), None)  # noqa: E731,E501
             wk, mo = cut(7), cut(30)
             out["series"][key] = s
-            out["lines"].append(f"{label}: {now[1]:.2f}% on {now[0]}" + (f", a week earlier {wk:.2f}%" if wk else "")
+            out["lines"].append(f"{label}: {now[1]:.2f}% on {_nice(now[0])}" + (f", a week earlier {wk:.2f}%" if wk else "")
                                 + (f", a month earlier {mo:.2f}%" if mo else ""))
         except Exception as e:  # noqa: BLE001
-            log(f"FRED {sid} skipped: {str(e)[:80]}")
-    try:
-        hi = _fred("DFEDTARU")
-        prev = next((v for _, v in reversed(hi) if v != hi[-1][1]), None)
-        out["lines"].append(f"Fed funds target, upper end: {hi[-1][1]:.2f}%"
-                            + (f" (before the last change it was {prev:.2f}%, so the last move was a "
-                               f"{'hike' if hi[-1][1] > prev else 'cut'})" if prev is not None else ""))
+            log(f"{label} skipped: {str(e)[:80]}")
+    try:                                                # New York Fed, official and free
+        r = requests.get("https://markets.newyorkfed.org/api/rates/unsecured/effr/last/300.json", headers=UA, timeout=25)
+        r.raise_for_status()
+        v = sorted((x["effectiveDate"], float(x["targetRateFrom"]), float(x["targetRateTo"])) for x in r.json()["refRates"] if x.get("targetRateTo"))
+        now = v[-1]
+        k = next((i for i in range(len(v) - 1, 0, -1) if v[i - 1][2] != now[2]), None)
+        line = f"Fed funds target range: {now[1]:.2f}% to {now[2]:.2f}%"
+        if k:
+            line += (f", in effect since {_nice(v[k][0])} {v[k][0][:4]}, when it was {'raised' if now[2] > v[k - 1][2] else 'cut'} from "
+                     f"{v[k - 1][1]:.2f}% to {v[k - 1][2]:.2f}%")
+        out["lines"].append(line)
     except Exception as e:  # noqa: BLE001
-        log(f"FRED DFEDTARU skipped: {str(e)[:80]}")
+        log(f"Fed rate skipped: {str(e)[:80]}")
     if eurusd and len(eurusd) > 40:
         from .analysis import _close_days_ago
         c = eurusd[-1]["c"]

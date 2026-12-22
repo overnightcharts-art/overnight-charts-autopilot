@@ -70,7 +70,7 @@ PARTS = {
 FORMATS = {
     1: ("The week ahead", "Set up the new trading week: which scheduled releases and which price levels decide it. The last gold and silver session was Friday's.",
         ["open", "events", "moved", "gold", "silver", "history", "bitcoin", "macro", "scenarios", "wrap"]),
-    2: ("The level", "Build the whole video around ONE price level in gold: why it matters, how often such levels hold, and what sits beyond it.",
+    2: ("The level", "Build the whole video around ONE price level in gold, the one closest to the last close (nearest support, nearest resistance or a confluence zone): why it matters, how often such levels hold, and what sits beyond it.",
         ["open", "gold", "record", "moved", "macro", "silver", "bitcoin", "events", "scenarios", "wrap"]),
     3: ("The event", "Build the video around the next big scheduled release and what is at stake for gold, silver and Bitcoin when it lands.",
         ["open", "events", "macro", "gold", "history", "silver", "bitcoin", "moved", "scenarios", "wrap"]),
@@ -227,7 +227,7 @@ def gather(cfg: dict) -> dict:
                              f"{', '.join(F[k]['resistance']) or 'none near'}; " + "; ".join(F[k]["watch"]) for k in ("XAU", "XAG", "BTC") if k in F)}
     board = [{"sym": k, "name": f["asset"], "close": f["close"], "change": f["change"]} for k, f in F.items()]
     ctx = {"facts": F, "board": board, "headlines": heads, "events": events, "fng": fng, "ratio": rat, "history": hist, "record": rec, "macro": mac}
-    sources = list(dict.fromkeys(src)) + (["FRED"] if any(k in mac["series"] for k in ("y10", "real")) else []) + (["alternative.me"] if fng else [])
+    sources = list(dict.fromkeys(src)) + (["New York Fed"] if any(x.startswith("Fed funds") for x in mac["lines"]) else []) + (["alternative.me"] if fng else [])
     return {"F": F, "T": T, "ctx": ctx, "events": events, "heads": heads, "sources": sources}
 
 

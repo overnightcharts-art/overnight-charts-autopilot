@@ -624,7 +624,7 @@ def s_ratio(c, t, f, ctx):
     yv = _two_lines(c, t, r["days"], [(r["v"], GOLD_C, "")], FULL)
     if t > 1.2 and FULL[1] < yv(r["avg"]) < FULL[3]:
         c.dash(yv(r["avg"]), FULL[0], FULL[2], GREY)
-        _tag(c, FULL[0] + 10, yv(r["avg"]) + 8, f"LONG-RUN AVERAGE {r['avg']:.1f}", GREY)
+        _tag(c, FULL[0] + 10, yv(r["avg"]) + 8, f"AVERAGE SINCE {r['since']}: {r['avg']:.1f}", GREY)
 
 
 def s_history(c, t, f, ctx):
@@ -682,7 +682,7 @@ def s_macro(c, t, f, ctx):
     m = (ctx.get("macro") or {}).get("series") or {}
     if not m:
         return s_versus(c, t, f, ctx)
-    _head(c, "WHAT'S DRIVING IT: YIELDS AND THE DOLLAR", "SOURCES: US TREASURY VIA FRED, TWELVE DATA")
+    _head(c, "WHAT'S DRIVING IT: YIELDS AND THE DOLLAR", "US 10-YEAR TREASURY YIELD AND THE EURO AGAINST THE DOLLAR")
     parts = [(k, lab, col, fm) for k, lab, col, fm in (("y10", "US 10-YEAR YIELD", BLUE, "{:.2f}%"), ("eur", "EURO / DOLLAR (DOWN = STRONGER DOLLAR)", YEL, "{:.3f}"),
                                                        ("real", "US 10-YEAR REAL YIELD", PINK, "{:.2f}%")) if k in m][:2]
     hh = (P[3] - P[1] - 130) // len(parts)

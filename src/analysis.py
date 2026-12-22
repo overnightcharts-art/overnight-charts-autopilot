@@ -39,7 +39,7 @@ def _atr(rows: list[dict], n: int = 14) -> float:
 
 
 def _levels(rows: list[dict], atr: float, lookback: int = 150, w: int = 4) -> list[dict]:
-    """Swing highs/lows of the last `lookback` days, merged when within half an ATR; strength = touches."""
+    """Swing highs/lows of the last `lookback` days, merged into zones no wider than half an ATR; strength = touches."""
     rs = rows[-lookback:-1]          # yesterday is judged against levels made before it
     piv = []
     for i in range(w, len(rs) - w):
@@ -51,7 +51,7 @@ def _levels(rows: list[dict], atr: float, lookback: int = 150, w: int = 4) -> li
     piv.sort()
     groups: list[list] = []
     for p in piv:
-        if groups and p[0] - groups[-1][-1][0] <= atr * 0.5:
+        if groups and p[0] - groups[-1][0][0] <= atr * 0.5:       # from the zone's bottom, so a chain can't swallow half the chart
             groups[-1].append(p)
         else:
             groups.append([p])

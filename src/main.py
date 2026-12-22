@@ -53,14 +53,14 @@ def facts_for(cfg: dict, video: dict) -> tuple[dict, dict, str]:
     return facts, heads, "\n\n".join(texts)
 
 
-def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, review: bool = False) -> None:
+def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, review: bool = False, force: bool = False) -> None:
     video = dict(cfg["videos"][vid], id=vid)
     today = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
     if today.isoweekday() not in video.get("days", [1, 2, 3, 4, 5, 6, 7]):
         log(f"{vid}: not scheduled today (UTC weekday {today.isoweekday()})")
         return
     if video.get("style") == "long":
-        return run_long(cfg, video, dry, data_only, state, review, today)
+        return run_long(cfg, video, dry, data_only, state, review, today, force)
     facts, heads, ftext = facts_for(cfg, video)
     lead = facts[video["lead"] if video["lead"] in facts else "XAU"]
     video["lead"] = lead["symbol"] if lead["kind"] == "crypto" else "XAU"
@@ -70,7 +70,7 @@ def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, rev
     done = [p for p in state.data["posts"] if p.get("video") == vid and p.get("day") == lead["date"] and p.get("ok")]
     if not done and review:
         done = [p for p in state.data.get("pending", []) if p.get("video") == vid and p.get("day") == lead["date"]]
-    if done and not dry:
+    if done and not dry and not force:          # force: one video asked for by name, e.g. to replace a faulty one
         log(f"{vid}: {lead['day']} was already posted")
         return
     log("FACTS\n" + ftext)
@@ -112,11 +112,12 @@ def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, rev
     state.add_post(rec)
 
 
-def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, review: bool, today: dt.datetime) -> None:
+def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, review: bool, today: dt.datetime,
+             force: bool = False) -> None:
     """The landscape YouTube breakdown (src/longform.py): one a day, a different format every weekday."""
     vid, day = video["id"], today.date().isoformat()
     pool = state.data["posts"] + (state.data.get("pending", []) if review else [])
-    if not dry and any(p.get("video") == vid and p.get("day") == day and (p.get("ok") or p.get("short")) for p in pool):
+    if not dry and not force and any(p.get("video") == vid and p.get("day") == day and (p.get("ok") or p.get("short")) for p in pool):
         log(f"{vid}: this day's video already exists")
         return
     if data_only:
@@ -194,7 +195,7 @@ def main() -> None:
     failed = False
     for vid in vids:
         try:
-            run_video(cfg, vid, a.dry_run, a.data_only, state, review=a.review)
+            run_video(cfg, vid, a.dry_run, a.data_only, state, review=a.review, force=a.review and a.video != "all")
         except Exception as e:  # noqa: BLE001
             failed = True
             log(f"{vid} FAILED: {e}")
