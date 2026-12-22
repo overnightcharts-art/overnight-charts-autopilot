@@ -81,7 +81,7 @@ FORMATS = {
 }
 
 BANNED = re.compile(r"\b(you should|you (?:could|can|may|might) (?:buy|sell)|(?:time|good time) to (?:buy|sell)|buying opportunity|buy (?:now|here|the dip)|"
-                    r"sell (?:now|here|everything)|go long|go short|going long|going short|long position|short position|entry point|take profit|"
+                    r"sell (?:now|here|everything)|expect(?:s|ed|ing)? (?:further|more|a (?:drop|fall|rise|rally|bounce|move)|gold|silver|bitcoin|prices?)|go long|go short|going long|going short|long position|short position|entry point|take profit|"
                     r"stop loss|price targets?|targets? (?:of|at|is|are|near|around)|(?:next|first|upside|downside) targets?|will (?:reach|hit|rise to|fall to|crash|"
                     r"explode|soar|skyrocket)|guarantee\w*|can't lose|risk[- ]free|to the moon|100x|i think|i believe|in my (?:view|opinion|experience)|"
                     r"as (?:a|an) (?:trader|analyst|expert)|trust me|my (?:portfolio|trades?)|i've (?:been|seen|traded))\b", re.I)
@@ -119,7 +119,7 @@ RECENT TITLES OF THIS CHANNEL (be clearly different from these):
 Find the ONE question this video answers: concrete, about the next days, with a price level or an event in it, and genuinely open.
 Return only JSON:
 {{"question": "the question, under 70 characters",
- "title": "YouTube title, 45 to 70 characters. Lead with the market and a number or the event, then the tension, the way people search and click: a level that is being tested, the day that decides it, or a surprising count from the history check. True, specific, no clickbait lies, no all-caps words, no emoji",
+ "title": "YouTube title, 45 to 70 characters. Lead with the market and a number or the event, then the tension, the way people search and click: a level that is being tested, the day that decides it, or a surprising count from the history check. It must read as plain, natural English that a beginner understands at once (support holds or breaks; it doesn't 'hold yields'). True, specific, no clickbait lies, no all-caps words, no emoji",
  "thumb_big": "the 1 or 2 words plus price for the thumbnail, at most 12 characters, e.g. GOLD $3,620",
  "thumb_small": "at most 16 characters, e.g. PCE WEDNESDAY or 3 WEEKS LOW",
  "thumb_asset": "XAU, XAG or BTC",
@@ -390,7 +390,20 @@ def voice(plan: dict, cfg: dict, job: Path, per_chunk: int = 290) -> tuple[Path,
             time.sleep(45)
         return None
 
-    got = [one(" ".join(c), job / f"v{i:02d}.mp3") for i, c in enumerate(chunks)]
+    got, used = [], []
+    for i, c in enumerate(chunks):
+        got.append(one(" ".join(c), job / f"v{i:02d}.mp3"))
+        used.append(tts.LAST_VOICE)
+        if got[-1] is None:
+            break
+    if got[-1] is not None and len(set(used)) > 1:                  # a model's daily allowance ran out halfway: one narrator, not two
+        last = re.search(r"Gemini (\S+)", used[-1])
+        log(f"Voice: {len([u for u in used if u != used[-1]])} chunk(s) redone so the whole video has the same voice ({used[-1]})")
+        if last:
+            cfg = dict(cfg, voice=dict(cfg["voice"], gemini=dict(cfg["voice"]["gemini"], models=[last.group(1)])))
+            for i, u in enumerate(used):
+                if u != used[-1]:
+                    got[i] = one(" ".join(chunks[i]), job / f"v{i:02d}.mp3")
     if any(g is None for g in got):                                  # never switch narrator halfway: redo everything with the backup
         log("The Gemini voice ran out: narrating the whole video with the backup voice")
         plain = dict(cfg, voice=dict(cfg["voice"], gemini={"enabled": False}))
@@ -510,6 +523,7 @@ def make(cfg: dict, state, job: Path, weekday: int | None = None) -> dict:
     """The whole video. Returns what the publisher needs."""
     wd = weekday or dt.datetime.now(dt.timezone.utc).isoweekday()
     g = gather(cfg)
+    trouble = [x for k in ("XAU", "BTC") for x in market.cross_check(k, g["F"][k]["_rows"])]
     for k in ("gold", "silver_top", "btc_top", "ratio", "history", "record", "macro", "cross", "events", "news"):
         if g["T"].get(k):
             log(f"LONG FACTS {k}\n{g['T'][k]}")
@@ -520,6 +534,6 @@ def make(cfg: dict, state, job: Path, weekday: int | None = None) -> dict:
     video, chapters = build(cfg, g, plan, job)
     sym = plan.get("thumb_asset") if plan.get("thumb_asset") in g["F"] else "XAU"
     thumb = wide.thumbnail(str(plan.get("thumb_big") or f"{g['F'][sym]['asset']} {g['F'][sym]['close']}")[:18], str(plan.get("thumb_small") or "")[:20], g["F"][sym], job / "thumb.jpg")
-    return {"title": plan["title"][:100], "text": description(plan, chapters, g), "path": video, "thumb": thumb, "format": plan["format"], "facts": g["T"],
+    return {"title": plan["title"][:100], "text": description(plan, chapters, g), "path": video, "thumb": thumb, "format": plan["format"], "facts": g["T"], "trouble": trouble,
             "script": [f"== {p['chapter']}" if s is None else f"[{s['scene']['type']}/{s['scene']['asset']}] {s['text']}" + (f"  <{s['point']}>" if s.get("point") else "")
                        for p in plan["parts"] for s in [None] + p["sentences"]]}

@@ -262,8 +262,28 @@ def _openai_compatible(p: dict, prompt: str, temperature: float, images):
     raise RuntimeError(last or f"{p['name']}: failed")
 
 
+def _as_object(out):
+    """Every prompt asks for one JSON object; some models send only the list inside it, or the object wrapped in a list."""
+    if not isinstance(out, list):
+        return out
+    items = [x for x in out if isinstance(x, dict)]
+    if any("sentences" in x for x in items):               # one or more parts: join their sentences
+        return dict(items[0], sentences=[s for x in items for s in (x.get("sentences") or [])])
+    if any("problem" in x for x in items) or not out:
+        return {"errors": items, "sentences": []}
+    if any("text" in x for x in items):
+        return {"sentences": items}
+    if len(items) == 1:
+        return items[0]
+    raise RuntimeError("the answer was a list instead of an object")
+
+
 def ask_json(prompt: str, cfg: dict, temperature: float = 0.9, images: list[bytes] | None = None,
              search: bool = False, task: str = ""):
+    return _as_object(_ask(prompt, cfg, temperature, images, search, task))
+
+
+def _ask(prompt: str, cfg: dict, temperature: float, images: list[bytes] | None, search: bool, task: str):
     """images: optional JPEG frames sent with the prompt (for the quality check).
     search: needs Google Search (current trends): only Gemini can do it, so no other provider is used.
     task: e.g. "check" for fact-checks; providers listing it under `first_for` are asked before Gemini."""

@@ -12,7 +12,7 @@ import requests
 from .common import log
 
 # listings, price-prediction bait and market-data pages are not news
-JUNK = re.compile(r"price prediction|predictions? market|live chart|market ?cap|price at \w+ \d|price today|"
+JUNK = re.compile(r"\bfor [A-Z]+:[A-Z]+ by \w+|price prediction|predictions? market|live chart|market ?cap|price at \w+ \d|price today|"
                   r"price, |exchange rate|\(\w+\) - \$|bold claim|to the moon|\bhow to buy\b|\bbest .* to buy\b", re.I)
 UA = {"User-Agent": "Mozilla/5.0 (market-recap-autopilot; news)"}
 CRYPTO_FEEDS = ["https://www.coindesk.com/arc/outboundfeeds/rss/", "https://cointelegraph.com/rss",

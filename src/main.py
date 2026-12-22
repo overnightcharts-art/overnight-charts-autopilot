@@ -74,6 +74,10 @@ def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, rev
         log(f"{vid}: {lead['day']} was already posted")
         return
     log("FACTS\n" + ftext)
+    trouble = [x for k in ("XAU", "BTC") if k in facts for x in market.cross_check(k, facts[k]["_rows"])]
+    if trouble and not review and not dry:
+        log(f"{vid}: the two price sources disagree, so this video is held for approval instead of posted")
+        review = True
     for k, h in heads.items():
         log(f"HEADLINES {k}\n" + news.as_text(h))
     events = news.upcoming_events(int(cfg.get("events_days", 3)))
@@ -130,6 +134,9 @@ def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, r
     r["path"].replace(final)
     thumb = final.with_suffix(".jpg")
     r["thumb"].replace(thumb)
+    if r["trouble"] and not review and not dry:
+        log(f"{vid}: the two price sources disagree, so this video is held for approval instead of posted")
+        review = True
     log(f"LONG DESCRIPTION\n{r['title']}\n{r['text']}")
     short = {"kind": "long", "title": r["title"], "text": r["text"], "path": str(final), "platforms": video.get("platforms")}
     rec = {"date": today.isoformat(timespec="minutes"), "video": vid, "day": day, "title": r["title"], "format": r["format"], "ok": False}
@@ -151,6 +158,9 @@ def approve(cfg: dict, state: State, only: str = "all") -> bool:
     """Posts the videos made by a review run, exactly as they were made (all of them, or one kind)."""
     cfg = dict(cfg, review_mode=False)          # approved videos go live
     held = state.data.get("pending", [])
+    fresh = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=2)).date().isoformat()
+    held = [p for p in held if str(p.get("date", ""))[:10] >= fresh]              # a recap older than that is stale news
+    state.data["pending"] = held
     pend = [p for p in held if only in ("all", p.get("video"))]
     if not pend:
         log("Nothing is waiting for approval")

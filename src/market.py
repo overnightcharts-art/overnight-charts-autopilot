@@ -177,3 +177,36 @@ def candles(asset: dict, days: int = 400) -> tuple[list[dict], str]:
             if "no key" not in str(e):
                 errors.append(f"{name}: {str(e)[:120]}")
     raise RuntimeError(f"No price data for {asset['name']}: " + " | ".join(errors))
+
+
+def cross_check(sym: str, rows: list[dict]) -> list[str]:
+    """Compares our candles with a second source (Yahoo): last close, day change, and where price sits against its 20 and
+    50-day averages. Futures and spot differ a little, so only the relations are compared. Returns what doesn't match."""
+    try:
+        other = {"XAU": lambda: _yahoo_hourly("GC=F"), "BTC": lambda: _yahoo("BTC-USD", 120)}[sym]()
+    except KeyError:
+        return []
+    except Exception as e:  # noqa: BLE001
+        log(f"{sym}: second source unavailable, not cross-checked ({str(e)[:80]})")
+        return []
+    last = rows[-1]["t"]
+    other = [r for r in other if r["t"] <= last]
+    if len(other) < 55 or other[-1]["t"] != last:
+        log(f"{sym}: second source has no candle for {last}, not cross-checked")
+        return []
+
+    def shape(rs):
+        c = [r["c"] for r in rs]
+        return {"day change": (c[-1] / c[-2] - 1) * 100, "distance from the 20-day average": (c[-1] / (sum(c[-20:]) / 20) - 1) * 100,
+                "distance from the 50-day average": (c[-1] / (sum(c[-50:]) / 50) - 1) * 100}
+
+    a, b, out = shape(rows), shape(other), []
+    if abs(rows[-1]["c"] / other[-1]["c"] - 1) > 0.025:
+        out.append(f"close {rows[-1]['c']:.2f} vs {other[-1]['c']:.2f}")
+    for k, tol in (("day change", 0.9), ("distance from the 20-day average", 1.2), ("distance from the 50-day average", 1.7)):
+        if abs(a[k] - b[k]) > tol:
+            out.append(f"{k} {a[k]:+.1f}% vs {b[k]:+.1f}%")
+    log(f"{sym}: " + (f"DATA CHECK FAILED against the second source: {'; '.join(out)}" if out else
+                      f"data check passed (20-day {a['distance from the 20-day average']:+.1f}% vs {b['distance from the 20-day average']:+.1f}%, "
+                      f"50-day {a['distance from the 50-day average']:+.1f}% vs {b['distance from the 50-day average']:+.1f}%)"))
+    return out

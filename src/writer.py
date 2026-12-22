@@ -148,7 +148,7 @@ PART 3, THE BIG PICTURE:
    (A line promising deeper analysis and a question asking which {ask} viewers want analysed next are added
    automatically just before it, so don't write your own call to action or comment question.)"""
 
-BANNED = re.compile(r"\b(buy|sell(?![- ]?offs?\b)|(?:start|keep|consider|avoid|worth) (?:buying|selling)|(?:buying|selling) (?:now|here|opportunity)|go long|go short|going long|going short|long position|short position|entry|take profit|(?:price |next |upside |downside )?targets?(?:'s)?|stop loss|should|will reach|"
+BANNED = re.compile(r"\b(buy|sell(?![- ]?offs?\b)|(?:start|keep|consider|avoid|worth) (?:buying|selling)|(?:buying|selling) (?:now|here|opportunity)|expect(?:s|ed|ing)? (?:further|more|a (?:drop|fall|rise|rally|bounce|move)|gold|silver|bitcoin|prices?)|go long|go short|going long|going short|long position|short position|entry|take profit|(?:price |next |upside |downside )?targets?(?:'s)?|stop loss|should|will reach|"
                     r"guarantee\w*|moon|to the moon|100x|not financial advice)\b", re.I)
 
 

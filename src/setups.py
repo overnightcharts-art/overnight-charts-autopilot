@@ -96,7 +96,7 @@ def divergences(rows: list[dict], sw: list[dict], rsi: list, macd_hist: list[flo
         if b["i"] - a["i"] < 5:
             continue
         price_ext = b["p"] < a["p"] if kind == "L" else b["p"] > a["p"]
-        if not price_ext:
+        if not price_ext or n - 1 - b["i"] > 12:            # a divergence from a month ago isn't news about this chart any more
             continue
         for name, ser in (("RSI", rsi), ("MACD", macd_hist)):
             va, vb = ser[a["i"]], ser[b["i"]]
