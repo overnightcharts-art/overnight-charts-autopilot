@@ -1,0 +1,728 @@
+{
+ "date": "2026-12-22",
+ "for_close": "2026-12-21",
+ "question": "How often does gold's support really hold?",
+ "title": "Gold Falls to $3,620: How Often Does Support Really Hold?",
+ "thumb_big": "GOLD $3,620",
+ "thumb_small": "DOES IT HOLD?",
+ "thumb_asset": "XAU",
+ "summary": "Gold price analysis after the lowest close since 1 December: the $3,427 support level, a 250-day test of how often support and resistance really hold, and what 5% Treasury yields mean for gold. Plus silver, the gold/silver ratio, Bitcoin analysis, and Wednesday's core PCE inflation report.",
+ "hashtags": [
+  "gold",
+  "xauusd",
+  "silver",
+  "bitcoin",
+  "goldprice"
+ ],
+ "news": [
+  {
+   "title": "Gold Price Forecast: XAUUSD Falls as Treasury Yields Cross 5% Ahead of PCE Data",
+   "source": "FXLeaders",
+   "time": "2026-12-22T04:56",
+   "asset": "XAU"
+  },
+  {
+   "title": "Bitcoin falls below $45,000 as US ETFs see $900 million in outflows",
+   "source": "Chosunbiz",
+   "time": "2026-12-21T23:39",
+   "asset": "BTC"
+  }
+ ],
+ "parts": [
+  {
+   "id": "open",
+   "chapter": "The question",
+   "sentences": [
+    {
+     "text": "Gold just closed at $3,620, its lowest finish since the first of December.",
+     "scene": {
+      "type": "price",
+      "asset": "XAU"
+     },
+     "point": "Monday's close: $3,620"
+    },
+    {
+     "text": "By the end, you'll know which price matters most from here, and how often levels like it actually hold.",
+     "scene": {
+      "type": "levels",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "It's easy to draw a support line on a chart. So we went back and counted how often ours actually held.",
+     "scene": {
+      "type": "levels",
+      "asset": "XAU"
+     },
+     "point": "We tested our own levels"
+    },
+    {
+     "text": "The answer is a little humbling, and it changes how you read the rest of this chart.",
+     "scene": {
+      "type": "roadmap",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "So first the gold chart itself, then the test, then what's been pushing prices around. After that, silver, Bitcoin, and the report that lands on Wednesday.",
+     "scene": {
+      "type": "roadmap",
+      "asset": "XAU"
+     },
+     "point": ""
+    }
+   ]
+  },
+  {
+   "id": "gold",
+   "chapter": "Where gold stands",
+   "sentences": [
+    {
+     "text": "Start with the big picture, because it isn't subtle.",
+     "scene": {
+      "type": "weekly",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "Within the past year gold traded as high as $5,595. At $3,620, it's sitting 35.3% below that.",
+     "scene": {
+      "type": "weekly",
+      "asset": "XAU"
+     },
+     "point": "35.3% below the 1-year high"
+    },
+    {
+     "text": "The last two full weeks both closed lower, and this week opened with another red day.",
+     "scene": {
+      "type": "weekly",
+      "asset": "XAU"
+     },
+     "point": "Two red weeks, then a red Monday"
+    },
+    {
+     "text": "Now the trend on the daily chart. These three lines are the average price over the last 20, 50 and 200 days, and they're a simple way to see who has been in control.",
+     "scene": {
+      "type": "averages",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "Price is under all three of them: $3,678, $3,857 and $4,255.",
+     "scene": {
+      "type": "averages",
+      "asset": "XAU"
+     },
+     "point": "Below the 20, 50 and 200-day averages"
+    },
+    {
+     "text": "That's what a downtrend looks like. Each bounce has to push through everyone who paid more and is waiting to get out.",
+     "scene": {
+      "type": "averages",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "Momentum is less one-sided. The RSI measures how hard price has been moving, on a scale from zero to a hundred.",
+     "scene": {
+      "type": "rsi",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "It reads 42. That's soft, but nowhere near the zone where a market gets called oversold.",
+     "scene": {
+      "type": "rsi",
+      "asset": "XAU"
+     },
+     "point": "RSI 42: soft, not oversold"
+    },
+    {
+     "text": "The MACD compares a fast average with a slow one, and it's still on its bullish side.",
+     "scene": {
+      "type": "macd",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "The catch is that the gap between the two lines is shrinking, so that bit of strength is fading.",
+     "scene": {
+      "type": "macd",
+      "asset": "XAU"
+     },
+     "point": "MACD: above its signal, gap shrinking"
+    },
+    {
+     "text": "Put every signal on one page, and it comes out at four bearish against one bullish.",
+     "scene": {
+      "type": "scorecard",
+      "asset": "XAU"
+     },
+     "point": "4 bearish signals, 1 bullish"
+    },
+    {
+     "text": "So the chart leans down. What it can't tell you is how far, and that's where the levels come in.",
+     "scene": {
+      "type": "scorecard",
+      "asset": "XAU"
+     },
+     "point": ""
+    }
+   ]
+  },
+  {
+   "id": "record",
+   "chapter": "Do the levels hold?",
+   "sentences": [
+    {
+     "text": "Below the price there's really only one level that counts, and that's $3,427.",
+     "scene": {
+      "type": "levels",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "It's the lowest price of the past year. It sits 5.3% under Monday's close.",
+     "scene": {
+      "type": "levels",
+      "asset": "XAU"
+     },
+     "point": "Support: $3,427"
+    },
+    {
+     "text": "Above the price, the first obstacle is a lot closer.",
+     "scene": {
+      "type": "confluence",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "Between $3,672 and $3,748, five different things land in the same place: the 20-day average, a Fibonacci level, a falling trendline, and two weekly pivots.",
+     "scene": {
+      "type": "confluence",
+      "asset": "XAU"
+     },
+     "point": "Resistance zone: $3,672 to $3,748"
+    },
+    {
+     "text": "None of them is magic on its own. Together, they mark a spot where a lot of people are watching the same price.",
+     "scene": {
+      "type": "confluence",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "Past that zone comes $3,862, where gold has turned before.",
+     "scene": {
+      "type": "levels",
+      "asset": "XAU"
+     },
+     "point": "Next level up: $3,862"
+    },
+    {
+     "text": "But do lines like these work? We ran our own method back over the last 250 trading days and counted.",
+     "scene": {
+      "type": "record",
+      "asset": "XAU"
+     },
+     "point": "250 trading days tested"
+    },
+    {
+     "text": "Gold touched its nearest support on 94 of those days. It closed back above it on 45.",
+     "scene": {
+      "type": "record",
+      "asset": "XAU"
+     },
+     "point": "Support held 45 times out of 94"
+    },
+    {
+     "text": "That's 48%. Call it a coin flip.",
+     "scene": {
+      "type": "record",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "Resistance did barely better, with 82 touches and 42 holds, or 51%.",
+     "scene": {
+      "type": "record",
+      "asset": "XAU"
+     },
+     "point": "Resistance held 42 times out of 82"
+    },
+    {
+     "text": "That doesn't make levels useless, but it does change how to read them.",
+     "scene": {
+      "type": "candles",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "Think of the touch as the question, and the daily close as the answer.",
+     "scene": {
+      "type": "candles",
+      "asset": "XAU"
+     },
+     "point": "The touch asks, the close answers"
+    }
+   ]
+  },
+  {
+   "id": "macro",
+   "chapter": "What's pushing gold down",
+   "sentences": [
+    {
+     "text": "So what's behind the slide? The headlines all point the same way: interest rates.",
+     "scene": {
+      "type": "news",
+      "asset": "XAU",
+      "headline": "FXLeaders"
+     },
+     "point": ""
+    },
+    {
+     "text": "FXLeaders tied Monday's fall to Treasury yields crossing 5%, just before fresh inflation data.",
+     "scene": {
+      "type": "news",
+      "asset": "XAU",
+      "headline": "FXLeaders"
+     },
+     "point": "FXLeaders: gold falls as yields cross 5%"
+    },
+    {
+     "text": "The numbers fit that story. The 10-year Treasury yield ended Monday at 5.01%, up from 4.86% a week earlier.",
+     "scene": {
+      "type": "macro",
+      "asset": "XAU"
+     },
+     "point": "10-year yield: 5.01%"
+    },
+    {
+     "text": "Here's the link. Gold pays no interest. So when a government bond pays 5%, sitting in gold means giving up that income.",
+     "scene": {
+      "type": "macro",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "The Federal Reserve has been pulling in the same direction. Since the tenth of December its rate has been in a range of 4.00% to 4.25%, up from 3.75% to 4.00% before.",
+     "scene": {
+      "type": "macro",
+      "asset": "XAU"
+     },
+     "point": "Fed rate: 4.00% to 4.25%"
+    },
+    {
+     "text": "And the dollar is stronger. The euro has lost 2.4% against it in 30 days.",
+     "scene": {
+      "type": "macro",
+      "asset": "XAU"
+     },
+     "point": "Euro down 2.4% in 30 days"
+    },
+    {
+     "text": "Gold is priced in dollars, so when the dollar climbs, gold gets more expensive for everyone paying in something else.",
+     "scene": {
+      "type": "macro",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "That's three headwinds at once, and it makes one number stand out. Gold is still 2.5% higher than it was 30 days ago.",
+     "scene": {
+      "type": "candles",
+      "asset": "XAU"
+     },
+     "point": "Still up 2.5% over 30 days"
+    }
+   ]
+  },
+  {
+   "id": "history",
+   "chapter": "Has gold been here before?",
+   "sentences": [
+    {
+     "text": "There's something else worth counting: what happened after earlier days like this one.",
+     "scene": {
+      "type": "history",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "Since 2008, gold has had this same mix, a soft RSI while trading under its 200-day average, 196 separate times.",
+     "scene": {
+      "type": "history",
+      "asset": "XAU"
+     },
+     "point": "196 similar days since 2008"
+    },
+    {
+     "text": "Now look 20 trading days later, so about a month. It was higher 103 times and lower 93 times.",
+     "scene": {
+      "type": "history",
+      "asset": "XAU"
+     },
+     "point": "A month later: 103 up, 93 down"
+    },
+    {
+     "text": "That's 53% of the time, compared with 55% for any random day. So this signal, on its own, tells you nothing special.",
+     "scene": {
+      "type": "history",
+      "asset": "XAU"
+     },
+     "point": "53%, against 55% for any random day"
+    },
+    {
+     "text": "What it does show is how wide the range is. The best case gained 16.2%, and the worst lost 15.1%.",
+     "scene": {
+      "type": "history",
+      "asset": "XAU"
+     },
+     "point": "Best +16.2%, worst -15.1%"
+    },
+    {
+     "text": "None of that is a forecast. It's a reminder to be careful with anyone who sounds certain about the next month.",
+     "scene": {
+      "type": "history",
+      "asset": "XAU"
+     },
+     "point": ""
+    }
+   ]
+  },
+  {
+   "id": "silver",
+   "chapter": "Silver's quieter message",
+   "sentences": [
+    {
+     "text": "Silver had a red Monday as well. It closed at $42.47, down 1.5%.",
+     "scene": {
+      "type": "price",
+      "asset": "XAG"
+     },
+     "point": "Silver: $42.47, down 1.5%"
+    },
+    {
+     "text": "Most of the time the two metals move together. Over the last 30 trading days the correlation between them is 0.90, where 1 would mean perfectly in step.",
+     "scene": {
+      "type": "versus",
+      "asset": "XAG"
+     },
+     "point": "Gold and silver correlation: 0.90"
+    },
+    {
+     "text": "But the past week split them slightly. Silver gained 1.1% while gold lost 1.2%.",
+     "scene": {
+      "type": "versus",
+      "asset": "XAG"
+     },
+     "point": "7 days: silver +1.1%, gold -1.2%"
+    },
+    {
+     "text": "To see which one is stronger over time, traders use the gold/silver ratio. It's simply how many ounces of silver it takes to match one ounce of gold.",
+     "scene": {
+      "type": "ratio",
+      "asset": "XAG"
+     },
+     "point": ""
+    },
+    {
+     "text": "At the moment that's 85.2. The average since 2024 is 78.5, so by that yardstick silver has been the weaker of the two.",
+     "scene": {
+      "type": "ratio",
+      "asset": "XAG"
+     },
+     "point": "Ratio 85.2, average 78.5"
+    },
+    {
+     "text": "It's also close to the top of its one-year range, which runs from 45.8 all the way to 87.3.",
+     "scene": {
+      "type": "ratio",
+      "asset": "XAG"
+     },
+     "point": "1-year range: 45.8 to 87.3"
+    },
+    {
+     "text": "On the chart, silver's levels are far apart. Support is down at $38.42, and the nearest resistance is up at $47.44.",
+     "scene": {
+      "type": "levels",
+      "asset": "XAG"
+     },
+     "point": "Silver levels: $38.42 and $47.44"
+    },
+    {
+     "text": "That leaves a lot of room, so silver can swing hard without settling anything.",
+     "scene": {
+      "type": "levels",
+      "asset": "XAG"
+     },
+     "point": ""
+    }
+   ]
+  },
+  {
+   "id": "bitcoin",
+   "chapter": "Bitcoin's much bigger fall",
+   "sentences": [
+    {
+     "text": "Then there's Bitcoin, which is having a much rougher time.",
+     "scene": {
+      "type": "price",
+      "asset": "BTC"
+     },
+     "point": ""
+    },
+    {
+     "text": "It dropped 3.0% on Monday to close at $45,048, and over 30 days it has lost 25.2%.",
+     "scene": {
+      "type": "price",
+      "asset": "BTC"
+     },
+     "point": "Bitcoin: -25.2% in 30 days"
+    },
+    {
+     "text": "Chosunbiz reported the move under $45,000 alongside $900 million flowing out of US Bitcoin funds.",
+     "scene": {
+      "type": "news",
+      "asset": "BTC",
+      "headline": "Chosunbiz"
+     },
+     "point": "Chosunbiz: $900 million in outflows"
+    },
+    {
+     "text": "On the chart, price is below every major average, and they're a long way up. The 50-day is at $59,006, and the 200-day at $68,774.",
+     "scene": {
+      "type": "averages",
+      "asset": "BTC"
+     },
+     "point": "50-day average: $59,006"
+    },
+    {
+     "text": "The mood matches. The Fear and Greed Index, which scores crypto sentiment from zero to a hundred, sits at 12. That counts as extreme fear.",
+     "scene": {
+      "type": "sentiment",
+      "asset": "BTC"
+     },
+     "point": "Fear and Greed: 12"
+    },
+    {
+     "text": "A week earlier it was 5. So the panic has eased a little, but the confidence hasn't come back.",
+     "scene": {
+      "type": "sentiment",
+      "asset": "BTC"
+     },
+     "point": ""
+    },
+    {
+     "text": "The levels are $42,507 below and $51,100 above.",
+     "scene": {
+      "type": "levels",
+      "asset": "BTC"
+     },
+     "point": "Bitcoin levels: $42,507 and $51,100"
+    },
+    {
+     "text": "And in our test, Bitcoin's support did a touch better than gold's. It held 49 times out of 90, or 54%.",
+     "scene": {
+      "type": "record",
+      "asset": "BTC"
+     },
+     "point": "Support held 49 times out of 90"
+    },
+    {
+     "text": "Among the altcoins, Ethereum is the one to note. It closed at $1,487, slipping under $1,540, a level where it had turned twice before.",
+     "scene": {
+      "type": "alts",
+      "asset": "ETH"
+     },
+     "point": "Ethereum closed under $1,540"
+    },
+    {
+     "text": "And if you've heard Bitcoin called digital gold, the last 30 trading days don't back that up. Their correlation is just 0.17, which is close to none.",
+     "scene": {
+      "type": "versus",
+      "asset": "BTC"
+     },
+     "point": "Bitcoin and gold correlation: 0.17"
+    }
+   ]
+  },
+  {
+   "id": "events",
+   "chapter": "Wednesday's inflation report",
+   "sentences": [
+    {
+     "text": "The next thing that could settle some of this has a date and a time.",
+     "scene": {
+      "type": "event",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "On Wednesday at 13:30 UTC, the US publishes core PCE, the inflation measure the Federal Reserve pays the most attention to.",
+     "scene": {
+      "type": "event",
+      "asset": "XAU"
+     },
+     "point": "Core PCE: Wednesday, 13:30 UTC"
+    },
+    {
+     "text": "It tracks what people pay for goods and services, and it leaves out food and energy because those prices jump around.",
+     "scene": {
+      "type": "event",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "The forecast is 0.2% for the month, down from 0.3% the time before.",
+     "scene": {
+      "type": "event",
+      "asset": "XAU"
+     },
+     "point": "Forecast 0.2%, previous 0.3%"
+    },
+    {
+     "text": "A higher number usually lifts yields and the dollar, and that tends to weigh on gold and on Bitcoin.",
+     "scene": {
+      "type": "macro",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "A lower number usually works the other way around.",
+     "scene": {
+      "type": "macro",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "The final GDP figure comes out at the same moment, with a forecast of 4.3%. So the first few minutes can be messy, and the first move isn't always the one that lasts.",
+     "scene": {
+      "type": "event",
+      "asset": "XAU"
+     },
+     "point": "Final GDP: same time, forecast 4.3%"
+    }
+   ]
+  },
+  {
+   "id": "scenarios",
+   "chapter": "What would change the picture",
+   "sentences": [
+    {
+     "text": "So let's turn all of this into conditions. For gold, the bull case needs a daily close above $3,862. The next level after that is $3,960.",
+     "scene": {
+      "type": "scenario",
+      "asset": "XAU"
+     },
+     "point": "Gold bull case: close above $3,862"
+    },
+    {
+     "text": "The bear case is a daily close below $3,427. That would be a new low for the past year, with nothing from that year underneath it.",
+     "scene": {
+      "type": "scenario",
+      "asset": "XAU"
+     },
+     "point": "Gold bear case: close below $3,427"
+    },
+    {
+     "text": "Anywhere in between, the downtrend is still in charge, however dramatic a single day feels.",
+     "scene": {
+      "type": "scenario",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "For silver, it's $47.44 on the way up, and $38.42 on the way down.",
+     "scene": {
+      "type": "scenario",
+      "asset": "XAG"
+     },
+     "point": "Silver: $47.44 or $38.42"
+    },
+    {
+     "text": "For Bitcoin, it's $51,100 above. Below, it's $42,507, with $40,833 not far behind.",
+     "scene": {
+      "type": "scenario",
+      "asset": "BTC"
+     },
+     "point": "Bitcoin: $51,100 or $42,507"
+    },
+    {
+     "text": "And keep the test in mind. A touch on its own settles nothing, because it went either way about half the time.",
+     "scene": {
+      "type": "scenario",
+      "asset": "BTC"
+     },
+     "point": ""
+    }
+   ]
+  },
+  {
+   "id": "wrap",
+   "chapter": "What to remember",
+   "sentences": [
+    {
+     "text": "So, back to the question. Does support really hold?",
+     "scene": {
+      "type": "recap",
+      "asset": "XAU"
+     },
+     "point": ""
+    },
+    {
+     "text": "For gold, by our count, a little less than half the time. A line on a chart tells you where to look, and the close tells you what happened.",
+     "scene": {
+      "type": "recap",
+      "asset": "XAU"
+     },
+     "point": "Gold support held 48% of the time"
+    },
+    {
+     "text": "Three things to keep. Gold's trend is still down, and $3,427 is the level underneath it.",
+     "scene": {
+      "type": "recap",
+      "asset": "XAU"
+     },
+     "point": "Gold: $3,427 is the level below"
+    },
+    {
+     "text": "Yields above 5% are the pressure, and Wednesday's inflation report can add to it or take some away.",
+     "scene": {
+      "type": "event",
+      "asset": "XAU"
+     },
+     "point": "Wednesday: core PCE"
+    },
+    {
+     "text": "And Bitcoin has fallen much harder than the metals, with $42,507 as its first support.",
+     "scene": {
+      "type": "recap",
+      "asset": "BTC"
+     },
+     "point": "Bitcoin: $42,507 is first support"
+    }
+   ]
+  }
+ ]
+}
