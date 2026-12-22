@@ -80,7 +80,7 @@ videos:
     min_words: 260
     max_words: 300
     max_seconds: 176                    # YouTube Shorts can be up to 3 minutes
-    days: [1, 2, 3, 4, 5, 6, 7]
+    days: [6, 7]                        # Monday to Friday YouTube gets the long video instead (one YouTube post a day)
     platforms: [youtube]
     intro_lines:
       - "This is Overnight Charts: crypto and gold, the news behind every move, and what's coming next."
@@ -115,6 +115,7 @@ youtube:
   category_id: "25"         # 25 = News & Politics (27 = Education)
 
 llm:
+  thinking: "low"          # how long Gemini may reason before answering: long reasoning made calls stall for minutes
   # Gemini model names change over time; the fallbacks are tried in order.
   model: "gemini-3.8-flash"     # newest first; each model has its own free daily quota, so the chain
   # keeps writing when one runs out (9 Dec 2026 probe: all of these answered on the free key)
