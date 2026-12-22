@@ -33,6 +33,14 @@ assets:
 # allows one YouTube video a day), kept under 3 minutes so it counts as a Short.
 # Gold trades Monday-Friday, so its recap runs Tuesday-Saturday (each covers the day before).
 videos:
+  long:
+    # The YouTube video that counts towards monetisation (Shorts watch time doesn't): landscape, 11-13 minutes, gold,
+    # silver and Bitcoin, with a different format each weekday. Everything about it is in src/longform.py. It is made first, so it gets
+    # the best free AI and voice allowances of the day.
+    name: "Long-form breakdown: gold, silver and Bitcoin"
+    style: long
+    days: [1, 2, 3, 4, 5]
+    platforms: [youtube]
   crypto:
     name: "Daily crypto deep dive: Bitcoin in depth, plus Ethereum, Solana and XRP"
     topic: "crypto"
@@ -45,6 +53,7 @@ videos:
     max_words: 260
     days: [1, 2, 3, 4, 5, 6, 7]
     platforms: [tiktok, instagram]
+    caption_extra: "The full breakdown of gold, silver and Bitcoin is on our YouTube channel, Overnight Charts."
     section_extra: "SENTIMENT AND THE ALTS: the Fear & Greed Index and how it changed since last week (scene \"sentiment\"), then one \"alts\" sentence on Ethereum, Solana and XRP (who led, who lagged, one level that matters), and one more alt sentence only if one broke a level or moved more than 5%."
     extra: "Spend most of the video on Bitcoin."
   gold:
@@ -59,15 +68,9 @@ videos:
     max_words: 235
     days: [2, 3, 4, 5, 6]
     platforms: [tiktok, instagram]
+    caption_extra: "The full breakdown of gold, silver and Bitcoin is on our YouTube channel, Overnight Charts."
     section_extra: "GOLD VS BITCOIN: one or two sentences on how gold and Bitcoin performed against each other over 7 and 30 days and what their correlation says (scene \"versus\"). Do not analyse Bitcoin otherwise."
     extra: "Gold is priced in US dollars: when a headline is about the dollar, interest rates, inflation or the Fed, explain in one sentence how it usually affects gold."
-  long:
-    # The YouTube video that counts towards monetisation (Shorts watch time doesn't): landscape, 11-13 minutes, gold,
-    # silver and Bitcoin, with a different format each weekday. Everything about it is in src/longform.py.
-    name: "Long-form breakdown: gold, silver and Bitcoin"
-    style: long
-    days: [1, 2, 3, 4, 5]
-    platforms: [youtube]
   daily:
     name: "The full daily breakdown: crypto and gold"
     style: combined
@@ -112,7 +115,7 @@ platforms:
   facebook: "off"
 
 youtube:
-  category_id: "25"         # 25 = News & Politics (27 = Education)
+  category_id: "27"         # 27 = Education (25 = News & Politics)
 
 llm:
   thinking: "low"          # how long Gemini may reason before answering: long reasoning made calls stall for minutes
