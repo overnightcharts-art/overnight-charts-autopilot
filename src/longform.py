@@ -471,7 +471,7 @@ def write(cfg: dict, g: dict, weekday: int, recent: list[str]) -> dict:
 
 
 # ---------------------------------------------------------------- voice
-def voice(plan: dict, cfg: dict, job: Path, per_chunk: int = 390) -> tuple[Path, list[dict]]:
+def voice(plan: dict, cfg: dict, job: Path, per_chunk: int = 290) -> tuple[Path, list[dict]]:
     """Voices the script in a few big chunks (the free voice allows 10 requests a day), split between parts where possible."""
     chunks, cur, n = [], [], 0
     for p in plan["parts"]:
@@ -487,12 +487,31 @@ def voice(plan: dict, cfg: dict, job: Path, per_chunk: int = 390) -> tuple[Path,
     log(f"Voice: {len(chunks)} chunks of about {per_chunk} words")
     files, words, at = [], [], 0.0
 
+    spare = [2]                                                      # retakes allowed per video when the voice starts to rush
+
+    def rush(ws: list[dict]) -> float:
+        """Words per second in the fastest quarter of a take (a calm presenter stays under 3)."""
+        k = max(len(ws) // 4, 12)
+        return max((k / max(float(q[-1]["end"]) - float(q[0]["start"]), 0.5) for q in (ws[i:i + k] for i in range(0, max(len(ws) - k, 1), max(k // 2, 1)))
+                    if len(q) == k), default=0.0)
+
     def one(text: str, out: Path, conf: dict = cfg, tries: int = 3) -> list[dict] | None:
         for attempt in range(tries):
             t0 = time.time()
             w = tts._gemini_voice(text, out, conf)
             if w:
                 time.sleep(max(0, 22 - (time.time() - t0)))          # 3 requests a minute on the free tier
+                first = tts.LAST_VOICE
+                if rush(w) > 3.2 and spare[0] > 0:
+                    spare[0] -= 1
+                    log(f"Voice: this take rushes ({rush(w):.1f} words/s at its fastest), trying another one")
+                    alt = out.with_name(out.stem + "_b.mp3")
+                    w2 = tts._gemini_voice(text, alt, conf)
+                    if w2 and tts.LAST_VOICE == first and rush(w2) < rush(w):
+                        alt.replace(out)
+                        w = w2
+                    tts.LAST_VOICE = first
+                    time.sleep(22)
                 return w
             time.sleep(45 if attempt + 1 < tries else 0)
         return None
@@ -564,9 +583,12 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     for gi, grp in enumerate(gs):
         nxt = gs[gi + 1][0]["start"] if gi + 1 < len(gs) else grp[-1]["end"] + 0.4
         for wi, w in enumerate(grp):
-            end = grp[wi + 1]["start"] if wi + 1 < len(grp) else min(nxt, w["end"] + 0.5)
+            after = grp[wi + 1]["start"] if wi + 1 < len(grp) else nxt
+            end = after if wi + 1 < len(grp) else min(nxt, w["end"] + 0.5)
+            if after - w["start"] < 0.04:                              # two captions at once would push one of them up the screen
+                continue
             txt = " ".join(r"{\c&H40CDFF&}" + x["word"] + r"{\r}" if wj == wi else x["word"] for wj, x in enumerate(grp))
-            lines.append(f"Dialogue: 1,{captions._t(w['start'])},{captions._t(max(end, w['start'] + 0.06))},Cap,,0,0,0,,{txt}")
+            lines.append(f"Dialogue: 1,{captions._t(w['start'])},{captions._t(min(max(end, w['start'] + 0.06), after))},Cap,,0,0,0,,{txt}")
     out.write_text(head + "\n".join(lines) + "\n", encoding="utf-8")
     return out
 

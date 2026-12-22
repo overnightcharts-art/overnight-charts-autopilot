@@ -230,7 +230,7 @@ def _gemini_tts(text: str, out: Path, g: dict) -> bool:
             time.sleep(4 * (attempt + 1))
         if r is None or r.status_code != 200 or '"inlineData"' not in r.text:
             _TTS_OUT.add(model)
-            log(f"Gemini voice {model}: " + (f"HTTP {r.status_code} {re.sub(r'[\\s]+', ' ', r.text)[:300]}" if r is not None else "no answer")
+            log(f"Gemini voice {model}: " + (f"HTTP {r.status_code} {' '.join(r.text.split())[:300]}" if r is not None else "no answer")
                 + "; not asked again in this run")
             continue
         try:

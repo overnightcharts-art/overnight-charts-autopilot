@@ -3,6 +3,7 @@ building up on the right, a price ticker on top and a chapter bar at the bottom.
 from __future__ import annotations
 
 import math
+import re
 import os
 import subprocess
 import textwrap
@@ -513,9 +514,30 @@ def s_news(c, t, f, ctx):
         y += hh + 18
 
 
+HOT_DATA = re.compile(r"\b(pce|cpi|ppi|non-?farm|gdp|retail sales|ism|average hourly earnings)\b", re.I)   # higher = usually higher yields
+
+
 def s_event(c, t, f, ctx):
     _head(c, "COMING UP", "HIGH-IMPACT US RELEASES  ·  TIMES IN UTC")
-    for j, e in enumerate((ctx.get("events") or [])[:5]):
+    evs = (ctx.get("events") or [])[:5]
+    if len(evs) <= 3 and evs and HOT_DATA.search(evs[0]["title"]):     # room left: what a surprise usually does
+        mid = (P[0] + P[2]) // 2
+        for j, (x0, x1, head, col, rows) in enumerate((
+                (P[0] + 28, mid - 10, "HIGHER THAN FORECAST", DOWN, (("YIELDS", 1), ("DOLLAR", 1), ("GOLD", 0), ("BITCOIN", 0))),
+                (mid + 10, P[2] - 28, "LOWER THAN FORECAST", UP, (("YIELDS", 0), ("DOLLAR", 0), ("GOLD", 1), ("BITCOIN", 1))))):
+            k = ease((t - 0.9 - 0.25 * j) / 0.5)
+            if k <= 0:
+                continue
+            y0, y1 = P[3] - 236, P[3] - 28
+            c.box((x0, y0, x1, y1), CARD2, EDGE, 16, k)
+            c.text((x0 + 30, y0 + 20), head, font("anton", 34), fill=col)
+            c.text((x0 + 30, y0 + 68), "WHAT USUALLY HAPPENS FIRST, NOT A PREDICTION", font("bold", 16), fill=DIM)
+            for q, (n, up) in enumerate(rows):
+                cx = x0 + 30 + q * ((x1 - x0 - 60) // 4)
+                c.text((cx, y0 + 104), n, font("bold", 22), fill=TXT)
+                tri = [(cx + 2, y0 + 176), (cx + 38, y0 + 176), (cx + 20, y0 + 146)] if up else [(cx + 2, y0 + 146), (cx + 38, y0 + 146), (cx + 20, y0 + 176)]
+                cv2.fillPoly(c.a, [np.array(tri, np.int32)], UP if up else DOWN, cv2.LINE_AA)
+    for j, e in enumerate(evs):
         k = ease((t - 0.2 - 0.22 * j) / 0.5)
         if k <= 0:
             continue
@@ -926,14 +948,15 @@ def thumbnail(big: str, small: str, f: dict, out: Path) -> Path:
     acc = ACC.get(_sym(f), GOLD_C)
     lines = textwrap.wrap(big.upper(), 9)[:2]
     fonts = [fit("anton", 360, ln, 1180) for ln in lines]
-    y = 440 - sum(int(q.size * 1.12) for q in fonts) // 2
-    d = c.pil()
+    y = (400 if small else 460) - sum(int(q.size * 1.12) for q in fonts) // 2
+    d, low = c.pil(), 0
     for ln, q in zip(lines, fonts):
         hot = any(ch_.isdigit() for ch_ in ln)
         d.text((76, y), ln, font=q, fill=(255, 205, 64) if hot else TXT, stroke_width=14, stroke_fill=(6, 9, 17))
+        low = d.textbbox((76, y), ln, font=q, stroke_width=14)[3]
         y += int(q.size * 1.12)
     if small:
-        c.pill(80, 868, small.upper(), fit("anton", 100, small.upper(), 1200), DOWN if not f["up"] else UP, fg=(255, 255, 255), pad=(36, 20))
+        c.pill(80, max(low + 34, 868), small.upper(), fit("anton", 100, small.upper(), 1200), DOWN if not f["up"] else UP, fg=(255, 255, 255), pad=(36, 20))
     cv2.circle(c.a, (1810, 90), 46, GOLD_C, -1, cv2.LINE_AA)
     cv2.circle(c.a, (1832, 76), 40, (10, 15, 27), -1, cv2.LINE_AA)
     img = cv2.resize(cv2.cvtColor(c.a, cv2.COLOR_RGB2BGR), (1280, 720), interpolation=cv2.INTER_AREA)
