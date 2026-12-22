@@ -27,6 +27,18 @@
         "instagram": "ok:6b288359f2c012c1b7960256"
       },
       "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261221-bitcoin-squeezes-at-46-443-big-move-load.mp4"
+    },
+    {
+      "date": "2026-12-22T01:15",
+      "video": "crypto",
+      "day": "2026-12-21",
+      "title": "Bitcoin Price Analysis: BTC Drops Under $45,000 as ETF Outflows Hit",
+      "ok": true,
+      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-bitcoin-price-analysis-btc-drops-under-4.mp4",
+      "results": {
+        "tiktok": "ok:6b29cf05b3b57be55d0af7b9",
+        "instagram": "ok:6b29cf10b73269c5660f8c2c"
+      }
     }
   ],
   "last_log": [
@@ -100,24 +112,6 @@
     "[01:04:44] Review: 20261222-bitcoin-gold-analysis-btc-hits-45k-as-go.mp4 is hosted and waiting for approval (youtube)"
   ],
   "pending": [
-    {
-      "date": "2026-12-22T00:39",
-      "video": "crypto",
-      "day": "2026-12-21",
-      "title": "Bitcoin Price Analysis: BTC Drops Under $45,000 as ETF Outflows Hit",
-      "ok": false,
-      "short": {
-        "kind": "recap",
-        "title": "Bitcoin Price Analysis: BTC Drops Under $45,000 as ETF Outflows Hit",
-        "text": "Bitcoin falls below $45,000 as ETF outflows weigh on the market, but a massive squeeze is forming. Which coin do you want analyzed next?\n\nOvernight Charts: crypto and gold charts, explained. Every number is calculated from public market data. Narrated with an AI voice. Information only, not financial advice.\n\n#bitcoin #crypto #cryptonews #ethereum #solana #xrp #marketrecap",
-        "path": "/home/runner/work/overnight-charts-autopilot/overnight-charts-autopilot/out/20261222-bitcoin-price-analysis-btc-drops-under-4.mp4",
-        "platforms": [
-          "tiktok",
-          "instagram"
-        ]
-      },
-      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-bitcoin-price-analysis-btc-drops-under-4.mp4"
-    },
     {
       "date": "2026-12-22T00:50",
       "video": "gold",
