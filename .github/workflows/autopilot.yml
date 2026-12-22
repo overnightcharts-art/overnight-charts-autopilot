@@ -7,10 +7,10 @@ on:
   workflow_dispatch:
     inputs:
       video:
-        description: "Which video"
+        description: "Which video (flash = the three shorts of the day, extra = two more shorts, long = the YouTube breakdown)"
         type: choice
         default: all
-        options: [all, flash, long, crypto, gold, daily]
+        options: [all, flash, extra, long, crypto, gold, daily]
       mode:
         description: "test = make only (download from the run), review = make + hold for approval, approve = post what review made (all, or the chosen video), post = make and post, data = facts only"
         type: choice
