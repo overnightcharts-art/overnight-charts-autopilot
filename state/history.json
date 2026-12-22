@@ -76,6 +76,39 @@
       "results": {
         "youtube": "ok:6b2a0ef4b73269c566254d3d"
       }
+    },
+    {
+      "date": "2026-12-22T20:55",
+      "video": "flash",
+      "slot": "extra-2051-1",
+      "story": "cycle",
+      "day": "2026-12-22",
+      "title": "Day 441 of Bitcoin's crash vs 2018 and 2022",
+      "ok": true,
+      "due": {},
+      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-extra-2051-1-cycle.mp4",
+      "results": {
+        "tiktok": "ok:6b2ae3b8a7f3c175858eb158",
+        "instagram": "ok:6b2ae3c3955a94e58bf08a1b"
+      }
+    },
+    {
+      "date": "2026-12-22T20:55",
+      "video": "flash",
+      "slot": "extra-2051-2",
+      "story": "race",
+      "day": "2026-12-22",
+      "title": "$1,000 in gold, silver, Bitcoin and Ethereum in 2026: what's left",
+      "ok": true,
+      "due": {
+        "tiktok": "2026-12-22T22:10",
+        "instagram": "2026-12-22T22:10"
+      },
+      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-extra-2051-2-race.mp4",
+      "results": {
+        "tiktok": "ok:6b2ae3cee4cc67a486bb3740",
+        "instagram": "ok:6b2ae3cf0e2d6912eca607bf"
+      }
     }
   ],
   "last_log": [
@@ -115,69 +148,7 @@
     "[20:53:38] SHORT CAPTION\n$1,000 in each on 1 January 2026: gold $839, silver $598, Bitcoin $514, Ethereum $501. Prices only, no fees. Which one would you have picked?\n\nInformation only, not financial advice. AI voice. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #gold #silver #ethereum #investing",
     "[20:53:41] Review: 20261222-extra-2051-2-race.mp4 is hosted and waiting for approval (tiktok, instagram)"
   ],
-  "pending": [
-    {
-      "date": "2026-12-22T20:53",
-      "video": "flash",
-      "slot": "extra-2051-1",
-      "story": "cycle",
-      "day": "2026-12-22",
-      "title": "Day 441 of Bitcoin's crash vs 2018 and 2022",
-      "ok": false,
-      "due": {},
-      "short": {
-        "kind": "recap",
-        "title": "Day 441 of Bitcoin's crash vs 2018 and 2022",
-        "text": "Bitcoin cycle comparison: day 441 since the peak. In 2018 the low came on day 363, in 2022 on day 376. Is this time different? Comment IN or NOT YET.\n\nInformation only, not financial advice. AI voice. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #btc #crypto #bitcoincycle #cryptonews",
-        "path": "/home/runner/work/overnight-charts-autopilot/overnight-charts-autopilot/out/20261222-extra-2051-1-cycle.mp4",
-        "platforms": [
-          "tiktok",
-          "instagram"
-        ],
-        "due": {}
-      },
-      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-extra-2051-1-cycle.mp4",
-      "script": [
-        "This is day 441 of Bitcoin's crash. Now compare it with the last two.",
-        "In 2018, the low came on day 363, after a fall of 84%.",
-        "In 2022, it came on day 376, after 78%.",
-        "This time, the deepest point so far is 68%, on day 425.",
-        "So is the low in, or is this cycle just slower?",
-        "Two past cycles can't prove it. What's your call?"
-      ]
-    },
-    {
-      "date": "2026-12-22T20:53",
-      "video": "flash",
-      "slot": "extra-2051-2",
-      "story": "race",
-      "day": "2026-12-22",
-      "title": "$1,000 in gold, silver, Bitcoin and Ethereum in 2026: what's left",
-      "ok": false,
-      "due": {},
-      "short": {
-        "kind": "recap",
-        "title": "$1,000 in gold, silver, Bitcoin and Ethereum in 2026: what's left",
-        "text": "$1,000 in each on 1 January 2026: gold $839, silver $598, Bitcoin $514, Ethereum $501. Prices only, no fees. Which one would you have picked?\n\nInformation only, not financial advice. AI voice. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #gold #silver #ethereum #investing",
-        "path": "/home/runner/work/overnight-charts-autopilot/overnight-charts-autopilot/out/20261222-extra-2051-2-race.mp4",
-        "platforms": [
-          "tiktok",
-          "instagram"
-        ],
-        "due": {}
-      },
-      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-extra-2051-2-race.mp4",
-      "script": [
-        "One thousand dollars in each, on the first of January 2026. Watch what's left.",
-        "Ethereum: $501.",
-        "Bitcoin: $514.",
-        "Silver: $598.",
-        "Gold: $839.",
-        "Even the best one, gold, lost 16%.",
-        "Which one would you have picked? Be honest."
-      ]
-    }
-  ],
+  "pending": [],
   "flash_used": {
     "cycle": "2026-12-22",
     "race": "2026-12-22"
