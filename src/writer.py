@@ -70,7 +70,7 @@ Rules:
 {scenes}
 
 Return only JSON:
-{{"title": "under 70 characters, specific and curiosity-driven, with the key level or move (no clickbait lies)",
+{{"title": "under 70 characters, specific and curiosity-driven, with the key level or move (no clickbait lies); start with the searchable words people type, e.g. 'Bitcoin Price Analysis:' or 'Gold Price Today:' (or 'Bitcoin & Gold Analysis:' for a video on both)",
   "hook_text": "2 to 6 words on screen for the first 2 seconds",
   "sentences": [{{"text": "...", "scene": {{"type": "price", "asset": "BTC"}}}}, ...],
   "caption": "1-2 sentence post caption, ending by asking which {ask} viewers want analysed next (answer in the comments)",
@@ -84,6 +84,9 @@ STRUCTURE_SINGLE = """Structure (an in-depth breakdown; every part uses only the
    support/resistance is X% below/above"). Urgent but true: no "crash", "collapse" or "explode" unless the facts
    show a move that big. Never open with a greeting or the date. (A short channel intro is added automatically
    right after your hook, so never greet the viewer or introduce the channel yourself.)
+   OPEN LOOP (sentence 2, under 16 words): one honest tease of the payoff the video really delivers later, so
+   viewers stay to the end, e.g. "Stick around: by the end you'll know the exact levels that decide the next move."
+   Use the scene that previews it (e.g. "confluence" or "scenario"). Never promise anything the video doesn't show.
 2. WHAT HAPPENED: the close, the day's change, the high and low, how it closed, and the range or volume versus
    normal when it stands out.
 3. WHY: the news behind it, only from the headlines above, attributed ("CoinDesk reported..."). If no headline
@@ -115,6 +118,9 @@ STRUCTURE_COMBINED = """Structure (the full daily breakdown of BOTH markets, in 
    e.g. "Bitcoin fell 2% while gold quietly hit a 30-day high." Lead with what actually happened. Urgent but
    true. Never open with a greeting or the date. (A short channel intro is added automatically right after your
    hook, so never greet the viewer or introduce the channel yourself.)
+   OPEN LOOP (sentence 2, under 16 words): one honest tease of the payoff the video really delivers later, so
+   viewers stay to the end, e.g. "Stick around: by the end you'll know the exact levels that decide the next move."
+   Use the scene that previews it (e.g. "confluence" or "scenario"). Never promise anything the video doesn't show.
 PART 1, CRYPTO (about 55% of the words; keep every sentence tight, there is a lot to cover):
 2. Bitcoin: what happened (close, change, high and low, how it closed), the news behind it (only from the
    headlines, attributed), then the bigger picture (trend, averages, weekly picture), momentum (RSI and MACD in
@@ -201,8 +207,8 @@ def add_channel_lines(script: dict, cfg: dict, video: dict, day: str) -> dict:
     outro = _pick(ch.get("outro_lines") or [], day + "o") or []
     if isinstance(outro, str):
         outro = [outro]
-    if intro:
-        sents.insert(1, {"text": intro, "scene": {"type": "intro"}, "fixed": True})
+    if intro:                                     # after the hook and its open-loop tease, so the payoff comes first
+        sents.insert(2 if len(sents) > 4 else 1, {"text": intro, "scene": {"type": "intro"}, "fixed": True})
     sents[-1]["scene"] = {"type": "outro"}          # the end screen stays up through the closing line
     for k, line in enumerate(outro):
         sents.insert(len(sents) - 1, {"text": line.format(ask=ask), "scene": {"type": "outro" if k else "board"},
