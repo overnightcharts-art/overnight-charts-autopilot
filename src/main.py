@@ -111,6 +111,7 @@ def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, rev
 
 def approve(cfg: dict, state: State) -> bool:
     """Posts the videos made by a review run, exactly as they were made."""
+    cfg = dict(cfg, review_mode=False)          # approved videos go live
     pend = state.data.get("pending", [])
     if not pend:
         log("Nothing is waiting for approval")
@@ -135,8 +136,14 @@ def main() -> None:
     ap.add_argument("--data-only", action="store_true")
     ap.add_argument("--review", action="store_true")
     ap.add_argument("--approve", action="store_true")
+    ap.add_argument("--scheduled", action="store_true")
     a = ap.parse_args()
     cfg = load_config()
+    if a.scheduled:
+        mode = str(cfg.get("schedule_mode", "post")).lower()
+        a.review = mode == "review"
+        cfg["review_mode"] = False if mode == "post" else cfg.get("review_mode", False)
+        log(f"Scheduled run: {mode}")
     state = State()
     if a.approve:
         ok = approve(cfg, state)
