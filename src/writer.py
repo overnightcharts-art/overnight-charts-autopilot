@@ -195,7 +195,8 @@ def check_words(script: dict, closing: str) -> list[str]:
 FACT_CHECK = """You are the fact-checker of a market channel. Compare every sentence of the SCRIPT with the FACTS.
 Report only real errors: a claim the facts contradict, a claim the facts don't support, a number attached to the
 wrong thing (wrong asset, wrong period, wrong level), a completed period confused with one in progress, a cause
-stated as certain when the headline doesn't say so, or advice/prediction wording. Natural rounding, plain-English
+stated as certain when the headline doesn't say so, something credited to a news source that its own headline doesn't
+say (another outlet's words count as an error too), or advice/prediction wording. Natural rounding, plain-English
 definitions of terms and general market background are fine.
 
 FACTS:

@@ -333,8 +333,9 @@ def analyse(asset: dict, rows: list[dict], source: str) -> dict:
     year = _last_days(rows, 365) + [y]
     hi365 = max(r["h"] for r in year)
     lo365 = min(r["l"] for r in year)
-    f["from_high"] = f"{(1 - c[-1] / hi365) * 100:.1f}% below its 1-year high of {money(hi365)}"
-    f["from_low"] = f"{(c[-1] / lo365 - 1) * 100:.1f}% above its 1-year low of {money(lo365)}"
+    when = lambda k, v: (lambda t: f"{_nice_date(t)} {t[:4]}")(next(r["t"] for r in reversed(year) if r[k] == v))   # noqa: E731
+    f["from_high"] = f"{(1 - c[-1] / hi365) * 100:.1f}% below its 1-year high of {money(hi365)} (set on {when('h', hi365)})"
+    f["from_low"] = f"{(c[-1] / lo365 - 1) * 100:.1f}% above its 1-year low of {money(lo365)} (set on {when('l', lo365)})"
     f["_ma_raw"] = {n: v for n, v in sma.items() if v}
     from . import setups
     f["_setup"] = setups.detect(rows, f, atr, ml, sg)

@@ -128,6 +128,7 @@ def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, r
         g = longform.gather(cfg)
         for k, v in g["T"].items():
             log(f"LONG FACTS {k}\n{v}")
+        longform.ready(cfg, g)                  # says whether a hand-written script is waiting and passes its checks
         return
     r = longform.make(cfg, state, ROOT / "out" / f"{today:%Y%m%d}-{vid}")
     final = ROOT / "out" / f"{today:%Y%m%d}-{slug(r['title'])}.mp4"

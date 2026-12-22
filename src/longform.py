@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 from . import analysis, captions, llm, market, music, news, research, tts, wide, writer
-from .common import FONTS_DIR, duration, log, run
+from .common import FONTS_DIR, ROOT, duration, log, run
 
 CLOSING = "This is information, not financial advice. Subscribe to Overnight Charts, and see you in the next breakdown."
 
@@ -95,7 +95,10 @@ RULES = """RULES
   experience. "We" is only for what the channel counted or calculated.
 - Never tell anyone to buy or sell, never predict, never call a level a target. Conditions only ("a daily close below X would...").
 - Talk like a calm, clear presenter: contractions, mostly sentences under 20 words, now and then a longer one that explains something. No
-  hype, no filler ("let's dive in", "buckle up", "in the world of"), no repeating what an earlier part already said.
+  hype, no filler ("let's dive in", "buckle up", "in the world of", "in plain words", "it's worth noting"), no repeating what an earlier part already said.
+- It is heard, not read: never number the sentences, no lists of levels one after another, at most two numbers in a sentence, and no stiff news wording
+  ("will dictate", "sits ahead on the calendar", "amid", "underscores"). Each sentence must follow from the one before it, so the part tells one small story.
+- A support or resistance level that an earlier part already named is only named again when this part needs it.
 - Every sentence is shown with a scene. Keep one scene for 1 or 2 sentences (3 at most), then change it, so the picture keeps moving. Never use the same scene and
   market twice in this part.
 - "point": for about every second sentence, a short on-screen note of 3 to 7 words that carries the key fact ("Support: $3,571"). Leave it
@@ -131,6 +134,27 @@ Return only JSON:
 {closed}The video has these parts in this order: {parts}.
 Never use the words "today", "yesterday" or "tomorrow", never advise, never predict, never call a level a target."""
 
+STYLE = """STYLE TO MATCH (from another video, with its numbers taken out; copy the way of talking, not the words):
+"Momentum is less one-sided. The RSI measures how hard price has been moving, on a scale from zero to a hundred. It reads [n]. That's soft, but nowhere
+near the zone where a market gets called oversold."
+"But do lines like these work? We ran our own method back over the last [n] trading days and counted. Gold touched its nearest support on [n] of those
+days. It closed back above it on [n]. That's [n]%. Call it a coin flip."
+"The numbers fit that story. The 10-year Treasury yield ended Monday at [n]%, up from [n]% a week earlier. Here's the link. Gold pays no interest. So when a
+government bond pays more, sitting in gold means giving up that income.\""""
+
+POLISH = """You are the script editor of {channel}, a calm channel that explains gold, silver and Bitcoin charts. Below is the finished script of one video, one numbered
+line per sentence. It is read aloud by one narrator. Read it from start to end as a listener would and fix only what sounds wrong:
+- the same fact, level or explanation said twice: delete the later one (answer with an empty text) unless it is the wrap-up;
+- stiff, written or machine-like wording: say it the way a person explains it to a friend, with contractions;
+- a sentence that doesn't follow from the one before it: add the missing link in a few words;
+- three sentences in a row built the same way; headline words like "amid" or "underscores"; lines that start with a number or a list marker.
+Keep every number, level, weekday, market and source exactly as it is. Add no new facts, no advice, no prediction. Keep the length of each line about the same.
+Leave good lines alone: usually 5 to 20 lines need a change.
+
+{script}
+
+Return only JSON: {{"edits": [{{"n": 12, "text": "the new line, or empty to delete it"}}]}}"""
+
 PART = """You write ONE part of a long-form YouTube video for {channel}: "{title}".
 The question of the video: {question}
 Format: "{fmt}". {brief}
@@ -145,6 +169,8 @@ THE VIDEO SO FAR (don't repeat it; continue from its last sentence):
 
 Write {lo} to {hi} words.
 {rules}
+
+{style}
 
 SCENES you may use here (type / markets it exists for):
 {scenes}
@@ -250,6 +276,7 @@ def _clean(raw: dict, allowed_scenes: list[str], ctx: dict, default: str) -> lis
     F, out = ctx["facts"], []
     for s in raw.get("sentences") or []:
         text = re.sub(r"\s+", " ", str(s.get("text") or "")).replace("—", ", ").replace(" ,", ",").strip()
+        text = re.sub(r"^(?:\(?\d{1,2}[.)]|[-*•])\s+(?=[A-Z\"'$])", "", text)                       # "1. Gold ..." would be read aloud
         if not text:
             continue
         sc = s.get("scene") if isinstance(s.get("scene"), dict) else {}
@@ -270,6 +297,91 @@ def _clean(raw: dict, allowed_scenes: list[str], ctx: dict, default: str) -> lis
 
 
 LENGTH = 0.8          # scales the word counts in PARTS: about 1,500 words, 11 to 12 minutes (Buffer's limit is 15)
+
+
+def _fixed_lines(cfg: dict, parts: list[dict], date: str) -> None:
+    """Who this is (after hook + tease), then at the end the promise, the comment question and the closing line."""
+    first = parts[0]["sentences"]
+    first.insert(min(2, len(first)), {"text": "This is Overnight Charts, where the numbers come straight from the data, and every chart gets explained.",
+                                      "scene": {"type": "intro", "asset": "XAU"}, "point": ""})
+    for line in list(writer._pick(cfg["channel"].get("outro_lines") or [], date + "l") or []) + [CLOSING]:
+        parts[-1]["sentences"].append({"text": line.format(ask="market"), "scene": {"type": "outro", "asset": "XAU"}, "point": ""})
+
+
+def _polish(cfg: dict, parts: list[dict], facts: str, T: dict) -> None:
+    """One edit of the whole script for repetition and stiff wording. An edited line may only keep the numbers the line already had."""
+    flat = [(p, s) for p in parts for s in p["sentences"]]
+    text = "\n".join((f"== {p['chapter']}\n" if s is p["sentences"][0] else "") + f"{i + 1}. {s['text']}" for i, (p, s) in enumerate(flat))
+    try:
+        edits = llm.ask_json(POLISH.format(channel=cfg["channel"]["name"], script=text), cfg, temperature=0.4).get("edits") or []
+    except Exception as e:  # noqa: BLE001
+        log(f"Polish skipped: {str(e)[:120]}")
+        return
+    done, drop = {}, set()
+    for e in edits[:40]:
+        try:
+            n = int(e.get("n", 0)) - 1
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if not 0 <= n < len(flat):
+            continue
+        new, was = re.sub(r"\s+", " ", str(e.get("text") or "")).replace("—", ", ").replace(" ,", ",").strip(), flat[n][1]["text"]
+        if not new:
+            if n > 1 and len(flat[n][0]["sentences"]) - sum(1 for d in drop if flat[d][0] is flat[n][0]) > 4 and len(drop) < len(flat) // 8:
+                drop.add(n)
+        elif sorted(writer._nums(new)) == sorted(writer._nums(was)) and not _problems([{"text": new}], facts) and 0.5 < len(new) / len(was) < 1.7:
+            done[n] = new
+    if done:
+        wrong = writer.fact_check({"sentences": [{"text": t} for t in done.values()]}, facts, T["news"], T["events"], cfg)
+        keys = list(done)
+        for w in wrong or []:
+            if 1 <= w["n"] <= len(keys):
+                done.pop(keys[w["n"] - 1], None)
+    for n, t in done.items():
+        flat[n][1]["text"] = t
+    for p in parts:
+        p["sentences"] = [s for s in p["sentences"] if not any(flat[d][1] is s for d in drop)]
+    log(f"Polish: {len(done)} lines reworded, {len(drop)} repeated lines removed")
+
+
+READY = ROOT / "state" / "long-script.json"
+
+
+def ready(cfg: dict, g: dict) -> dict | None:
+    """A script written by hand for one day (state/long-script.json). It is used only for the session it was written for, and only if every
+    number in it is in the facts that were just downloaded."""
+    try:
+        plan = json.loads(READY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    F, T, ctx = g["F"], g["T"], g["ctx"]
+    if plan.get("date") != dt.datetime.now(dt.timezone.utc).date().isoformat() or plan.get("for_close") != F["XAU"]["date"]:
+        return None
+    for h in plan.get("news") or []:                                 # the headlines it quotes may have left the feed by now
+        if h["title"] not in [x["title"] for x in g["heads"]]:
+            g["heads"].append(dict(h, time=dt.datetime.fromisoformat(h["time"])))
+    nl = "\n".join(f"{h['title']} ({h['source']})" for h in g["heads"])
+    facts = "\n\n".join(v for v in T.values() if v) + "\n" + nl
+    for p in plan["parts"]:
+        for s in p["sentences"]:
+            src = s["scene"].get("headline")
+            if src:
+                s["scene"]["headline"] = next((i + 1 for i, h in enumerate(g["heads"]) if h["source"] == src), 0)
+        kinds = [s["scene"]["type"] for s in p["sentences"]]
+        got = _clean({"sentences": p["sentences"]}, list(dict.fromkeys(kinds)), ctx, "XAU")
+        moved = [k for k, s in zip(kinds, got) if k != s["scene"]["type"]]
+        if moved:
+            log(f"Ready script: no data for scene(s) {', '.join(moved)} in '{p['chapter']}'")
+        p["sentences"] = got
+    bad = _problems([s for p in plan["parts"] for s in p["sentences"]] + [{"text": str(plan.get(k) or "")} for k in ("title", "question", "summary", "thumb_big")], facts)
+    if bad:
+        log("Ready script not used: " + " | ".join(bad)[:900])
+        return None
+    _fixed_lines(cfg, plan["parts"], F["XAU"]["date"])
+    plan.setdefault("format", "Written script")
+    n = sum(len(s["text"].split()) for p in plan["parts"] for s in p["sentences"])
+    log(f"Ready script passed its checks: {n} words in {len(plan['parts'])} parts (about {n / 2.15 / 60:.1f} minutes)")
+    return plan
 
 
 def write(cfg: dict, g: dict, weekday: int, recent: list[str]) -> dict:
@@ -312,7 +424,7 @@ def write(cfg: dict, g: dict, weekday: int, recent: list[str]) -> dict:
         hooks = f"HOOK: {plan['hook']}\nTEASE: {plan['tease']}\n" if pid == "open" else ""
         base = PART.format(channel=ch, title=plan["title"], question=plan["question"], fmt=name, brief=brief, hooks=hooks, name=title, i=i + 1, n=len(order), task=task,
                            facts=facts, sofar=" ".join(sofar)[-2600:] or "(this is the start)", lo=int(words * 0.88), hi=int(words * 1.15),
-                           rules=RULES.format(day=day), scenes=info)
+                           rules=RULES.format(day=day), style=STYLE, scenes=info)
         allowed, fb, best = facts + "\n" + plan["hook"] + "\n" + plan["tease"] + "\n" + T["levels"], "", None
         for attempt in range(3):
             raw = llm.ask_json(base + fb, cfg, temperature=0.65 if attempt == 0 else 0.4)
@@ -346,13 +458,8 @@ def write(cfg: dict, g: dict, weekday: int, recent: list[str]) -> dict:
         parts.append({"id": pid, "chapter": cname if 3 < len(cname) <= 42 and not _problems([{"text": cname}], allowed) else title, "sentences": sents})
         sofar += [s["text"] for s in sents]
         log(f"  part {i + 1}/{len(order)} {pid}: {sum(len(s['text'].split()) for s in sents)} words, chapter {parts[-1]['chapter']!r}")
-    # fixed lines: who this is (after hook + tease), the promise and the comment question, the closing line
-    first = parts[0]["sentences"]
-    first.insert(min(2, len(first)), {"text": "This is Overnight Charts, where the numbers come straight from the data, and every chart gets explained.",
-                                      "scene": {"type": "intro", "asset": "XAU"}, "point": ""})
-    out = writer._pick(cfg["channel"].get("outro_lines") or [], F["XAU"]["date"] + "l") or []
-    for line in list(out) + [CLOSING]:
-        parts[-1]["sentences"].append({"text": line.format(ask="market"), "scene": {"type": "outro", "asset": "XAU"}, "point": ""})
+    _polish(cfg, parts, all_facts, T)
+    _fixed_lines(cfg, parts, F["XAU"]["date"])
     plan["format"], plan["parts"] = name, parts
     count = lambda: sum(len(s["text"].split()) for p in parts for s in p["sentences"])   # noqa: E731
     for spare in ("versus", "record", "macro"):
@@ -528,7 +635,7 @@ def make(cfg: dict, state, job: Path, weekday: int | None = None) -> dict:
         if g["T"].get(k):
             log(f"LONG FACTS {k}\n{g['T'][k]}")
     recent = [p.get("title", "") for p in state.data.get("posts", []) if p.get("title")]
-    plan = write(cfg, g, wd if wd in FORMATS else 4, recent)
+    plan = ready(cfg, g) or write(cfg, g, wd if wd in FORMATS else 4, recent)
     log("LONG SCRIPT\n" + "\n".join(f"== {p['chapter']}\n" + "\n".join(f"[{s['scene']['type']}/{s['scene']['asset']}] {s['text']}" + (f"  <{s['point']}>" if s.get("point") else "")
                                                                           for s in p["sentences"]) for p in plan["parts"]))
     video, chapters = build(cfg, g, plan, job)

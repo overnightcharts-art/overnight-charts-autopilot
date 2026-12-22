@@ -83,10 +83,13 @@ def _twelvedata(symbol: str, days: int) -> list[dict]:
     if not key:
         raise RuntimeError("no key")
     for attempt in range(2):
-        r = _get("https://api.twelvedata.com/time_series",
-                 params={"symbol": symbol, "interval": "1day", "outputsize": min(days, 5000), "apikey": key,
-                         "timezone": "UTC"}).json()
-        if r.get("status") == "ok" or "minute" not in str(r.get("message", "")) or attempt:
+        raw = requests.get("https://api.twelvedata.com/time_series", headers=UA, timeout=30,
+                           params={"symbol": symbol, "interval": "1day", "outputsize": min(days, 5000), "apikey": key, "timezone": "UTC"})
+        try:
+            r = raw.json()
+        except ValueError:
+            r = {"status": "error", "message": f"HTTP {raw.status_code}"}
+        if r.get("status") == "ok" or "current minute" not in str(r.get("message", "")) or attempt:
             break
         log("Twelve Data: 8 requests a minute on the free plan; waiting a minute")
         time.sleep(62)
@@ -180,10 +183,10 @@ def candles(asset: dict, days: int = 400) -> tuple[list[dict], str]:
 
 
 def cross_check(sym: str, rows: list[dict]) -> list[str]:
-    """Compares our candles with a second source (Yahoo): last close, day change, and where price sits against its 20 and
+    """Compares our candles with a second source (Yahoo futures for gold, Coinbase for Bitcoin): last close, day change, and where price sits against its 20 and
     50-day averages. Futures and spot differ a little, so only the relations are compared. Returns what doesn't match."""
     try:
-        other = {"XAU": lambda: _yahoo_hourly("GC=F"), "BTC": lambda: _yahoo("BTC-USD", 120)}[sym]()
+        other = {"XAU": lambda: _yahoo_hourly("GC=F"), "BTC": lambda: _closed(_coinbase("BTC", 120))}[sym]()
     except KeyError:
         return []
     except Exception as e:  # noqa: BLE001
