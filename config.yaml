@@ -27,39 +27,69 @@ assets:
   XRP: {name: XRP, kind: crypto, coingecko_id: ripple, news_query: "XRP price", news_words: [xrp, ripple]}
   XAU: {name: Gold, symbol: XAU, kind: gold, news_query: "gold price XAUUSD", news_words: [gold, xau, bullion]}
 
-# The daily videos. days: UTC weekdays to run (1 = Monday ... 7 = Sunday).
+# The daily videos. days: UTC weekdays to run (1 = Monday ... 7 = Sunday). platforms: where each one goes.
+# TikTok and Instagram get the crypto and gold videos; YouTube gets ONE combined video a day (Buffer's free plan
+# allows one YouTube video a day), kept under 3 minutes so it counts as a Short.
 # Gold trades Monday-Friday, so its recap runs Tuesday-Saturday (each covers the day before).
 videos:
   crypto:
-    name: "Daily crypto recap: Bitcoin in depth, plus Ethereum, Solana and XRP"
+    name: "Daily crypto deep dive: Bitcoin in depth, plus Ethereum, Solana and XRP"
     topic: "crypto"
     lead: BTC
     assets: [BTC, ETH, SOL, XRP]
     board_title: "CRYPTO BOARD"
     ask: "coin"                          # used in the outro question and its end screen
     ask_title: "WHICH COIN NEXT?"
-    min_words: 110                      # the AI-written lines only; the fixed intro/outro add about 35 words
-    max_words: 140
+    min_words: 210                      # the AI-written lines only; the fixed intro/outro add about 40 words
+    max_words: 260
     days: [1, 2, 3, 4, 5, 6, 7]
-    extra: "Spend most of the video on Bitcoin; give the other coins one quick 'board' sentence and mention one of them again only if it broke a level or moved more than 5%."
+    platforms: [tiktok, instagram]
+    section_extra: "SENTIMENT AND THE ALTS: the Fear & Greed Index and how it changed since last week (scene \"sentiment\"), then one \"alts\" sentence on Ethereum, Solana and XRP (who led, who lagged, one level that matters), and one more alt sentence only if one broke a level or moved more than 5%."
+    extra: "Spend most of the video on Bitcoin."
   gold:
-    name: "Daily gold (XAUUSD) recap"
+    name: "Daily gold (XAUUSD) deep dive"
     topic: "gold and the US dollar"
     lead: XAU
-    assets: [XAU]
+    assets: [XAU, BTC]                  # Bitcoin only for the gold-vs-Bitcoin comparison
+    board_title: "GOLD VS BITCOIN"
     ask: "coin or market"
     ask_title: "WHICH MARKET NEXT?"
-    min_words: 95
-    max_words: 125
+    min_words: 190
+    max_words: 235
     days: [2, 3, 4, 5, 6]
+    platforms: [tiktok, instagram]
+    section_extra: "GOLD VS BITCOIN: one or two sentences on how gold and Bitcoin performed against each other over 7 and 30 days and what their correlation says (scene \"versus\"). Do not analyse Bitcoin otherwise."
     extra: "Gold is priced in US dollars: when a headline is about the dollar, interest rates, inflation or the Fed, explain in one sentence how it usually affects gold."
+  daily:
+    name: "The full daily breakdown: crypto and gold"
+    style: combined
+    topic: "crypto and gold"
+    lead: BTC
+    assets: [BTC, ETH, SOL, XRP, XAU]
+    board_title: "MARKET BOARD"
+    ask: "coin or market"
+    ask_title: "WHICH MARKET NEXT?"
+    min_words: 260
+    max_words: 300
+    max_seconds: 176                    # YouTube Shorts can be up to 3 minutes
+    days: [1, 2, 3, 4, 5, 6, 7]
+    platforms: [youtube]
+    intro_lines:
+      - "This is Overnight Charts: crypto and gold, the news behind every move, and what's coming next."
+      - "On Overnight Charts: the full daily breakdown of crypto and gold, the key levels, and what's next."
+      - "Welcome to Overnight Charts, where we break down crypto and gold, every single day."
+    extra: "Gold is priced in US dollars: when a gold headline is about the dollar, rates, inflation or the Fed, explain in one sentence how it usually affects gold."
 
 news_hours: 36           # headlines from the last 36 hours
 events_days: 3           # upcoming high-impact US economic events (CPI, Fed, jobs...) in the next 3 days
 
-# true = every video goes to Buffer as a DRAFT for you to approve first (recommended for the first week).
-# false = posts go live automatically.
+# true = every video goes to Buffer as a DRAFT. false = posts go live automatically.
+# (To check videos before they go out, run the workflow in "review" mode, then "approve".)
 review_mode: true
+
+# What the daily scheduled run does: "review" = make the videos and hold them until you approve them
+# (Actions > Run workflow > mode: approve), "post" = make them and post them straight away.
+schedule_mode: review
 
 label_ai_generated: false   # charts + a narrator voice: no realistic AI people or places, so no AI label needed
 label_cartoon_ai: false
