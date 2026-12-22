@@ -190,6 +190,9 @@ def _director_prompt(text: str, g: dict) -> str:
     return f"{direction}\n\nSpeak only the lines below, exactly as written:\n\n{lines}"
 
 
+_TTS_OUT: set[str] = set()      # voice models whose daily allowance is used up, or that kept failing, in this run
+
+
 def _gemini_tts(text: str, out: Path, g: dict) -> bool:
     """Google's expressive Gemini voices (free tier). Writes an mp3 to `out`; False if unavailable."""
     import base64
@@ -203,7 +206,8 @@ def _gemini_tts(text: str, out: Path, g: dict) -> bool:
     if not key:
         return False
     prompt = _director_prompt(text, g)
-    for model in g.get("models") or TTS_MODELS:
+    models = g.get("models") or TTS_MODELS
+    for model in [m for m in models if m not in _TTS_OUT] or models:      # don't ask a used-up model again for every chunk
         body = {"contents": [{"parts": [{"text": prompt}]}],
                 "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                     "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": g.get("voice", "Charon")}}}}}
@@ -215,13 +219,19 @@ def _gemini_tts(text: str, out: Path, g: dict) -> bool:
             except requests.RequestException as e:
                 log(f"Gemini voice {model}: {e}")
                 r = None
+            if r is not None and r.status_code == 429 and attempt < 2 and "PerDay" not in r.text:
+                m = re.search(r'"retryDelay":\s*"(\d+)', r.text)      # the per-minute limit, not the daily one: wait it out
+                wait = min(int(m.group(1)) + 3 if m else 45, 75)
+                log(f"Gemini voice {model}: per-minute limit, waiting {wait} s")
+                time.sleep(wait)
+                continue
             if r is not None and (r.status_code == 200 and '"inlineData"' in r.text or r.status_code in (400, 404, 429)):
                 break
             time.sleep(4 * (attempt + 1))
-        if r is None:
-            continue
-        if r.status_code != 200:
-            log(f"Gemini voice {model}: HTTP {r.status_code} {r.text[:120]}")
+        if r is None or r.status_code != 200 or '"inlineData"' not in r.text:
+            _TTS_OUT.add(model)
+            log(f"Gemini voice {model}: " + (f"HTTP {r.status_code} {re.sub(r'[\\s]+', ' ', r.text)[:300]}" if r is not None else "no answer")
+                + "; not asked again in this run")
             continue
         try:
             part = next(p["inlineData"] for p in r.json()["candidates"][0]["content"]["parts"] if "inlineData" in p)

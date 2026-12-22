@@ -471,7 +471,7 @@ def write(cfg: dict, g: dict, weekday: int, recent: list[str]) -> dict:
 
 
 # ---------------------------------------------------------------- voice
-def voice(plan: dict, cfg: dict, job: Path, per_chunk: int = 290) -> tuple[Path, list[dict]]:
+def voice(plan: dict, cfg: dict, job: Path, per_chunk: int = 390) -> tuple[Path, list[dict]]:
     """Voices the script in a few big chunks (the free voice allows 10 requests a day), split between parts where possible."""
     chunks, cur, n = [], [], 0
     for p in plan["parts"]:
@@ -487,14 +487,14 @@ def voice(plan: dict, cfg: dict, job: Path, per_chunk: int = 290) -> tuple[Path,
     log(f"Voice: {len(chunks)} chunks of about {per_chunk} words")
     files, words, at = [], [], 0.0
 
-    def one(text: str, out: Path) -> list[dict] | None:
-        for attempt in range(3):
+    def one(text: str, out: Path, conf: dict = cfg, tries: int = 3) -> list[dict] | None:
+        for attempt in range(tries):
             t0 = time.time()
-            w = tts._gemini_voice(text, out, cfg)
+            w = tts._gemini_voice(text, out, conf)
             if w:
                 time.sleep(max(0, 22 - (time.time() - t0)))          # 3 requests a minute on the free tier
                 return w
-            time.sleep(45)
+            time.sleep(45 if attempt + 1 < tries else 0)
         return None
 
     got, used = [], []
@@ -503,14 +503,23 @@ def voice(plan: dict, cfg: dict, job: Path, per_chunk: int = 290) -> tuple[Path,
         used.append(tts.LAST_VOICE)
         if got[-1] is None:
             break
-    if got[-1] is not None and len(set(used)) > 1:                  # a model's daily allowance ran out halfway: one narrator, not two
-        last = re.search(r"Gemini (\S+)", used[-1])
-        log(f"Voice: {len([u for u in used if u != used[-1]])} chunk(s) redone so the whole video has the same voice ({used[-1]})")
-        if last:
-            cfg = dict(cfg, voice=dict(cfg["voice"], gemini=dict(cfg["voice"]["gemini"], models=[last.group(1)])))
-            for i, u in enumerate(used):
-                if u != used[-1]:
-                    got[i] = one(" ".join(chunks[i]), job / f"v{i:02d}.mp3")
+    if got[-1] is not None and len(set(used)) > 1:                  # one narrator, not two: redo the odd chunks
+        ranked = [m for m in cfg["voice"]["gemini"].get("models") or tts.TTS_MODELS if any(f" {m} " in u for u in used)]
+        for model in sorted(ranked, key=lambda m: m in tts._TTS_OUT):       # the best voice that still answers, else the next one
+            fix = dict(cfg, voice=dict(cfg["voice"], gemini=dict(cfg["voice"]["gemini"], models=[model])))
+            odd = [i for i, u in enumerate(used) if f" {model} " not in u]
+            log(f"Voice: redoing {len(odd)} chunk(s) so the whole video has the same voice ({model})")
+            for i in odd:
+                tmp = job / f"r{i:02d}.mp3"
+                w = one(" ".join(chunks[i]), tmp, fix, 1)
+                if w is None:
+                    break
+                tmp.replace(job / f"v{i:02d}.mp3")
+                got[i], used[i] = w, tts.LAST_VOICE
+            if len(set(used)) == 1:
+                break
+        else:
+            got[-1] = None                                          # no single voice could do all of it
     if any(g is None for g in got):                                  # never switch narrator halfway: redo everything with the backup
         log("The Gemini voice ran out: narrating the whole video with the backup voice")
         plain = dict(cfg, voice=dict(cfg["voice"], gemini={"enabled": False}))

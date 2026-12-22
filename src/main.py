@@ -97,7 +97,8 @@ def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, rev
     final = ROOT / "out" / f"{today:%Y%m%d}-{slug(script['title'])}.mp4"
     path.replace(final)
     tags = " ".join("#" + t.lstrip("#").replace(" ", "") for t in script.get("hashtags", [])[:8])
-    text = f"{script.get('caption', '')}\n\n{cfg['channel'].get('caption_footer', '')}\n\n{tags}".strip()
+    foot = " ".join(x for x in (str(video.get("caption_extra") or ""), str(cfg["channel"].get("caption_footer") or "")) if x)
+    text = f"{script.get('caption', '')}\n\n{foot}\n\n{tags}".strip()
     short = {"kind": "recap", "title": script["title"], "text": text, "path": str(final),
              "platforms": video.get("platforms")}
     rec = {"date": today.isoformat(timespec="minutes"), "video": vid, "day": lead["date"], "title": script["title"],
@@ -204,17 +205,26 @@ def main() -> None:
     if a.review and a.video != "all":           # asking for one video again replaces the version that was waiting
         state.data["pending"] = [p for p in state.data.get("pending", []) if p.get("video") != a.video]
     failed = False
+
+    def keep() -> None:                         # after every video, so a crash later in the run can't lose what was already posted
+        if not a.dry_run and not a.data_only:
+            state.data["last_log"] = LOG_LINES[-200:]
+            state.save()
+            host.save_file(STATE_FILE, "state/history.json", "Update history [skip ci]")
+
     for vid in vids:
-        try:
-            run_video(cfg, vid, a.dry_run, a.data_only, state, review=a.review, force=a.review and a.video != "all")
-        except Exception as e:  # noqa: BLE001
-            failed = True
-            log(f"{vid} FAILED: {e}")
-            traceback.print_exc()
-    if not a.dry_run and not a.data_only:
-        state.data["last_log"] = LOG_LINES[-200:]
-        state.save()
-        host.save_file(STATE_FILE, "state/history.json", "Update history [skip ci]")
+        tries = 2 if cfg["videos"][vid].get("style") == "long" and not a.data_only else 1       # the one YouTube video of the day
+        for t in range(tries):
+            try:
+                run_video(cfg, vid, a.dry_run, a.data_only, state, review=a.review, force=a.review and a.video != "all")
+                break
+            except Exception as e:  # noqa: BLE001
+                log(f"{vid} FAILED: {e}" + ("; starting it again" if t + 1 < tries else ""))
+                traceback.print_exc()
+                failed = failed or t + 1 == tries
+        if vid != vids[-1]:
+            keep()
+    keep()
     sys.exit(1 if failed else 0)
 
 
