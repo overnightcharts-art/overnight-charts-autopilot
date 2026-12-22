@@ -365,11 +365,11 @@ def b_effect(c, t, sec, b, st):
 
 
 def b_bars(c, t, sec, b, st):
-    n = len(b["rows"])
+    n = b.get("room") or len(b["rows"])
     pitch, top, tall, size = {1: (250, 80, 90, 52), 2: (250, 80, 90, 52), 3: (192, 62, 84, 44)}.get(n, (148, 50, 72, 36))
     first = 690 if n < 3 else 645
     for j, (lab, v, col, *txt) in enumerate(b["rows"]):
-        k = ease((t - 0.35 * j) / 0.7)
+        k = ease((t - 0.35 * j) / 0.7) if "new" not in b else 1.0 if j < b["new"] else ease(t / 0.6)       # "new": only this row grows
         y0 = first + j * pitch
         c.text((70, y0), lab.upper(), fit("anton", size, lab.upper(), 840), fill=TXT)
         c.d().rounded_rectangle((70, y0 + top, 900, y0 + top + tall), radius=18, fill=(24, 32, 50))

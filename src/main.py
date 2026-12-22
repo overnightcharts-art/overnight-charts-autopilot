@@ -298,6 +298,9 @@ def main() -> None:
         pools = [s["pool"] for s in cfg["videos"]["flash"]["slots"]]
         cfg["videos"]["flash"]["slots"] = [{"name": f"extra-{dt.datetime.now(dt.timezone.utc):%H%M}-{k}", "pool": p} for k, p in enumerate((pools[0], pools[-1]), 1)]
     if a.review and a.video != "all":           # asking for one video again replaces the version that was waiting
+        for p in state.data.get("pending", []):
+            if p.get("video") == a.video and state.data.get("flash_used", {}).get(p.get("story")) == p.get("day"):
+                state.data["flash_used"].pop(p["story"])                 # it never went out, so it may be made again
         state.data["pending"] = [p for p in state.data.get("pending", []) if p.get("video") != a.video]
     failed = False
 

@@ -186,8 +186,23 @@ def _director_prompt(text: str, g: dict) -> str:
     import re
     direction = g.get("direction") or ("You are a friendly, sharp presenter talking to one viewer. "
                                        "Natural and conversational, never rushed.")
-    lines = "\n".join(x.strip() for x in re.split(r"(?<=[.!?])\s+", text.strip()) if x.strip())
-    return f"{direction}\n\nSpeak only the lines below, exactly as written:\n\n{lines}"
+    return f"{direction}\n\nSpeak only the lines below, exactly as written:\n\n{_lines(text)}"
+
+
+def _lines(text: str) -> str:
+    import re
+    return "\n".join(x.strip() for x in re.split(r"(?<=[.!?])\s+", text.strip()) if x.strip())
+
+
+def _tts_part(model: str, text: str, g: dict, old_way: bool) -> dict:
+    """What is sent to a voice model. The 3.8 models speak every word of the text, so the direction goes into a field of its own
+    (ai.google.dev, speech generation); sent the old way they read it aloud, which left scraps of it in front of the first line
+    (22 Dec 2026). Older models take the direction in front of the script."""
+    if g.get("plain"):
+        return {"text": _lines(text)}
+    if model.startswith("gemini-3.8") and not old_way:
+        return {"text": _lines(text), "speech_metadata": {"style": g.get("style") or g.get("direction") or "friendly, natural and conversational, unhurried"}}
+    return {"text": _director_prompt(text, g)}
 
 
 _TTS_OUT: set[str] = set()      # voice models whose daily allowance is used up, or that kept failing, in this run
@@ -205,10 +220,10 @@ def _gemini_tts(text: str, out: Path, g: dict) -> bool:
     key = os.environ.get("GEMINI_API_KEY", "").strip()
     if not key:
         return False
-    prompt = _director_prompt(text, g)
     models = g.get("models") or TTS_MODELS
     for model in [m for m in models if m not in _TTS_OUT] or models:      # don't ask a used-up model again for every chunk
-        body = {"contents": [{"parts": [{"text": prompt}]}],
+        old_way = False
+        body = {"contents": [{"role": "user", "parts": [_tts_part(model, text, g, old_way)]}],
                 "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
                     "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": g.get("voice", "Charon")}}}}}
         r = None
@@ -224,6 +239,11 @@ def _gemini_tts(text: str, out: Path, g: dict) -> bool:
                 wait = min(int(m.group(1)) + 3 if m else 45, 75)
                 log(f"Gemini voice {model}: per-minute limit, waiting {wait} s")
                 time.sleep(wait)
+                continue
+            if r is not None and r.status_code == 400 and not old_way and model.startswith("gemini-3.8"):
+                log(f"Gemini voice {model}: the style field was refused ({' '.join(r.text.split())[:160]}); sending plain text")
+                old_way = True
+                body["contents"][0]["parts"] = [_tts_part(model, text, dict(g, plain=True), True)]
                 continue
             if r is not None and (r.status_code == 200 and '"inlineData"' in r.text or r.status_code in (400, 404, 429)):
                 break
@@ -311,8 +331,9 @@ def _gemini_voice(text: str, out: Path, cfg: dict) -> list[dict] | None:
     tag_words = ({w for t in AUDIO_TAGS for w in _words(t)} - script_words) if g.get("emotion_tags", True) else set()
     tagged = perform(text, g, cfg)
     heard: list = []
-    for attempt, spoken in enumerate([tagged, text] if tagged != text else [text]):
-        if not _gemini_tts(spoken, out, g):
+    takes = [(tagged, g)] + ([(text, g)] if tagged != text else []) + [(text, dict(g, plain=True))]
+    for attempt, (spoken, how) in enumerate(takes):
+        if not _gemini_tts(spoken, out, how):
             return None
         try:
             from . import whisper as clip
@@ -326,11 +347,14 @@ def _gemini_voice(text: str, out: Path, cfg: dict) -> list[dict] | None:
         _, _, fb0, lb0 = _align(text, heard) if heard else ([], 0, 0, -1)
         said = [re.sub(r"[^a-z0-9]", "", w["word"].lower()) for w in heard[fb0:lb0 + 1]]
         leaked = [w for w in said if w in tag_words]
+        if fb0 >= 4 and attempt + 1 < len(takes):       # the direction was read out: cutting it can leave a scrap of speech behind
+            log(f"Gemini voice read its direction aloud ({fb0} words before the script); taking it again")
+            continue
         if not leaked:
             break
         log(f"Gemini voice read its cues aloud ({', '.join(leaked[:6])}); "
             + ("redoing without cues" if spoken != text else "using the standard voice"))
-        if spoken == text:
+        if spoken == text and attempt + 1 == len(takes):
             return None
     if not heard:
         return None
@@ -352,7 +376,7 @@ def _gemini_voice(text: str, out: Path, cfg: dict) -> list[dict] | None:
         shutil.move(tmp, out)
         words = [{"word": w["word"], "start": max(w["start"] - t0, 0.0), "end": max(w["end"] - t0, 0.02)} for w in words]
     log(f"Gemini voice: word timings matched {share:.0%} of the script")
-    return _even_pace(words, out)
+    return _even_pace(words, out) if g.get("even_pace", True) else words
 
 
 def _even_pace(words: list[dict], out: Path) -> list[dict]:

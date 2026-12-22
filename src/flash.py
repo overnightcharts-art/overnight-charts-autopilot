@@ -173,9 +173,9 @@ def cycle(g):
         dict(base, series=[dict(S[0], full=True, w=3), dict(S[1], full=True, w=3), dict(S[2], full=True)],
              tags=False, marks=[(info[2]["day"], -info[2]["fall"], f"DAY {info[2]['day']}: -{_k(info[2]['fall'])}", ORANGE, 0.3, True)],
              head=["THIS TIME:", f"-{_k(info[2]['fall'])} SO FAR"], hot=1, say=say_now),
-        dict(_poll(None, "LOW IS IN", "NOT YET", arrows=False, ask="COMMENT: IN OR NOT YET"), head=["IS THE LOW", "ALREADY IN?"], hot=1,
-             say=("So is the low in, or is this cycle just slower? Two past cycles can't prove it. What's your call?" if late else
-                  "Is this one on the same clock? Two past cycles can't prove it. What's your call?")),
+        dict(base, series=[dict(S[0], full=True, w=3), dict(S[1], full=True, w=3), dict(S[2], full=True)], tags=False, head=["IS THE LOW", "ALREADY IN?"] if late else ["SAME CLOCK", "THIS TIME?"], hot=1,
+             say="So is the low in, or is this cycle just slower?" if late else "Is this one on the same clock?"),
+        dict(_poll(None, "LOW IS IN", "NOT YET", arrows=False, ask="COMMENT: IN OR NOT YET"), head=["TWO CYCLES", "PROVE NOTHING"], hot=1, say="Two past cycles can't prove it. What's your call?"),
     ]
     return _story("cycle", "BTC", f"Day {now} of Bitcoin's crash vs 2018 and 2022", beats,
                   f"Bitcoin cycle comparison: day {now} since the peak. In 2018 the low came on day {info[0]['day']}, in 2022 on day {info[1]['day']}. Is this time different? Comment IN or NOT YET.",
@@ -373,10 +373,13 @@ def race(g):
     lost = [n for v, n in end if v < 1000]
     step = 250 if top - low < 1500 else 500
     base = dict(kind="lines", series=S, xr=(0, xb), yr=(low - 60, top + 60), ticks=[v for v in range(0, 8001, step) if low - 60 < v < top + 60], fmt=usd, values=True, vfmt=usd, x1=640)
-    say_all = ", ".join(f"{n[0].upper() + n[1:] if i == 0 else n}: {usd(v)}" for i, (v, n) in enumerate(end))
+    worst, hue = end[::-1], {NAMES[k]: D.ACC[k] for k in ("XAU", "XAG", "BTC", "ETH")}          # one at a time, the best one last
+    full = max(end[0][0], 1000)
+    rows = [(n, v / full * 92, hue[n], usd(v)) for v, n in worst]
+    reveal = [dict(kind="bars", plain=True, room=len(rows), rows=rows[:i + 1], new=i, head=["WHAT'S LEFT:", f"{n} {usd(v)}"], hot=1, say=f"{n[0].upper() + n[1:]}: {usd(v)}.") for i, (v, n) in enumerate(worst)]
     beats = [
         dict(base, rewind=True, speed=0.98, head=[f"$1,000 IN EACH", f"ON 1 JANUARY {y}"], hot=0, say=f"One thousand dollars in each, on the first of January {y}. Watch what's left."),
-        dict(base, **{"from": 0.985}, head=["WHAT'S LEFT", "TODAY"], hot=0, say=say_all + "."),
+        *reveal,
         dict(kind="stat", value=end[0][0], fmt=usd, col=D.UP if end[0][0] >= 1000 else D.DOWN, label=f"best of the {len(end)}: {end[0][1]}", sub=f"{(end[0][0] / 10 - 100):+.0f}%",
              head=["EVEN THE BEST ONE", "LOST MONEY"] if len(lost) == len(end) else ["THE WINNER:", end[0][1]], hot=1,
              say=(f"Even the best one, {end[0][1]}, lost {100 - end[0][0] / 10:.0f}%." if len(lost) == len(end) else f"The winner is {end[0][1]}, up {end[0][0] / 10 - 100:.0f}%.")),
@@ -671,15 +674,14 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return out
 
 
-DIRECTION = ("You are a sharp, friendly market storyteller in a very short video, talking to one viewer. Sound like a real person with something surprising to show: "
-             "curious and warm, with natural ups and downs. Start straight away with energy on the first line, then keep a clear, relaxed pace; never rush. "
-             "Give every number its full weight and say it exactly. End on the question as if you really want to know the answer. Neutral American accent.")
+DIRECTION = ("Curious and warm, like a friend with something surprising to show you. Lively on the first line, then clear and relaxed, "
+             "never rushed. Natural ups and downs. Every number gets its full weight. The last question sounds like you really want to know the answer.")
 
 
 def build(cfg: dict, st: dict, g: dict, job: Path) -> Path:
     from .make import _sentence_starts
     v = cfg["voice"]
-    cfg = dict(cfg, voice=dict(v, gemini=dict(v.get("gemini") or {}, direction=DIRECTION, max_pause=0.7)))
+    cfg = dict(cfg, voice=dict(v, gemini=dict(v.get("gemini") or {}, direction=DIRECTION, max_pause=0.55, even_pace=False)))
     job.mkdir(parents=True, exist_ok=True)
     f, fps = g["F"][st["asset"]], int(cfg["video"].get("fps", 30))
     says = [b["say"] for b in st["beats"]]
