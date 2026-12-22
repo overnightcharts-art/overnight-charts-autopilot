@@ -454,15 +454,13 @@ def _scene_versus(c, t, sec, f, ctx):
     fs = ctx.get("facts", {})
     if "BTC" not in fs or "XAU" not in fs:
         return False
-    b = {r["t"]: r["c"] for r in fs["BTC"]["_rows"]}
-    g = {r["t"]: r["c"] for r in fs["XAU"]["_rows"]}
-    days = sorted(set(b) & set(g))[-60:]
+    from .analysis import rebased
+    days, v2 = rebased({"BTC": fs["BTC"]["_rows"], "XAU": fs["XAU"]["_rows"]})
     if len(days) < 10:
         return False
-    sb = [b[d] / b[days[0]] * 100 for d in days]
-    sg = [g[d] / g[days[0]] * 100 for d in days]
+    sb, sg = v2["BTC"], v2["XAU"]
     c.text((W - 60, 70), ctx["channel"].upper(), font("bold", 26), fill=DIM, anchor="ra")
-    _title(c, "BITCOIN VS GOLD", "LAST 60 TRADING DAYS, BOTH STARTING AT 100", 150)
+    _title(c, "BITCOIN VS GOLD", "LAST 30 DAYS, BOTH STARTING AT 100", 150)
     lo, hi = min(sb + sg), max(sb + sg)
     pad = (hi - lo) * 0.1
     lo, hi = lo - pad, hi + pad
@@ -482,9 +480,13 @@ def _scene_versus(c, t, sec, f, ctx):
         if len(pts) > 1:
             cv2.polylines(c.a, [np.array(pts, np.int32)], False, col, 6, cv2.LINE_AA)
     if k > 0.95:
-        for vals, col, name in ((sb, BLUE, "BTC"), (sg, GOLD_C, "GOLD")):
-            c.pill(x1 - 6, yv(vals[-1]) - 22, f"{name} {vals[-1] - 100:+.1f}%", font("bold", 26), col, anchor="r",
-                   pad=(12, 7))
+        ends = {"BTC": yv(sb[-1]) - 22, "GOLD": yv(sg[-1]) - 22}
+        if abs(ends["BTC"] - ends["GOLD"]) < 50:                  # keep the two labels apart
+            hi_, lo_ = sorted(ends, key=ends.get)
+            ends[hi_], ends[lo_] = ends[hi_] - 25, ends[hi_] + 27
+        for vals, col, name, sym in ((sb, BLUE, "BTC", "BTC"), (sg, GOLD_C, "GOLD", "XAU")):
+            c.pill(x1 - 6, ends[name], f"{name} {fs[sym].get('change_30d') or f'{vals[-1] - 100:+.1f}%'}", font("bold", 26), col,
+                   anchor="r", pad=(12, 7))
     from .analysis import correlation
     r = correlation(fs["BTC"]["_rows"], fs["XAU"]["_rows"], 30)
     if r is not None and t * sec > 1.2:

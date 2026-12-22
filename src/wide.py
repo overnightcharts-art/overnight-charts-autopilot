@@ -592,11 +592,13 @@ def _two_lines(c, t, days, series, box, fmt="{:.0f}"):
         cv2.line(c.a, (x0, yv(v)), (x1, yv(v)), GRID, 1, cv2.LINE_AA)
         c.text((x1 + 14, yv(v)), fmt.format(v), font("bold", 22), fill=DIM, anchor="lm")
     n, k = len(days), ease((t - 0.1) / 1.5)
-    for s, col, lab in series:
-        pts = [(int(x0 + (x1 - x0) * i / (n - 1)), yv(v)) for i, v in enumerate(s) if i <= k * (n - 1)]
-        c.poly(pts, col, 5)
+    for s, col, _ in series:
+        c.poly([(int(x0 + (x1 - x0) * i / (n - 1)), yv(v)) for i, v in enumerate(s) if i <= k * (n - 1)], col, 5)
+    y = -99
+    for s, col, lab in sorted(series, key=lambda x: -x[0][-1]):     # labels last, never on top of each other
         if k > 0.97 and lab:
-            c.pill(x1 - 8, pts[-1][1] - 44, lab, font("bold", 22), col, anchor="r", pad=(11, 7))
+            y = max(yv(s[-1]) - 44, y + 42)
+            c.pill(x1 - 8, y, lab, font("bold", 22), col, anchor="r", pad=(11, 7))
     import datetime as dt
     for q in range(5):
         i = int((n - 1) * (q + 0.5) / 5)
@@ -608,11 +610,10 @@ def _two_lines(c, t, days, series, box, fmt="{:.0f}"):
 def s_versus(c, t, f, ctx):
     fs = ctx["facts"]
     pairs = [("XAU", "GOLD", GOLD_C), ("XAG", "SILVER", ACC["XAG"]), ("BTC", "BITCOIN", ORANGE)]
-    ser = {k: {r["t"]: r["c"] for r in fs[k]["_rows"]} for k, _, _ in pairs if k in fs}
-    days = sorted(set.intersection(*[set(v) for v in ser.values()]))[-90:]
-    _head(c, "GOLD VS SILVER VS BITCOIN", "LAST 90 SHARED TRADING DAYS, ALL STARTING AT 100")
-    _two_lines(c, t, days, [([ser[k][d] / ser[k][days[0]] * 100 for d in days], col,
-                             f"{nm} {(ser[k][days[-1]] / ser[k][days[0]] - 1) * 100:+.1f}%") for k, nm, col in pairs if k in ser], FULL)
+    from .analysis import rebased
+    days, ser = rebased({k: fs[k]["_rows"] for k, _, _ in pairs if k in fs})
+    _head(c, "GOLD VS SILVER VS BITCOIN", "LAST 30 DAYS, ALL STARTING AT 100")
+    _two_lines(c, t, days, [(ser[k], col, f"{nm} {fs[k].get('change_30d') or f'{ser[k][-1] - 100:+.1f}%'}") for k, nm, col in pairs if k in ser], FULL)
 
 
 def s_ratio(c, t, f, ctx):

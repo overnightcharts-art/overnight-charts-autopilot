@@ -141,6 +141,17 @@ def _since(rows: list[dict], value: float, higher: bool) -> str | None:
     return None
 
 
+def rebased(sets: dict[str, list[dict]], days: int = 30) -> tuple[list[str], dict[str, list[float]]]:
+    """Each market as 100 = its close `days` calendar days ago, on the sessions they share since then: the comparison
+    charts end on exactly the 30-day changes the script talks about."""
+    last = min(r[-1]["t"] for r in sets.values())
+    cut = (dt.date.fromisoformat(last) - dt.timedelta(days=days)).isoformat()
+    base = {k: next((r["c"] for r in reversed(rows) if r["t"] <= cut), rows[0]["c"]) for k, rows in sets.items()}
+    by = {k: {r["t"]: r["c"] for r in rows if cut < r["t"] <= last} for k, rows in sets.items()}
+    shared = sorted(set.intersection(*[set(v) for v in by.values()]))
+    return [cut] + shared, {k: [100.0] + [by[k][d] / base[k] * 100 for d in shared] for k in sets}
+
+
 def _close_days_ago(rows: list[dict], days: int) -> float | None:
     """The close `days` CALENDAR days before the last candle (the last session on or before that date).
     Gold trades five days a week and crypto seven, so counting candles would compare different periods."""
