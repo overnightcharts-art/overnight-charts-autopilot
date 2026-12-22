@@ -51,6 +51,18 @@
         "tiktok": "ok:6b29cf85b3fbd43a63a2d713",
         "instagram": "ok:6b29cf8f57f52dcb11eb9476"
       }
+    },
+    {
+      "date": "2026-12-22T05:12",
+      "video": "gold",
+      "day": "2026-12-21",
+      "title": "Gold Price Today: XAUUSD Hits Lowest Close Since December 1st",
+      "ok": true,
+      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-gold-price-today-xauusd-hits-lowest-clos.mp4",
+      "results": {
+        "tiktok": "ok:6b2a069b8ce2727aa121f0b6",
+        "instagram": "ok:6b2a06a68ce2727aa121f4fa"
+      }
     }
   ],
   "last_log": [
@@ -91,45 +103,5 @@
     "[05:06:28] Video built: final.mp4, 121.6s, 18 scenes, voice Gemini gemini-3.8-flash-tts (Sadaltager)",
     "[05:06:32] Review: 20261222-gold-price-today-xauusd-hits-lowest-clos.mp4 is hosted and waiting for approval (tiktok, instagram)"
   ],
-  "pending": [
-    {
-      "date": "2026-12-22T05:00",
-      "video": "gold",
-      "day": "2026-12-21",
-      "title": "Gold Price Today: XAUUSD Hits Lowest Close Since December 1st",
-      "ok": false,
-      "short": {
-        "kind": "recap",
-        "title": "Gold Price Today: XAUUSD Hits Lowest Close Since December 1st",
-        "text": "Gold hits its lowest close in weeks as Treasury yields climb to 5%. With inflation data on the horizon, which market should we analyze next?\n\nOvernight Charts: crypto and gold charts, explained. Every number is calculated from public market data. Narrated with an AI voice. Information only, not financial advice.\n\n#goldprice #xauusd #investing #commodities #technicalanalysis #marketrecap",
-        "path": "/home/runner/work/overnight-charts-autopilot/overnight-charts-autopilot/out/20261222-gold-price-today-xauusd-hits-lowest-clos.mp4",
-        "platforms": [
-          "tiktok",
-          "instagram"
-        ]
-      },
-      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261222-gold-price-today-xauusd-hits-lowest-clos.mp4",
-      "script": [
-        "[price/XAU] Gold dropped 1.0% to $3,620 yesterday, marking its lowest daily close since December 1st, 2026.",
-        "[confluence/XAU] Stick around: by the end you'll see the confluence zones that decide if this downtrend continues.",
-        "[intro/None] Overnight Charts breaks down the chart, the key levels and the news, every day.",
-        "[candles/XAU] XAUUSD hit a high of $3,688 before sliding to close near the low of its $74.01 range.",
-        "[news/XAU] FXLeaders reported gold looks vulnerable as Treasury yields crossed 5% ahead of key inflation data.",
-        "[averages/XAU] Higher yields typically pressure gold as investors seek interest-bearing assets. But here's the thing: the chart tells a bigger story.",
-        "[averages/XAU] The trend is firmly down, with price below the 20, 50, and 200-day moving averages.",
-        "[weekly/XAU] It's the second red week in a row, leaving gold 35.3% below its 1-year high of $5,595.",
-        "[macd/XAU] The RSI is neutral at 42, while the MACD shows bullish momentum but remains below the zero line.",
-        "[pattern/XAU] Market structure is mixed, but a falling resistance trendline is keeping a lid on prices at $3,748.",
-        "[liquidity/XAU] There's an unfilled fair value gap at $3,923, an imbalance where price often returns to find liquidity.",
-        "[confluence/XAU] A major confluence zone sits at $3,672, where the weekly pivot and 20-day average stack up.",
-        "[scorecard/XAU] The signal scorecard is bearish, with 4 negative signals against just 1 bullish reading from the MACD.",
-        "[versus/XAU] Gold has outperformed Bitcoin lately, rising 2.5% over 30 days while Bitcoin fell 25.2%.",
-        "[event/XAU] On Wednesday, the US Core PCE Index arrives; inflation reports like this often spark volatility in the dollar.",
-        "[watch/XAU] A daily close above $3,862 would break the nearest resistance toward $3,960, while a close below $3,427 would lose the nearest support.",
-        "[board/None] We're adding more depth to this analysis all the time, so it only gets better from here.",
-        "[outro/None] Want a breakdown of another coin or market? Comment its name below.",
-        "[outro/None] Not financial advice. Follow Overnight Charts for tomorrow's recap."
-      ]
-    }
-  ]
+  "pending": []
 }
