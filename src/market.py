@@ -82,9 +82,14 @@ def _twelvedata(symbol: str, days: int) -> list[dict]:
     key = os.environ.get("TWELVEDATA_API_KEY", "").strip()
     if not key:
         raise RuntimeError("no key")
-    r = _get("https://api.twelvedata.com/time_series",
-             params={"symbol": symbol, "interval": "1day", "outputsize": min(days, 5000), "apikey": key,
-                     "timezone": "UTC"}).json()
+    for attempt in range(2):
+        r = _get("https://api.twelvedata.com/time_series",
+                 params={"symbol": symbol, "interval": "1day", "outputsize": min(days, 5000), "apikey": key,
+                         "timezone": "UTC"}).json()
+        if r.get("status") == "ok" or "minute" not in str(r.get("message", "")) or attempt:
+            break
+        log("Twelve Data: 8 requests a minute on the free plan; waiting a minute")
+        time.sleep(62)
     if r.get("status") != "ok":
         raise RuntimeError(r.get("message", str(r))[:160])
     return [{"t": x["datetime"][:10], "o": float(x["open"]), "h": float(x["high"]), "l": float(x["low"]),
@@ -115,6 +120,15 @@ def _yahoo(symbol: str, days: int) -> list[dict]:
     return rows
 
 
+# symbol -> (Twelve Data, Stooq, Yahoo) names for markets that aren't crypto
+SPOT = {"XAU": ("XAU/USD", "xauusd", "GC=F"), "XAG": ("XAG/USD", "xagusd", "SI=F"), "EUR": ("EUR/USD", "eurusd", "EURUSD=X")}
+
+
+def _weekdays(rows: list[dict]) -> list[dict]:
+    """Metals and currencies trade Monday to Friday; some feeds add a tiny Sunday-evening candle."""
+    return [r for r in rows if dt.date.fromisoformat(r["t"]).isoweekday() <= 5]
+
+
 def candles(asset: dict, days: int = 400) -> tuple[list[dict], str]:
     """(closed daily candles, source name). Raises if every source fails."""
     sym, kind = asset["symbol"], asset.get("kind", "crypto")
@@ -123,10 +137,12 @@ def candles(asset: dict, days: int = 400) -> tuple[list[dict], str]:
                  ("Coinbase", lambda: _coinbase(sym, days)),
                  ("Kraken", lambda: _kraken(sym, days)),
                  ("CoinGecko", lambda: _coingecko(asset.get("coingecko_id", sym.lower()), days))]
-    else:      # gold
-        tries = [("Twelve Data XAU/USD spot", lambda: _twelvedata("XAU/USD", days)),
-                 ("Stooq XAUUSD spot", lambda: _stooq("xauusd", days)),
-                 ("Yahoo gold futures (GC=F)", lambda: _yahoo("GC=F", days))]
+    else:      # gold, silver, euro/dollar
+        td, st, yh = SPOT[sym]
+        fut = " futures" if yh.endswith("=F") else ""
+        tries = [(f"Twelve Data {td} spot", lambda: _weekdays(_twelvedata(td, days))),
+                 (f"Stooq {st.upper()} spot", lambda: _weekdays(_stooq(st, days))),
+                 (f"Yahoo {asset['name'].lower()}{fut} ({yh})", lambda: _weekdays(_yahoo(yh, days)))]
     errors = []
     for name, fn in tries:
         try:

@@ -296,8 +296,9 @@ def _gemini_voice(text: str, out: Path, cfg: dict) -> list[dict] | None:
     g = dict(cfg["voice"].get("gemini") or {})
     if not g.get("enabled", False):
         return None
-    script_words = set(_words(text))
-    tag_words = {w for t in AUDIO_TAGS for w in _words(t)} - script_words
+    script_words = set(_words(text)) | set(_words(re.sub(r"[^A-Za-z0-9]+", " ", text)))   # "short-term" is heard as "short term"
+    # only a script that carries cues can have them read aloud
+    tag_words = ({w for t in AUDIO_TAGS for w in _words(t)} - script_words) if g.get("emotion_tags", True) else set()
     tagged = perform(text, g, cfg)
     heard: list = []
     for attempt, spoken in enumerate([tagged, text] if tagged != text else [text]):

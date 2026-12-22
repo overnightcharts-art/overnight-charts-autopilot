@@ -202,6 +202,10 @@ def analyse(asset: dict, rows: list[dict], source: str) -> dict:
         trend = "uptrend: price above the 50-day and 200-day averages, and the 20-day average is rising"
     elif s50 and s200 and c[-1] < s50 < s200 and s20_prev and s20 < s20_prev:
         trend = "downtrend: price below the 50-day and 200-day averages, and the 20-day average is falling"
+    elif f["above_ma"] and all(f["above_ma"].values()):
+        trend = "leaning up: price is above all its main moving averages, without a full uptrend in place"
+    elif f["above_ma"] and not any(f["above_ma"].values()):
+        trend = "leaning down: price is below all its main moving averages, without a full downtrend in place"
     else:
         trend = "no clear trend: price is mixed around its main moving averages"
     f["trend"] = trend

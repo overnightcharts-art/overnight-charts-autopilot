@@ -15,7 +15,7 @@ import sys
 import traceback
 from pathlib import Path
 
-from . import analysis, host, make, market, news, publish, writer
+from . import analysis, host, longform, make, market, news, publish, writer
 from .common import LOG_LINES, ROOT, STATE_FILE, State, load_config, log, slug
 
 
@@ -59,6 +59,8 @@ def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, rev
     if today.isoweekday() not in video.get("days", [1, 2, 3, 4, 5, 6, 7]):
         log(f"{vid}: not scheduled today (UTC weekday {today.isoweekday()})")
         return
+    if video.get("style") == "long":
+        return run_long(cfg, video, dry, data_only, state, review, today)
     facts, heads, ftext = facts_for(cfg, video)
     lead = facts[video["lead"] if video["lead"] in facts else "XAU"]
     video["lead"] = lead["symbol"] if lead["kind"] == "crypto" else "XAU"
@@ -101,7 +103,8 @@ def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, rev
         return
     url = host.publish([final], cfg)[final.name]
     if review:
-        state.data.setdefault("pending", []).append(dict(rec, short=short, url=url))
+        lines = [f"[{(s.get('scene') or {}).get('type')}/{(s.get('scene') or {}).get('asset')}] {s['text']}" for s in script["sentences"]]
+        state.data.setdefault("pending", []).append(dict(rec, short=short, url=url, script=lines))
         log(f"Review: {final.name} is hosted and waiting for approval ({', '.join(video.get('platforms') or ['all'])})")
         return
     res = publish.post_everywhere(short, url, cfg)
@@ -109,10 +112,45 @@ def run_video(cfg: dict, vid: str, dry: bool, data_only: bool, state: State, rev
     state.add_post(rec)
 
 
-def approve(cfg: dict, state: State) -> bool:
-    """Posts the videos made by a review run, exactly as they were made."""
+def run_long(cfg: dict, video: dict, dry: bool, data_only: bool, state: State, review: bool, today: dt.datetime) -> None:
+    """The landscape YouTube breakdown (src/longform.py): one a day, a different format every weekday."""
+    vid, day = video["id"], today.date().isoformat()
+    pool = state.data["posts"] + (state.data.get("pending", []) if review else [])
+    if not dry and any(p.get("video") == vid and p.get("day") == day and (p.get("ok") or p.get("short")) for p in pool):
+        log(f"{vid}: this day's video already exists")
+        return
+    if data_only:
+        g = longform.gather(cfg)
+        for k, v in g["T"].items():
+            log(f"LONG FACTS {k}\n{v}")
+        return
+    r = longform.make(cfg, state, ROOT / "out" / f"{today:%Y%m%d}-{vid}")
+    final = ROOT / "out" / f"{today:%Y%m%d}-{slug(r['title'])}.mp4"
+    r["path"].replace(final)
+    thumb = final.with_suffix(".jpg")
+    r["thumb"].replace(thumb)
+    log(f"LONG DESCRIPTION\n{r['title']}\n{r['text']}")
+    short = {"kind": "long", "title": r["title"], "text": r["text"], "path": str(final), "platforms": video.get("platforms")}
+    rec = {"date": today.isoformat(timespec="minutes"), "video": vid, "day": day, "title": r["title"], "format": r["format"], "ok": False}
+    if dry:
+        log(f"Dry run: not posting {final.name}")
+        return
+    urls = host.publish([final, thumb], cfg)
+    rec["thumb"] = urls[thumb.name]
+    if review:
+        state.data.setdefault("pending", []).append(dict(rec, short=short, url=urls[final.name], script=r["script"], facts=r["facts"]))
+        log(f"Review: {final.name} is hosted and waiting for approval ({', '.join(video.get('platforms') or ['all'])})")
+        return
+    res = publish.post_everywhere(short, urls[final.name], cfg)
+    rec.update(ok=any(v.startswith("ok") for v in res.values()), results=res, url=urls[final.name])
+    state.add_post(rec)
+
+
+def approve(cfg: dict, state: State, only: str = "all") -> bool:
+    """Posts the videos made by a review run, exactly as they were made (all of them, or one kind)."""
     cfg = dict(cfg, review_mode=False)          # approved videos go live
-    pend = state.data.get("pending", [])
+    held = state.data.get("pending", [])
+    pend = [p for p in held if only in ("all", p.get("video"))]
     if not pend:
         log("Nothing is waiting for approval")
         return True
@@ -120,12 +158,12 @@ def approve(cfg: dict, state: State) -> bool:
     for rec in pend:
         log(f"Posting {rec['video']}: {rec['title']}")
         res = publish.post_everywhere(rec["short"], rec["url"], cfg)
-        rec = {k: v for k, v in rec.items() if k != "short"}
+        rec = {k: v for k, v in rec.items() if k not in ("short", "script", "facts")}
         rec.update(ok=any(v.startswith("ok") for v in res.values()), results=res,
                    date=dt.datetime.now(dt.timezone.utc).replace(tzinfo=None).isoformat(timespec="minutes"))
         ok = ok and rec["ok"]
         state.add_post(rec)
-    state.data["pending"] = []
+    state.data["pending"] = [p for p in held if p not in pend]
     return ok
 
 
@@ -146,11 +184,13 @@ def main() -> None:
         log(f"Scheduled run: {mode}")
     state = State()
     if a.approve:
-        ok = approve(cfg, state)
+        ok = approve(cfg, state, a.video)
         state.save()
         host.save_file(STATE_FILE, "state/history.json", "Update history [skip ci]")
         sys.exit(0 if ok else 1)
     vids = list(cfg["videos"]) if a.video == "all" else [a.video]
+    if a.review and a.video != "all":           # asking for one video again replaces the version that was waiting
+        state.data["pending"] = [p for p in state.data.get("pending", []) if p.get("video") != a.video]
     failed = False
     for vid in vids:
         try:
