@@ -229,3 +229,11 @@ camera:
 
 hosting:
   keep_days: 5               # how long finished videos stay on the media branch for Buffer to fetch
+
+# Automatic comment replies (src/replies.py, twice an hour, free). Prepared sentences only; anything unclear waits in Buffer > Community.
+replies:
+  enabled: true                 # false = stop answering
+  max_age_hours: 72             # older comments are left alone
+  max_per_run: 10
+  max_per_day_per_channel: 60   # Buffer's free plan allows 100
+  max_requests_30_days: 2600    # of the 3,000 the free plan allows for everything, posting included
