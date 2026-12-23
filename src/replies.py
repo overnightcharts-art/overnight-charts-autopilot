@@ -82,6 +82,7 @@ WISH = (r"^(?:can|could|would|will) (?:you|u|we)\b.*\b" + DO + r"\b.*@M", r"(?:p
         r"(?:what|how) about (?:the |an? )?@M", r"@M (?:next|please|pls|plz|analysis|chart|video|breakdown)\b", r"^(?:now|next|more)[ :,]+@M")
 DEFINE = re.compile(r"\b(?:what(?:'?s| is| are| does| do)|meaning|mean|explain|define|wtf is|never heard)\b", re.I)
 SOURCE = re.compile(r"\b(?:source|where (?:do|did|does|is|are) (?:you|this|the|it|these|your).*(?:data|numbers?|info|from)|data from|what data)\b", re.I)
+WHEN = re.compile(r"\b(?:when|what time|how often|what days?)\b.*\b(?:videos?|posts?|upload\w*|shorts?(?! sell)|episodes?|next one)\b", re.I)
 AI = re.compile(r"\b(?:is|are|r) (?:this|it|you|u|that)(?: an?| voice| video)* (?:ai|bot|robot|real|human)\b|\bai (?:voice|generated|video)\b.*\?|\breal (?:person|human|voice)\b.*\?|\bbot\b ?\?", re.I)
 NICE = re.compile(r"^(?:(?:very|so|really|this|is|was|a|an|the|your|my|for|you|u|and|its|it's|man|bro|mate|guys?|much|content|video|vid|channel|chart|charts|analysis|info|work|stuff|explanation|post|great|good|nice|love|loved|like|amazing|awesome|excellent|cool|helpful|useful|interesting|thanks|thank|thankyou|thx|ty|perfect|best|brilliant|solid|fire|keep|up|it|informative|clear|well|done|respect|subscribed|followed|wow)\b[\s,.!]*)+$", re.I)
 NICE_WORD = re.compile(r"great|good|nice|love|amazing|awesome|excellent|cool|helpful|useful|interesting|thank|thx|\bty\b|perfect|best|brilliant|solid|fire|informative|clear|well done|respect|subscribed|followed|wow", re.I)
@@ -120,6 +121,8 @@ def rules(text: str) -> tuple[str, str]:
         return "ai", ""
     if SOURCE.search(t):
         return "source", ""
+    if WHEN.search(t) and len(t.split()) <= 14:
+        return "when", ""
     q = bool(QUESTION.search(t))
     if DEFINE.search(t) and len(t.split()) <= 9 and not ADVICE.search(t):
         hits = [k for k, (pat, _) in TERMS.items() if re.search(pat, t, re.I)]
@@ -194,6 +197,7 @@ JUDGE = """You check replies before a channel about gold, silver and crypto pric
 - it claims nothing about what other viewers or "a lot of people" think or do
 - it sounds like something a normal person would type. A flat line that could stand under any comment ("logged it", "just tracking past prices") is not ok
 - every number and every claim about prices is in the caption, the comment, the note or the facts below. General textbook knowledge without numbers, jokes and small talk are fine
+- nothing in it contradicts the facts below, such as how often videos come
 - it doesn't claim to be a human, doesn't mock the person, and promises nothing
 - the comment isn't a complaint, a correction, an insult, spam, or from someone who lost money or sounds low (a person answers those)
 When in doubt, "ok" is false.
@@ -211,6 +215,7 @@ NOTES = {
     "predict": "They ask where price goes. Nobody knows, and the channel doesn't predict.",
     "vote": "They answer the video's question with their pick: {x}. React to the pick in a few words, without saying if it will come true.",
     "request": "They ask for {x}. {cover} The request is counted.",
+    "when": "They ask when videos come: three shorts a day on TikTok and Instagram, and a longer breakdown on YouTube on weekdays. Say that, no clock times.",
     "source": "They ask where the numbers come from.",
     "ai": "They ask if this is AI. Say openly that the voice and this reply are AI, and that the numbers come from real daily prices.",
     "praise": "They like the video. A few casual words are enough, like you'd thank a mate.",
@@ -222,8 +227,8 @@ PREDICTS = re.compile(r"\b(?:will|gonna|going to|about to|bound to|likely to|set
 UNSURE = re.compile(r"\b(?:if|whether|nobody|no ?one|who|can'?t|cannot|don'?t|doesn'?t|never|not|knows?|tell|say|where|when|what)\b", re.I)
 PERSON = re.compile(r"\b(?:i'?m|i am|we'?re|we are) (?:a |an |all )?(?:real|human|people|person|not (?:a |an )?(?:bot|ai|robot))|as a (?:trader|human|person|analyst|dad|mum)|\bmy (?:portfolio|trades?|wife|husband|kids?|dad|mum|mate|friend|bag|position|money|experience|own)|"
                     r"\b(?:i|we) (?:bought|sold|hold|own|trade|traded|invested|lost|made money)\b", re.I)
-PROMISE = re.compile(r"\b(?:future|next|upcoming) (?:videos?|updates?|ones?|posts?)\b|\b(?:we'?ll|we will|i'?ll|i will|we'?re going to|gonna|going to) (?:\w+ )?(?:make|cover|do|add|post|upload|include|look into|get to|chart|run)\b|\bsoon\b", re.I)
-STALE = re.compile(r"^(?:glad|counted|got it|logged|log+ed|marked|added to|(?:we'?re |we )?(?:just|only) (?:track|look|count|scal|what the)\w*|nice to hear|happy (?:to|you)|we'?re happy|thanks for (?:sharing|your|the|adding|watching)|thank you for|great question|good question|great point|good point|we appreciate|appreciate (?:it|you)|noted)\b|feel free|stay tuned|happy to help|as an ai|we'?re glad|don'?t hesitate|valued|insight|the data (?:today|shows)|enjoyed|glad (?:you|it|that|to)|happy (?:you|to hear)|liked it", re.I)
+PROMISE = re.compile(r"\b(?:future|next|upcoming) (?:videos?|updates?|ones?|posts?|breakdowns?|counts?|charts?)\b|\b(?:we'?ll|we will|i'?ll|i will|we'?re going to|gonna|going to) (?:\w+ )?(?:make|cover|do|add|post|upload|include|look into|get to|chart|run)\b|\bsoon\b", re.I)
+STALE = re.compile(r"^(?:glad|counted|got it|logged|log+ed|marked|added to|(?:we'?re |we )?(?:just|only) (?:track|look|count|scal|what the)\w*|nice to hear|happy (?:to|you)|we'?re happy|thanks for (?:sharing|your|the|adding|watching)|thank you for|great question|good question|great point|good point|we appreciate|appreciate (?:it|you)|noted)\b|feel free|stay tuned|happy to help|as an ai|we'?re glad|don'?t hesitate|valued|insight|the data (?:today|shows)|enjoyed|glad (?:you|it|that|to)|happy (?:you|to hear)|liked it|\b(?:noted|logged|counted|got) (?:your|that|it)\b", re.I)
 
 
 # The daily videos use 3.8, 3.7, 3.6 and 3-flash-preview first, each with a small free daily allowance. Replies stay off those four, so
@@ -316,7 +321,8 @@ def problem(text: str, item: dict, recent: list[str], name: str = "") -> str:
             continue
         if difflib.SequenceMatcher(None, low, o).ratio() > 0.72 or (len(low.split()) > 4 and low.split()[:4] == o.split()[:4]):
             return "too close to an earlier reply"
-    if len(low.split()) > 2 and any(low.split()[:2] == r.lower().split()[:2] for r in recent[-8:]):
+    first = lambda x: re.findall(r"[\w']+", x.lower())[:2]                  # noqa: E731
+    if len(low.split()) > 2 and any(first(low) == first(r) for r in recent[-8:]):
         return "same opening as a recent reply"
     return ""
 
