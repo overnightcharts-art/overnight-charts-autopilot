@@ -1,6 +1,6 @@
 """Answers comments on TikTok, Instagram and YouTube by itself, through Buffer's Engagement API (free, official).
 
-A free Google model (Gemma) writes each reply for that one comment, in a normal conversational tone. What keeps it reliable:
+A free Google model (a small Gemini) writes each reply for that one comment, in a normal conversational tone. What keeps it reliable:
 - Simple rules take out what a person has to see first: complaints, "this number is wrong", spam, contact requests, insults,
   other languages, attempts to steer the model, and anyone who sounds in trouble. Those stay unanswered in Buffer > Community.
 - The model only gets the video's caption and a short list of facts about the channel. A number that is in neither is refused.
@@ -208,16 +208,31 @@ PERSON = re.compile(r"\b(?:i'?m|i am|we'?re|we are) (?:a |an |all )?(?:real|huma
 STALE = re.compile(r"^(?:thanks for (?:sharing|your|the|adding|watching)|thank you for|great question|good question|great point|good point|we appreciate|appreciate (?:it|you)|noted)\b|feel free|stay tuned|happy to help|as an ai|we'?re glad|don'?t hesitate|valued|insight", re.I)
 
 
+WRITERS = ["gemini-3.5-flash", "gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]     # each has its own free daily allowance;
+READERS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash"]    # the daily video starts with other ones
+
+
 def ask(prompt: str, cfg: dict, second: bool = False):
-    """Gemma first (free, its own large quota), then Google's small Gemini models (free). The second reader starts with the other Gemma."""
-    prov = next(p for p in cfg["llm"]["providers"] if p.get("type") == "google")
-    models = list(prov["models"])
+    """Google's free Gemini models, the second reader starting with another one than the writer. Gemma only as a last resort: on
+    23 Dec 2026 it was busy for minutes at a time while the small Gemini models answered in 1 to 3 seconds."""
+    models, heat = (READERS, 0.1) if second else (WRITERS, 0.9)
+    llm._GEMINI_OUT = False
     try:
-        return llm._provider(dict(prov, models=models[::-1] if second else models), prompt, 0.1 if second else 0.9, None)
+        return llm._gemini(prompt, {"llm": dict(cfg["llm"], model=models[0], fallback_models=models[1:])}, heat, None, False)
     except Exception as e:  # noqa: BLE001
-        log(f"Gemma busy ({str(e)[:80]}); trying the small Gemini models")
-    lite = {"llm": dict(cfg["llm"], model="gemini-3.5-flash-lite", fallback_models=["gemini-3.1-flash-lite", "gemini-flash-lite-latest"])}
-    return llm._gemini(prompt, lite, 0.1 if second else 0.8, None, False)
+        log(f"Gemini models used up or busy ({str(e)[:80]}); trying Gemma")
+    llm.TIMEOUT = 60
+    try:
+        return llm._provider(next(p for p in cfg["llm"]["providers"] if p.get("type") == "google"), prompt, heat, None)
+    finally:
+        llm.TIMEOUT = 100
+
+
+def rows(ans, key: str) -> list[dict]:
+    """The list in a model's answer, whether it came as {"replies": [...]}, under another name or as a bare list."""
+    if isinstance(ans, dict):
+        ans = ans.get(key) if isinstance(ans.get(key), list) else next((v for v in ans.values() if isinstance(v, list)), [ans])
+    return [r for r in ans or [] if isinstance(r, dict) and str(r.get("n", "")).strip().isdigit()]
 
 
 def nums(text: str) -> set[str]:
@@ -295,7 +310,7 @@ def write(items: list[dict], cfg: dict, recent: list[str]) -> list[tuple[str, st
             log(f"Free models unavailable, comments wait for the next round: {str(e)[:120]}")
             break
         again = []
-        for a in ans.get("replies") or []:
+        for a in rows(ans, "replies"):
             i = int(a.get("n", 0)) - 1
             if i not in left:
                 continue
@@ -318,14 +333,14 @@ def write(items: list[dict], cfg: dict, recent: list[str]) -> list[tuple[str, st
     if ready:
         try:
             ans = ask(JUDGE.format(channel=CHANNEL, items=show(ready, {i: {"reply": out[i][1]} for i in ready})), cfg, second=True)
-            ok = {int(c.get("n", 0)) - 1: (c.get("ok") is True, str(c.get("why") or "")) for c in ans.get("checks") or []}
+            ok = {int(c.get("n", 0)) - 1: (c.get("ok") is True, str(c.get("why") or "")) for c in rows(ans, "checks")}
             for i in ready:
                 good, reason = ok.get(i, (False, "not checked"))
                 out[i] = ("send", out[i][1]) if good else ("hold", f"second reader: {reason[:80]}: {out[i][1]}")
         except Exception as e:  # noqa: BLE001
             log(f"Second reader unavailable, nothing sent this round: {str(e)[:120]}")
             for i in ready:
-                out[i] = ("wait", "not checked")
+                out[i] = ("wait", f"not checked: {out[i][1]}")
     return out
 
 
