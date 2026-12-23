@@ -81,7 +81,7 @@ HOLD = {
     "mistake": r"\bwrong\b|incorrect|\berrors?\b|mistake|not true|false|\bfake|\blie(?:s|d)?\b|\blying|misinformation|inaccurate|mislead|bull ?shit|\bbs\b|nonsense|doesn'?t add up|copied|stole|copyright",
     "spam": r"https?:|www\.|\.(?:com|net|io|xyz|me)\b|t\.me|telegram|whats ?app|\bdm\b|inbox me|text me|contact|\bdms\b|promo|check (?:out )?my|follow (?:me|back)|sub ?4|recover(?:y|ed) (?:my|agent|expert|fund)|mentor|(?:guaranteed|daily|weekly) (?:profit|returns?|income)|\+\d{7,}|\d{9,}",
     "business": r"collab|sponsor|partnership|business (?:inquir|enquir|propos)|advertis|hire|\bjob\b|your (?:email|number)",
-    "rude": r"\bf+u+c*k|\bshit|\bstfu|\bidiot|\bstupid|\bdumb|\btrash|\bgarbage|\bcrap|\bclown|\bmoron|\bscam|\bfraud|\bhate|\bnazi|\brape|\bslur|\bpathetic|\buseless|\bboring|\bannoying|\bcringe|\bspam|\bloser|\bshut up|\bai slop|\bslop",
+    "rude": r"\bf+u+c*k|\bshit|\bstfu|\bidiot|\bstupid|\bdumb|\btrash|\bgarbage|\bcrap|\bclown|\bmoron|\bscam|\bfraud|\bhate|\bnazi|\brape|\bslur|\bpathetic|\buseless|\bboring|\bannoying|\bcringe|\bspam|\bponzi|\bpyramid|\brug ?pull|\bloser|\bshut up|\bai slop|\bslop",
     "sad": r"\b(?:lost|losing|lose|losses|liquidated|rekt|broke|crying|depress|scared|worried|stress)\b",
 }
 QUESTION = re.compile(r"\?|^(?:so |but |and |hey |hi |ok |okay )*(?:what|why|how|when|where|which|who|should|shall|can|could|is|are|do|does|did|will|would|may|any)\b", re.I)
