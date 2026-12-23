@@ -323,6 +323,9 @@ def _fixed_lines(cfg: dict, parts: list[dict], date: str) -> None:
         parts[-1]["sentences"].append({"text": line.format(ask="market"), "scene": {"type": "outro", "asset": "XAU"}, "point": ""})
 
 
+LEANS = re.compile(r"(?:(?:and|but|so|yet|also|still|at the same time),? )?(?:it|its|it's|that|that's|this|these|those|they|their|both|the (?:metal|coin|move|rate|ratio|yield|index|pair|range|number|same|other|second|latter))\b", re.I)
+
+
 def _polish(cfg: dict, parts: list[dict], facts: str, T: dict) -> None:
     """One edit of the whole script for repetition and stiff wording. An edited line may only keep the numbers the line already had."""
     flat = [(p, s) for p in parts for s in p["sentences"]]
@@ -354,6 +357,10 @@ def _polish(cfg: dict, parts: list[dict], facts: str, T: dict) -> None:
                 done.pop(keys[w["n"] - 1], None)
     for n, t in done.items():
         flat[n][1]["text"] = t
+    for d in sorted(drop, reverse=True):                              # "It was also higher than ..." needs the line that says what "it" is
+        nxt = flat[d + 1] if d + 1 < len(flat) else None
+        if nxt and nxt[0] is flat[d][0] and d + 1 not in drop and LEANS.match(nxt[1]["text"]):
+            drop.discard(d)
     for p in parts:
         p["sentences"] = [s for s in p["sentences"] if not any(flat[d][1] is s for d in drop)]
     log(f"Polish: {len(done)} lines reworded, {len(drop)} repeated lines removed")
