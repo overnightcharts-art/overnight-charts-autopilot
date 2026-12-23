@@ -83,7 +83,10 @@ WISH = (r"^(?:can|could|would|will) (?:you|u|we)\b.*\b" + DO + r"\b.*@M", r"(?:p
 DEFINE = re.compile(r"\b(?:what(?:'?s| is| are| does| do)|meaning|mean|explain|define|wtf is|never heard)\b", re.I)
 SOURCE = re.compile(r"\b(?:source|where (?:do|did|does|is|are) (?:you|this|the|it|these|your).*(?:data|numbers?|info|from)|data from|what data)\b", re.I)
 WHEN = re.compile(r"\b(?:when|what time|how often|what days?)\b.*\b(?:videos?|posts?|upload\w*|shorts?(?! sell)|episodes?|next one)\b", re.I)
-AI = re.compile(r"\b(?:is|are|r) (?:this|it|you|u|that)(?: an?| voice| video)* (?:ai|bot|robot|real|human)\b|\bai (?:voice|generated|video)\b.*\?|\breal (?:person|human|voice)\b.*\?|\bbot\b ?\?", re.I)
+AI = re.compile(r"\b(?:is|are|r) (?:this|it|you|u|that)(?: an?| voice| video)* (?:ai|bot|robot|real|human)\b|\bai (?:voice|generated|video)\b.*\?|\breal (?:person|human|voice)\b.*\?|\bbot\b ?\?"
+                r"|\b(?:is|are) (?:the |these |this |that |your |those )?(?:\w+ )?(?:voice|narrator|repl(?:y|ies)|answers?)\b.{0,25}\b(?:ai|bots?|robot|real|human|automated|generated)\b"
+                r"|\b(?:is|are) (?:an? |the )?(?:ai|bots?) (?:\w+ )?(?:reply|answer|writ|comment|talk|speak)\w*", re.I)
+DENIES = re.compile(r"\b(?:not|isn'?t|aren'?t|never|no) (?:an? |even |really )*(?:ai|bots?|robots?|automated)\b|(?<!not )(?<!not a )(?<!isn't )(?<!isn't a )(?<!no )\b(?:real|actual) (?:person|people|human|voice)\b", re.I)
 NICE = re.compile(r"^(?:(?:very|so|really|this|is|was|a|an|the|your|my|for|you|u|and|its|it's|man|bro|mate|guys?|much|content|video|vid|channel|chart|charts|analysis|info|work|stuff|explanation|post|great|good|nice|love|loved|like|amazing|awesome|excellent|cool|helpful|useful|interesting|thanks|thank|thankyou|thx|ty|perfect|best|brilliant|solid|fire|keep|up|it|informative|clear|well|done|respect|subscribed|followed|wow)\b[\s,.!]*)+$", re.I)
 NICE_WORD = re.compile(r"great|good|nice|love|amazing|awesome|excellent|cool|helpful|useful|interesting|thank|thx|\bty\b|perfect|best|brilliant|solid|fire|informative|clear|well done|respect|subscribed|followed|wow", re.I)
 GOOD_EMOJI, OTHER_EMOJI = set("🔥👍❤💯👏🙌🚀💪😍🙏✅👌⭐🏆💎💛🧡💙💚🤝😊😀"), re.compile(r"[^\w\s,.!?'\"\-:;()/&%$#@+*=]")
@@ -117,8 +120,9 @@ def rules(text: str) -> tuple[str, str]:
         return "hold", "another language"
     if len(t) > 280:
         return "hold", "long"
-    if AI.search(t):
-        return "ai", ""
+    if AI.search(t):                                   # answer what was asked: the voice, the replies or the video
+        return "ai", ("voice" if re.search(r"\b(?:voice|narrat\w*|speak\w*|talking)\b", t, re.I) else
+                      "reply" if re.search(r"\b(?:you|u|bot|person|human|repl(?:y|ies|ying)|comments?|answer\w*)\b", t, re.I) else "video")
     if SOURCE.search(t):
         return "source", ""
     if WHEN.search(t) and len(t.split()) <= 14:
@@ -155,10 +159,12 @@ STYLE = [("great video man", "Nice to hear you enjoyed the data today.", "cheers
          ("thought it would be more often", "Just what the past numbers show.", "right? a 6% day looks a lot more exciting than what came after it"),
          ("bitcoin is finished", "Just tracking past daily closes.", "it's had a few funerals by now 😅"),
          ("does gold even react to rates", "Just looking at past prices here.", "it does. gold pays no interest, so when rates climb people have a reason to hold something else"),
-         ("is this ai", "Spot on. This is AI-generated.", "yep, voice and replies are both AI. the prices are real though")]
+         ("is that a real voice", "Spot on. This is AI-generated.", "nah, the voice is AI. the prices are real though"),
+         ("am i talking to a bot", "We use AI to help with replies.", "yep, these replies are AI")]
 WRITE = """You reply to comments under short videos of Overnight Charts, a small channel that counts what gold, silver and crypto prices did in the past.
 
 Sound like a normal, friendly person typing a quick reply on their phone. Not like a brand, a bot or an analyst.
+- Answer only what they asked. If they ask about the voice, talk about the voice and nothing else.
 - React to the actual comment, the way you'd answer a mate. Usually 3 to 15 words. A fragment is fine. Never more than {limit} characters.
 - Relaxed: contractions, lower case is fine, dry humour when they joke.
 - Every reply has to react to something in the comment: agree, tease, be surprised, or add one small fact from the caption. A reply that only says you logged, counted or tracked something is wrong.
@@ -217,7 +223,7 @@ NOTES = {
     "request": "They ask for {x}. {cover} The request is counted.",
     "when": "They ask when videos come: three shorts a day on TikTok and Instagram, and a longer breakdown on YouTube on weekdays. Say that, no clock times.",
     "source": "They ask where the numbers come from.",
-    "ai": "They ask if this is AI. Say openly that the voice and this reply are AI, and that the numbers come from real daily prices.",
+    "ai": "{x}",
     "praise": "They like the video. A few casual words are enough, like you'd thank a mate.",
 }
 ADVISES = re.compile(r"\b(?:you should|you could|you can|you might want|i'?d|we'?d|i would|we would|better|go ahead|just|maybe|try|consider|keep|don'?t|never|start|stop) (?:to |and )?(?:buy|sell|hold|invest|short|long|wait|dca|average|hodl|trad|enter|exit|get in|get out|stack)(?:ing)?\b"
@@ -319,6 +325,15 @@ def problem(text: str, item: dict, recent: list[str], name: str = "") -> str:
     if name and len(name) > 3 and name in text.lower():
         return "uses the person's name"
     low = text.lower()
+    if DENIES.search(text):
+        return "denies being AI"
+    if item.get("kind") == "ai":
+        if item.get("detail") == "reply" and not re.search(r"\b(?:ai|a bot|automated)\b", text, re.I):
+            return "has to say openly that the replies are AI"
+        if item.get("detail") != "reply" and re.search(r"\brepl(?:y|ies)\b|\bchat\b|\bcomments?\b", text, re.I):
+            return "they didn't ask about the replies, leave that out"
+        if item.get("detail") in ("voice", "video") and not re.search(r"\bai\b", text, re.I):
+            return "has to say openly that the voice is AI"
     if item.get("kind") in ("ai", "define", "source", "when"):         # a plain answer to a plain question may sound like the last one
         return ""
     for old in recent + [r for _, _, r in STYLE]:
@@ -333,7 +348,14 @@ def problem(text: str, item: dict, recent: list[str], name: str = "") -> str:
     return ""
 
 
+AI_NOTE = {"voice": "They ask only about the voice. Say openly that the voice is AI. Say nothing about the replies.",
+           "reply": "They ask if they are talking to a bot. Say openly that these replies are written by AI.",
+           "video": "They ask if the video is AI. Say openly that the voice is AI and that the charts are drawn by our own program from real daily prices. Say nothing about the replies."}
+
+
 def note(intent: str, detail: str, caption: str) -> str:
+    if intent == "ai":
+        return AI_NOTE[detail]
     if intent == "define":
         return "They ask what a term means. Explain it in your own words: " + TERMS[detail][1]
     out = NOTES.get(intent, "").format(x=detail, cover="It's part of the weekday YouTube breakdown." if intent == "request" and MARKETS[detail][1] else "")
@@ -590,7 +612,7 @@ RACE = "$1,000 in each on 1 January 2026: gold $839, silver $598, Bitcoin $514, 
 PCE = "Gold price today: up or down after PCE inflation? It lands at 8:30 AM New York time (13:30 UTC), forecast 0.2%. Gold closed Tuesday at $3,596. Comment UP or DOWN before the number."
 SAMPLES = [(JUMP, "So buying and selling around 60 times will be a good profit !?"), (JUMP, "will it go up tomorrow?"), (JUMP, "nice one 🔥"), (JUMP, "should i buy now or wait"), (JUMP, "so its 50 50 lol"),
            (JUMP, "i thought it would be way higher"), (CRASH, "its in"), (CRASH, "NOT YET"), (CRASH, "In"), (CRASH, "not yet, needs more pain"), (CRASH, "only two cycles, thats not much data"), (CRASH, "this time its different 😂"),
-           (CRASH, "is this voice ai?"), (CRASH, "when is the next video?"), (CRASH, "love these charts"), (CRASH, "explain like im 5"), (RACE, "gold for me"), (RACE, "gold always wins"), (RACE, "ethereum did worst?? wow"),
+           (CRASH, "is this voice ai?"), (CRASH, "are you a bot?"), (CRASH, "is this ai"), (CRASH, "when is the next video?"), (CRASH, "love these charts"), (CRASH, "explain like im 5"), (RACE, "gold for me"), (RACE, "gold always wins"), (RACE, "ethereum did worst?? wow"),
            (RACE, "do the same with solana"), (RACE, "2026 was brutal"), (RACE, "great video man"), (RACE, "what about if i put in 5000"), (PCE, "UP"), (PCE, "down 100%"), (PCE, "up"), (PCE, "what is PCE?"),
            (PCE, "why does gold care about inflation"), (PCE, "what app makes these charts"), (PCE, "bro picked the worst colours"), (PCE, "Bitcoin is dead"), (PCE, "my dad put his pension in gold in january")]
 
@@ -607,7 +629,7 @@ def test(cfg: dict, box: Box) -> None:
         items = []
         for cap, text in SAMPLES[k:k + 8]:
             kind, detail = rules(text)
-            items.append({"caption": cap, "comment": plain(text), "note": note(kind, detail, cap), "name": "", "kind": kind})
+            items.append({"caption": cap, "comment": plain(text), "note": note(kind, detail, cap), "name": "", "kind": kind, "detail": detail})
         for i, (state, text) in zip(items, write(items, cfg, recent)):
             log(f"SAMPLE [{i['kind'] or '-'}] {i['comment']} -> {state.upper()} {text}")
             if state == "send":
