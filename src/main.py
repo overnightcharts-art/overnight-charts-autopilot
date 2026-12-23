@@ -287,6 +287,8 @@ def main() -> None:
         a.review = mode == "review"
         cfg["review_mode"] = False if mode == "post" else cfg.get("review_mode", False)
         log(f"Scheduled run: {mode}")
+    elif not (a.review or a.approve or a.dry_run or a.data_only or a.script_only):
+        cfg["review_mode"] = False              # "post" in the run menu means post: on 23 December it left drafts in Buffer
     if a.script_only:
         a.video, cfg["script_only"] = "long", True
     state = State()
