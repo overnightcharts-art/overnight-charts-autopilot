@@ -1,7 +1,19 @@
 {
- "seen": {},
+ "seen": {
+  "6b2aac821f2a46c5c3255ac7": {
+   "s": "hold",
+   "t": "2026-12-23T07:42"
+  },
+  "6b2b23831f2a46c5c36e3493": {
+   "s": "planned",
+   "t": "2026-12-23T07:42",
+   "c": "tiktok",
+   "a": "advice",
+   "n": 1
+  }
+ },
  "calls": {
-  "2026-12-23": 11
+  "2026-12-23": 15
  },
  "wanted": {},
  "sent": {},
@@ -11,7 +23,9 @@
   "tiktok": "6b26b4f2b77058c040268ded",
   "youtube": "6b26b4bfb77058c040268c3f"
  },
- "turn": {},
+ "turn": {
+  "coinflip": 0
+ },
  "log": [
   "[07:35:56] PERMISSION {\"replyToEngagement\": {\"__typename\": \"VoidMutationError\", \"message\": \"The item you want to interact with was deleted or is not available.\"}}",
   "[07:35:57] QUERY {\"name\": \"configuration\", \"args\": [{\"name\": \"input\", \"type\": {\"name\": null, \"kind\": \"NON_NULL\", \"ofType\": {\"name\": \"ConfigurationInput\"}}}], \"type\": {\"name\": null, \"kind\": \"NON_NULL\", \"ofType\": {\"name\": \"Configuration\", \"kind\": \"OBJECT\", \"ofType\": null}}}",
@@ -33,5 +47,7 @@
   "[07:37:08] SORT ok  wanted hold, got hold: first",
   "[07:39:38] 3 unanswered comments; 1 to answer now, 1 left for a person",
   "[07:39:38] WOULD ANSWER tiktok [advice] 'So buying and selling around 60 times will be a good profit !?' -> 79 out of 150 is close to a coin flip, so it's not a signal. Information only, not advice. 🤖 auto-reply"
- ]
+ ],
+ "since": "2026-12-23",
+ "looked": "2026-12-23"
 }
