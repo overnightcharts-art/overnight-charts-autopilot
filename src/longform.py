@@ -376,7 +376,7 @@ def ready(cfg: dict, g: dict) -> dict | None:
         for s in p["sentences"]:
             src = s["scene"].get("headline")
             if src:
-                s["scene"]["headline"] = next((i + 1 for i, h in enumerate(g["heads"]) if h["source"] == src), 0)
+                s["scene"]["headline"] = next((i + 1 for i, h in enumerate(g["heads"]) if h["source"] == src or (len(src) > 14 and src.lower() in h["title"].lower())), 0)
         kinds = [s["scene"]["type"] for s in p["sentences"]]
         got = _clean({"sentences": p["sentences"]}, list(dict.fromkeys(kinds)), ctx, "XAU")
         moved = [k for k, s in zip(kinds, got) if k != s["scene"]["type"]]
