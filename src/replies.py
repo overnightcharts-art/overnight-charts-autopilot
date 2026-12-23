@@ -211,7 +211,7 @@ NOTES = {
 ADVISES = re.compile(r"\b(?:you should|you could|you can|you might want|i'?d|we'?d|i would|we would|better|go ahead|just|maybe|try|consider|keep|don'?t|never|start|stop) (?:to |and )?(?:buy|sell|hold|invest|short|long|wait|dca|average|hodl|trad|enter|exit|get in|get out|stack)(?:ing)?\b"
                      r"|\b(?:good|great|right|bad|perfect|best) (?:time|moment|price|entry|level) (?:to|for)|\b(?:buy|sell) (?:now|here|the dip|low|high|some|more)\b|\bworth (?:buying|selling|holding|it)\b|\bstay (?:in|out)\b", re.I)
 PREDICTS = re.compile(r"\b(?:will|gonna|going to|about to|bound to|likely to|set to|should|'ll) (?:probably |likely |still |soon |just |keep |be )*(?:go(?:ing)?|rise|rising|fall|falling|drop|hit|reach|pump|dump|crash|recover|bounce|break|moon|rally|climb|sink|higher|lower|up|down|fine)\b"
-                      r"|to the moon|guarantee|for sure|easy money|can'?t lose|safe bet|no doubt|definitely|undervalued|overvalued|\bcheap\b", re.I)
+                      r"|to the moon|guarantee|easy money|can'?t lose|safe bet|no doubt|definitely|undervalued|overvalued|\bcheap\b", re.I)
 UNSURE = re.compile(r"\b(?:if|whether|nobody|no ?one|who|can'?t|cannot|don'?t|doesn'?t|never|not|knows?|tell|say|where|when|what)\b", re.I)
 PERSON = re.compile(r"\b(?:i'?m|i am|we'?re|we are) (?:a |an |all )?(?:real|human|people|person|not (?:a |an )?(?:bot|ai|robot))|as a (?:trader|human|person|analyst|dad|mum)|\bmy (?:portfolio|trades?|wife|husband|kids?|dad|mum|mate|friend|bag|position|money|experience|own)|"
                     r"\b(?:i|we) (?:bought|sold|hold|own|trade|traded|invested|lost|made money)\b", re.I)
@@ -288,6 +288,8 @@ def problem(text: str, item: dict, recent: list[str], name: str = "") -> str:
         o = old.lower()
         if difflib.SequenceMatcher(None, low, o).ratio() > 0.72 or (len(low.split()) > 4 and low.split()[:4] == o.split()[:4]):
             return "too close to an earlier reply"
+    if len(low.split()) > 2 and any(low.split()[:2] == r.lower().split()[:2] for r in recent[-8:]):
+        return "same opening as a recent reply"
     return ""
 
 
@@ -311,48 +313,57 @@ def write(items: list[dict], cfg: dict, recent: list[str]) -> list[tuple[str, st
     show = lambda ids, more=None: json.dumps([{"n": i + 1, "video_caption": items[i]["caption"][:400], "comment": items[i]["comment"][:280],          # noqa: E731
                                                **({"our_earlier_reply_they_answer": items[i]["before"]} if items[i].get("before") else {}),
                                                **({"note": items[i]["note"]} if items[i]["note"] else {}), **((more or {}).get(i) or {})} for i in ids], ensure_ascii=False)
-    left, draft, why = list(range(len(items))), {}, {}
-    for attempt in range(2):
-        if not left:
+    todo, draft, why = list(range(len(items))), {}, {}
+    for cycle in range(2):                             # a reply the second reader turns down is written once more
+        left = list(todo)
+        for attempt in range(2 - cycle):
+            if not left:
+                break
+            try:
+                ans = ask(WRITE.format(limit=LIMIT - 15, channel=CHANNEL, style="\n".join(f"- {c} -> {w} -> {r}" for c, w, r in STYLE), recent="\n".join(f"- {r}" for r in recent[-12:]) or "- (none yet)",
+                                       items=show(left, {i: {"your_last_try": draft.get(i, ""), "what_was_wrong": why[i]} for i in left if i in why})), cfg)
+            except Exception as e:  # noqa: BLE001
+                log(f"Free models unavailable, comments wait for the next round: {str(e)[:120]}")
+                break
+            again = []
+            for a in rows(ans, "replies"):
+                i = int(a.get("n", 0)) - 1
+                if i not in left:
+                    continue
+                if a.get("skip") or not str(a.get("reply") or "").strip():
+                    out[i] = ("hold", "model skipped it")
+                    draft.pop(i, None)
+                    continue
+                text = tidy(a["reply"])
+                bad = problem(text, items[i], recent + [draft[j] for j in draft if j != i and j not in again], items[i].get("name", ""))
+                draft[i] = text
+                if bad:
+                    why[i] = bad
+                    again.append(i)
+                    out[i] = ("hold", f"{bad}: {text}")
+                else:
+                    why.pop(i, None)
+                    out[i] = ("check", text)
+            left = again
+        ready, todo = [i for i, o in enumerate(out) if o[0] == "check"], []
+        if not ready:
             break
-        try:
-            ans = ask(WRITE.format(limit=LIMIT - 15, channel=CHANNEL, style="\n".join(f"- {c} -> {w} -> {r}" for c, w, r in STYLE), recent="\n".join(f"- {r}" for r in recent[-12:]) or "- (none yet)",
-                                   items=show(left, {i: {"your_last_try": draft.get(i, ""), "what_was_wrong": why[i]} for i in left if i in why})), cfg)
-        except Exception as e:  # noqa: BLE001
-            log(f"Free models unavailable, comments wait for the next round: {str(e)[:120]}")
-            break
-        again = []
-        for a in rows(ans, "replies"):
-            i = int(a.get("n", 0)) - 1
-            if i not in left:
-                continue
-            if a.get("skip") or not str(a.get("reply") or "").strip():
-                out[i] = ("hold", "model skipped it")
-                draft.pop(i, None)
-                continue
-            text = tidy(a["reply"])
-            bad = problem(text, items[i], recent + [draft[j] for j in draft if j != i and j not in again], items[i].get("name", ""))
-            draft[i] = text
-            if bad:
-                why[i] = bad
-                again.append(i)
-                out[i] = ("hold", f"{bad}: {text}")
-            else:
-                why.pop(i, None)
-                out[i] = ("check", text)
-        left = again
-    ready = [i for i, o in enumerate(out) if o[0] == "check"]
-    if ready:
         try:
             ans = ask(JUDGE.format(channel=CHANNEL, items=show(ready, {i: {"reply": out[i][1]} for i in ready})), cfg, second=True)
-            ok = {int(c.get("n", 0)) - 1: (c.get("ok") is True, str(c.get("why") or "")) for c in rows(ans, "checks")}
-            for i in ready:
-                good, reason = ok.get(i, (False, "not checked"))
-                out[i] = ("send", out[i][1]) if good else ("hold", f"second reader: {reason[:80]}: {out[i][1]}")
         except Exception as e:  # noqa: BLE001
             log(f"Second reader unavailable, nothing sent this round: {str(e)[:120]}")
             for i in ready:
                 out[i] = ("wait", f"not checked: {out[i][1]}")
+            break
+        ok = {int(c["n"]) - 1: (c.get("ok") is True, str(c.get("why") or "")) for c in rows(ans, "checks")}
+        for i in ready:
+            good, reason = ok.get(i, (False, "not checked"))
+            if good:
+                out[i] = ("send", out[i][1])
+            else:
+                out[i] = ("hold", f"second reader: {reason[:80]}: {out[i][1]}")
+                why[i] = reason[:120]
+                todo.append(i)
     return out
 
 
