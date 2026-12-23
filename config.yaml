@@ -17,7 +17,7 @@ channel:
     - ["These breakdowns get deeper every day, with more in-depth analysis on the way.", "Which {ask} do you want analysed next? Drop it in the comments."]
     - ["We're adding more depth to this analysis all the time, so it only gets better from here.", "Want a breakdown of another {ask}? Comment its name below."]
     - ["The analysis on this channel keeps getting sharper and more in-depth.", "Tell us in the comments which {ask} we cover next."]
-  caption_footer: "Overnight Charts: crypto and gold charts, explained. Every number is calculated from public market data. Narrated with an AI voice. Information only, not financial advice."
+  caption_footer: "Overnight Charts: crypto and gold charts, explained. Every number is calculated from public market data. AI voice and replies. Information only, not financial advice."
 
 # Every asset the videos can talk about. kind: crypto or gold. news_query: what Google News is searched for.
 assets:
@@ -230,7 +230,7 @@ camera:
 hosting:
   keep_days: 5               # how long finished videos stay on the media branch for Buffer to fetch
 
-# Automatic comment replies (src/replies.py, twice an hour, free). Prepared sentences only; anything unclear waits in Buffer > Community.
+# Automatic comment replies (src/replies.py, twice an hour, free). A free model writes them; anything unclear waits in Buffer > Community.
 replies:
   enabled: true                 # false = stop answering
   max_age_hours: 72             # older comments are left alone
