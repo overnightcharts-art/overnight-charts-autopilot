@@ -203,7 +203,8 @@
     "[01:30:49] BTC: data check passed (20-day +2.9% vs +2.9%, 50-day -17.8% vs -17.8%)",
     "[01:30:49] SHORT EVENTS\n- US Core PCE Price Index m/m: Wednesday 23 Dec, 13:30 UTC (forecast 0.2%, previous 0.3%)\n- US Final GDP q/q: Wednesday 23 Dec, 13:30 UTC (forecast 4.3%, previous 4.3%)",
     "[01:30:50] long: this day's video already exists",
-    "[01:30:51] crypto: not scheduled today (UTC weekday 3)"
+    "[01:30:51] crypto: not scheduled today (UTC weekday 3)",
+    "[01:30:53] gold: not scheduled today (UTC weekday 3)"
   ],
   "pending": [],
   "flash_used": {
