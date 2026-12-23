@@ -176,7 +176,7 @@ Stay truthful:
 - You may explain how things work in general (what inflation, interest rates or a halving are), without numbers.
 - Don't make up anything else, also not what other viewers think or do. You don't know other comments.
 - You speak for the channel ("we" if needed). Never claim to be a person or to have trades, money, family or a job.
-- Never tell or nudge anyone to buy, sell, hold or wait, not even as a joke. Never say or hint where a price will go; nobody knows.
+- Never tell or nudge anyone to buy, sell, hold or wait, not even as a joke. Never say or hint where a price will go, and don't agree that a low is in or that this time is different; nobody knows.
 - No promises about future videos. The time of day, whether markets are open and what the price does right now: you don't know.
 
 Skip (set "skip": true) when the comment is a complaint, a correction, sarcastic against the channel, rude, spam, promotion, politics, not in English, from someone who lost money or sounds low, about someone's savings or pension, not addressed to the channel, or when you can't answer truthfully.
@@ -193,7 +193,7 @@ Return only JSON: {{"replies": [{{"n": 1, "skip": false, "reply": "..."}}, ...]}
 JUDGE = """You check replies before a channel about gold, silver and crypto price history posts them. For each one read the video caption, the comment and the reply.
 "ok" is true only if ALL of this holds:
 - the reply fits what the person said and makes sense as an answer to it
-- it gives no advice to buy, sell, hold or wait, and doesn't say or hint where a price will go
+- it gives no advice to buy, sell, hold or wait, doesn't say or hint where a price will go, and takes no side on whether a low, a high or a new trend is in. Saying that nobody knows, that a past count is close to a coin flip, that fees cost money, or that the channel gives no advice is fine and is NOT advice. Naming the person's own pick back to them ("bold call", "a pessimist today", "taking the bullish side") is fine too
 - it claims nothing about what other viewers or "a lot of people" think or do
 - it sounds like something a normal person would type. A flat line that could stand under any comment ("logged it", "just tracking past prices") is not ok
 - every number and every claim about prices is in the caption, the comment, the note or the facts below. General textbook knowledge without numbers, jokes and small talk are fine
@@ -315,6 +315,8 @@ def problem(text: str, item: dict, recent: list[str], name: str = "") -> str:
     if name and len(name) > 3 and name in text.lower():
         return "uses the person's name"
     low = text.lower()
+    if item.get("kind") in ("ai", "define", "source", "when"):         # a plain answer to a plain question may sound like the last one
+        return ""
     for old in recent + [r for _, _, r in STYLE]:
         o = old.lower()
         if len(low.split()) <= 3 and old not in recent[-6:]:          # "cheers mate" now and then is what people write too
