@@ -227,6 +227,8 @@ PREDICTS = re.compile(r"\b(?:will|gonna|going to|about to|bound to|likely to|set
 UNSURE = re.compile(r"\b(?:if|whether|nobody|no ?one|who|can'?t|cannot|don'?t|doesn'?t|never|not|knows?|tell|say|where|when|what)\b", re.I)
 PERSON = re.compile(r"\b(?:i'?m|i am|we'?re|we are) (?:a |an |all )?(?:real|human|people|person|not (?:a |an )?(?:bot|ai|robot))|as a (?:trader|human|person|analyst|dad|mum)|\bmy (?:portfolio|trades?|wife|husband|kids?|dad|mum|mate|friend|bag|position|money|experience|own)|"
                     r"\b(?:i|we) (?:bought|sold|hold|own|trade|traded|invested|lost|made money)\b", re.I)
+SIDES = re.compile(r"\b(?:no sign\b|still waiting|(?:low|bottom|top|peak|worst) (?:is|was|isn'?t|might be|could be) (?:in|over|behind)|not (?:there|done|over) yet|hasn'?t (?:bottomed|hit the|found)|"
+                   r"(?:good|smart|safe|sensible|solid|wise|right|bad|wrong) (?:pick|choice|call|move|bet|idea)\b)|^(?:maybe|yes|yeah|yep|sure|true|could be)\b.*\b(?:profit|different this time)\b", re.I)
 PROMISE = re.compile(r"\b(?:future|next|upcoming) (?:videos?|updates?|ones?|posts?|breakdowns?|counts?|charts?)\b|\b(?:we'?ll|we will|i'?ll|i will|we'?re going to|gonna|going to) (?:\w+ )?(?:make|cover|do|add|post|upload|include|look into|get to|chart|run)\b|\bsoon\b", re.I)
 STALE = re.compile(r"^(?:glad|counted|got it|logged|log+ed|marked|added to|(?:we'?re |we )?(?:just|only) (?:track|look|count|scal|what the)\w*|nice to hear|happy (?:to|you)|we'?re happy|thanks for (?:sharing|your|the|adding|watching)|thank you for|great question|good question|great point|good point|we appreciate|appreciate (?:it|you)|noted)\b|feel free|stay tuned|happy to help|as an ai|we'?re glad|don'?t hesitate|valued|insight|the data (?:today|shows)|enjoyed|glad (?:you|it|that|to)|happy (?:you|to hear)|liked it|\b(?:noted|logged|counted|got) (?:your|that|it)\b", re.I)
 
@@ -298,6 +300,8 @@ def problem(text: str, item: dict, recent: list[str], name: str = "") -> str:
         return "claims to be a person"
     if re.search(r"\b(?:a lot of|lots of|many|most|plenty of|some|other) (?:people|viewers|traders|folks|others|of you|comments)\b|\b(?:everyone|everybody)\b", text, re.I):
         return "claims what other people think"
+    if SIDES.search(text) or (item.get("kind") == "advice" and re.match(r"(?:maybe|yes|yeah|yep|sure|true|could|probably)\b", text, re.I)):
+        return "takes a side on the market or on a pick"
     if PROMISE.search(text):
         return "promises something for later"
     canned = STALE.search(text)
