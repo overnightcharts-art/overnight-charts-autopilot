@@ -493,12 +493,11 @@ def best_days(g):
     top = max(a, b, c)
     beats = [
         dict(kind="lines", rewind=True, speed=0.95, series=[dict(name="", col=D.ACC["BTC"], pts=pts, w=6, live=True)], xr=(0, len(pts)), yr=(-hi * 0.04, hi * 1.05), ticks=list(range(0, int(hi) + 1, step)), fmt=usd,
-             values=True, vfmt=usd, x1=700, head=["$1,000 IN BITCOIN", "SINCE 2019"], hot=0, say=f"$1,000 in Bitcoin at the start of 2019 is now {usd(a)}."),
-        dict(kind="stat", value=10, fmt=lambda v: f"{v:.0f}", label="best days", sub=f"out of {len(r):,}", head=["NOW TAKE AWAY", "ONLY THESE"], hot=1, say=f"Now miss just the ten best days, out of {len(r):,}."),
-        dict(kind="bars", plain=True, rows=[("stayed the whole time", a / top * 92, GREY, usd(a)), ("missed the 10 best days", max(b / top * 92, 6), D.DOWN, usd(b))], head=["TEN DAYS CHANGED", "EVERYTHING"], hot=1,
-             say=f"You'd have {usd(b)}."),
+             values=True, vfmt=usd, x1=700, head=["MISS JUST 10 DAYS:", f"YOU LOSE {usd(a - b)}"], hot=1, say=f"Miss just ten days of Bitcoin, and {usd(a)} becomes {usd(b)}."),
+        dict(kind="stat", value=10, fmt=lambda v: f"{v:.0f}", label="best days", sub=f"out of {len(r):,}", head=["$1,000 IN BITCOIN", "SINCE 2019"], hot=0,
+             say=f"That's $1,000 put in at the start of 2019, without its ten best days. Ten, out of {len(r):,}."),
         dict(kind="bars", plain=True, rows=[("stayed the whole time", a / top * 92, GREY, usd(a)), ("missed the 10 best days", max(b / top * 92, 6), D.DOWN, usd(b)), ("missed the 10 worst days", c / top * 92, D.UP, usd(c))],
-             head=["AND THE", "TEN WORST DAYS?"], hot=1, say=f"But miss the ten worst instead, and it's {usd(c)}. Nobody knows either list in advance."),
+             head=["MISS THE 10 WORST:", usd(c)], hot=1, say=f"But miss the ten worst instead, and it's {usd(c)}. Nobody knows either list in advance."),
         dict(_poll(None, "STAY IN", "TIME IT", arrows=False, cols=(BLUE, ORANGE), ask="WHICH ONE ARE YOU?"), head=["STAY IN", "OR TIME IT?"], hot=1, say="So, would you stay in, or try to time it?"),
     ]
     return _story("best_days", "BTC", "What if you missed Bitcoin's 10 best days?", beats,
@@ -600,13 +599,14 @@ def dca(g):
     pct = lambda v: (v / put - 1) * 100                                 # noqa: E731
     txt = lambda v: f"{'up' if pct(v) > 0 else 'down'} {abs(pct(v)):.0f}%"       # noqa: E731
     (gv, _), (bv, _) = end
-    beats = [
-        dict(line, rewind=True, speed=0.97, head=["$10 A DAY", f"ALL OF {y}"], hot=0, say=f"$10 a day, every day since the first of January {y}. That's {usd(put)} paid in."),
-        dict(line, **{"from": 0.99}, head=["IN GOLD:", usd(gv)], hot=1, say=f"In gold, you'd have {usd(gv)}. That's {txt(gv)}."),
-        dict(line, **{"from": 0.99}, head=["IN BITCOIN:", usd(bv)], hot=1, say=f"In Bitcoin, {usd(bv)}. That's {txt(bv)}."),
-        dict(_poll(None, "GOLD", "BITCOIN", arrows=False, cols=(D.ACC["XAU"], D.ACC["BTC"]), ask="COMMENT ONE"), head=["$10 A DAY", f"IN {y + 1}: WHERE?"], hot=1, say=f"$10 a day through {y + 1}: which one, or neither?"),
+    gap = bv - put
+    beats = [                                                             # the result first: "$10 a day, all of 2026" gave nobody a reason to stay
+        dict(line, rewind=True, speed=0.97, head=["$10 A DAY IN BITCOIN:", f"{'UP' if gap > 0 else 'DOWN'} {usd(abs(gap))}"], hot=1, say=f"$10 a day in Bitcoin since January {y}, and you'd be {'up' if gap > 0 else 'down'} {usd(abs(gap))}."),
+        dict(line, **{"from": 0.99}, head=[f"PAID IN {usd(put)}", f"WORTH {usd(bv)}"], hot=1, say=f"You'd have paid in {usd(put)}. It's now worth {usd(bv)}."),
+        dict(line, **{"from": 0.99}, head=["THE SAME IN GOLD:", usd(gv)], hot=1, say=f"The same in gold: {usd(gv)}. That's {txt(gv)}."),
+        dict(_poll(None, "GOLD", "BITCOIN", arrows=False, cols=(D.ACC["XAU"], D.ACC["BTC"]), ask="COMMENT ONE"), head=["$10 A DAY FROM HERE:", "GOLD OR BITCOIN?"], hot=1, say="$10 a day from here: gold, Bitcoin, or neither?"),
     ]
-    return _story("dca", "BTC", f"$10 a day in gold vs Bitcoin, all of {y}", beats,
+    return _story("dca", "BTC", f"$10 a day in Bitcoin vs gold since January {y}", beats,
                   f"$10 a day since 1 January {y} ({usd(put)} paid in): gold {usd(gv)} ({txt(gv)}), Bitcoin {usd(bv)} ({txt(bv)}). Prices only, no fees. Which one, or neither?", ["bitcoin", "gold", "dca", "investing", "crypto"], mood="epic")
 
 

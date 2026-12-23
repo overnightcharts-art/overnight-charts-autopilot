@@ -408,11 +408,11 @@ BEATS = {"picks": b_picks, "replay": b_replay, "lines": b_lines, "dots": b_dots,
 
 
 def frame(c: C, b: dict, t: float, sec: float, glob: dict, first: bool) -> np.ndarray:
-    c.text((44, 118), "OVERNIGHT CHARTS", font("anton", 36), fill=DIM)
-    c.text((1036, 122), glob["day"].upper(), font("bold", 24), fill=DIM, anchor="ra")
     BEATS[b["kind"]](c, t, sec, b, dict(glob, first=first))
     _head(c, b["head"], t, b.get("hot", 0), still=first)
-    c.text((490, 1448), glob["foot"], font("reg", 21), fill=(104, 114, 136), anchor="mm")
+    # name and date sit under the words: at the top of the frame TikTok's own tabs cover them (seen in Buffer's preview, 23 Dec 2026)
+    c.text((490, 1424), f"OVERNIGHT CHARTS  ·  {glob['day'].upper()}", font("bold", 23), fill=DIM, anchor="mm")
+    c.text((490, 1457), glob["foot"], font("reg", 21), fill=(104, 114, 136), anchor="mm")
     return c.a
 
 
