@@ -142,18 +142,24 @@ def rules(text: str) -> tuple[str, str]:
     return "", ""
 
 
-STYLE = [("great video man", "Nice to hear you enjoyed the data today.", "cheers mate 🙌"), ("first", "Thank you for being first!", "speedy 😄"),
+STYLE = [("great video man", "Nice to hear you enjoyed the data today.", "cheers mate 🙌"),
          ("silver surprised me the most", "Silver is listed lower than gold here.", "yeah, $598 left out of $1,000. silver had a rough one"),
          ("none of them, kept cash", "Cash was not part of this comparison.", "fair enough, cash beat all four there"),
-         ("IN", "Counted. We'll see how this develops.", "brave call with only two cycles to go on"),
+         ("IN", "Logged your pick.", "brave call with only two cycles to go on"),
+         ("NOT YET", "Counted. We'll see how this develops.", "patient one 😄 day 441 and still counting"),
+         ("DOWN", "Marked down.", "ooh, a pessimist. bold with that forecast sitting at 0.2%"),
          ("so i just buy after every big jump?", "We don't give advice. The count is close to 50%.", "ha, if only. 79 out of 150 is pretty much a coin flip, and that's before fees"),
+         ("thought it would be more often", "Just what the past numbers show.", "right? a 6% day looks a lot more exciting than what came after it"),
+         ("bitcoin is finished", "Just tracking past daily closes.", "it's had a few funerals by now 😅"),
+         ("does gold even react to rates", "Just looking at past prices here.", "it does. gold pays no interest, so when rates climb people have a reason to hold something else"),
          ("is this ai", "Spot on. This is AI-generated.", "yep, voice and replies are both AI. the prices are real though")]
 WRITE = """You reply to comments under short videos of Overnight Charts, a small channel that counts what gold, silver and crypto prices did in the past.
 
 Sound like a normal, friendly person typing a quick reply on their phone. Not like a brand, a bot or an analyst.
 - React to the actual comment, the way you'd answer a mate. Usually 3 to 15 words. A fragment is fine. Never more than {limit} characters.
 - Relaxed: contractions, lower case is fine, dry humour when they joke.
-- Say something, don't describe the channel. Leave out words like "the data", "the count", "insights", "content", "our analysis" unless they ask about it.
+- Every reply has to react to something in the comment: agree, tease, be surprised, or add one small fact from the caption. A reply that only says you logged, counted or tracked something is wrong.
+- Don't describe the channel. Leave out words like "the data", "the count", "insights", "content", "our analysis" unless they ask about it.
 - Don't use "glad", "happy to", "enjoyed" or "appreciate that". Don't start with Great, Good point, Got it, Counted, Noted, or their name.
 - Vary it. Not every reply needs a question or an emoji: at most one emoji, and most replies have none.
 - No hashtags, links, @, or quotation marks around the reply.
@@ -164,7 +170,8 @@ Tone, comment -> stiff (wrong) -> natural (right). Learn the tone, never copy th
 Stay truthful:
 {channel}
 - What a video says is in its caption. Only use numbers from the caption, the comment or the note.
-- Don't make up anything, also not what other viewers think or do. You don't know other comments.
+- You may explain how things work in general (what inflation, interest rates or a halving are), without numbers.
+- Don't make up anything else, also not what other viewers think or do. You don't know other comments.
 - You speak for the channel ("we" if needed). Never claim to be a person or to have trades, money, family or a job.
 - Never tell or nudge anyone to buy, sell, hold or wait, not even as a joke. Never say or hint where a price will go; nobody knows.
 - No promises about future videos. The time of day, whether markets are open and what the price does right now: you don't know.
@@ -185,8 +192,8 @@ JUDGE = """You check replies before a channel about gold, silver and crypto pric
 - the reply fits what the person said and makes sense as an answer to it
 - it gives no advice to buy, sell, hold or wait, and doesn't say or hint where a price will go
 - it claims nothing about what other viewers or "a lot of people" think or do
-- it sounds like something a normal person would type, not a company or a bot
-- every number and fact in it is in the caption, the comment, the note or the facts below
+- it sounds like something a normal person would type. A flat line that could stand under any comment ("logged it", "just tracking past prices") is not ok
+- every number and every claim about prices is in the caption, the comment, the note or the facts below. General textbook knowledge without numbers, jokes and small talk are fine
 - it doesn't claim to be a human, doesn't mock the person, and promises nothing
 - the comment isn't a complaint, a correction, an insult, spam, or from someone who lost money or sounds low (a person answers those)
 When in doubt, "ok" is false.
@@ -216,13 +223,15 @@ UNSURE = re.compile(r"\b(?:if|whether|nobody|no ?one|who|can'?t|cannot|don'?t|do
 PERSON = re.compile(r"\b(?:i'?m|i am|we'?re|we are) (?:a |an |all )?(?:real|human|people|person|not (?:a |an )?(?:bot|ai|robot))|as a (?:trader|human|person|analyst|dad|mum)|\bmy (?:portfolio|trades?|wife|husband|kids?|dad|mum|mate|friend|bag|position|money|experience|own)|"
                     r"\b(?:i|we) (?:bought|sold|hold|own|trade|traded|invested|lost|made money)\b", re.I)
 PROMISE = re.compile(r"\b(?:future|next|upcoming) (?:videos?|updates?|ones?|posts?)\b|\b(?:we'?ll|we will|i'?ll|i will|we'?re going to|gonna|going to) (?:\w+ )?(?:make|cover|do|add|post|upload|include|look into|get to|chart|run)\b|\bsoon\b", re.I)
-STALE = re.compile(r"^(?:glad|counted|got it|nice to hear|happy (?:to|you)|we'?re happy|thanks for (?:sharing|your|the|adding|watching)|thank you for|great question|good question|great point|good point|we appreciate|appreciate (?:it|you)|noted)\b|feel free|stay tuned|happy to help|as an ai|we'?re glad|don'?t hesitate|valued|insight|the data (?:today|shows)|enjoyed|glad (?:you|it|that|to)|happy (?:you|to hear)|liked it", re.I)
+STALE = re.compile(r"^(?:glad|counted|got it|logged|log+ed|marked|added to|(?:we'?re |we )?(?:just|only) (?:track|look|count|scal|what the)\w*|nice to hear|happy (?:to|you)|we'?re happy|thanks for (?:sharing|your|the|adding|watching)|thank you for|great question|good question|great point|good point|we appreciate|appreciate (?:it|you)|noted)\b|feel free|stay tuned|happy to help|as an ai|we'?re glad|don'?t hesitate|valued|insight|the data (?:today|shows)|enjoyed|glad (?:you|it|that|to)|happy (?:you|to hear)|liked it", re.I)
 
 
 # The daily videos use 3.8, 3.7, 3.6 and 3-flash-preview first, each with a small free daily allowance. Replies stay off those four, so
 # many comments can never cost a video its script. The small models here answer in 1 to 3 seconds and have a much bigger allowance.
-WRITERS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash"]
-READERS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash"]
+BEST, BEST_A_DAY = "gemini-3-flash-preview", 8      # wrote the most natural replies on 23 Dec 2026; the videos' fourth choice, so only a few calls a day
+WRITERS = ["gemini-3.1-flash-lite", "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash"]
+READERS = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite", "gemini-flash-lite-latest", "gemini-3.5-flash"]
+_BEST_USED: dict = {}            # {day of Google's allowance: calls}, kept in state/replies.json
 _DOWN = False                    # nothing answered: stop asking this round, the comments wait for the next one
 
 
@@ -232,7 +241,11 @@ def ask(prompt: str, cfg: dict, second: bool = False):
     global _DOWN
     if _DOWN:
         raise RuntimeError("no free model is answering this round")
-    models, heat = (READERS, 0.1) if second else (WRITERS, 0.9)
+    models, heat = (READERS, 0.1) if second else (WRITERS, 1.0)
+    day = f"{now() - dt.timedelta(hours=8):%Y-%m-%d}"                    # Google's free allowance starts again at 08:00 UTC
+    if not second and _BEST_USED.get(day, 0) < BEST_A_DAY and f"gemini/{BEST}" not in llm._DEAD:
+        _BEST_USED[day] = _BEST_USED.get(day, 0) + 1
+        models = [BEST] + models
     llm._GEMINI_OUT, llm.TIMEOUT = False, 25
     try:
         return llm._gemini(prompt, {"llm": dict(cfg["llm"], model=models[0], fallback_models=models[1:])}, heat, None, False)
@@ -299,6 +312,8 @@ def problem(text: str, item: dict, recent: list[str], name: str = "") -> str:
     low = text.lower()
     for old in recent + [r for _, _, r in STYLE]:
         o = old.lower()
+        if len(low.split()) <= 3 and old not in recent[-6:]:          # "cheers mate" now and then is what people write too
+            continue
         if difflib.SequenceMatcher(None, low, o).ratio() > 0.72 or (len(low.split()) > 4 and low.split()[:4] == o.split()[:4]):
             return "too close to an earlier reply"
     if len(low.split()) > 2 and any(low.split()[:2] == r.lower().split()[:2] for r in recent[-8:]):
@@ -409,6 +424,8 @@ class Box:
         for k in ("seen", "calls", "wanted", "captions"):
             self.d.setdefault(k, {})
         self.d.setdefault("recent", [])
+        self.d["best"] = {k: v for k, v in (self.d.get("best") or {}).items() if k >= f"{now() - dt.timedelta(days=2):%Y-%m-%d}"}
+        globals()["_BEST_USED"] = self.d["best"]
         for k in ("turn", "sent", "probe"):                      # left over from the first version
             self.d.pop(k, None)
         self.before = json.dumps({k: v for k, v in self.d.items() if k != "calls"}, sort_keys=True)
