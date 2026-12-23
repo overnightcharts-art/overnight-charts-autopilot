@@ -6,10 +6,10 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "test = show what it would answer, send nothing; on = answer; probe = check what Buffer allows"
+        description: "test = show what it would answer, send nothing; on = answer"
         type: choice
         default: test
-        options: [test, "on", probe]
+        options: [test, "on"]
 
 permissions:
   contents: write                 # to remember which comments were answered
