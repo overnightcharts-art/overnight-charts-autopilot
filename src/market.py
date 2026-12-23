@@ -147,10 +147,23 @@ SPOT = {"XAU": ("XAU/USD", "xauusd", "GC=F"), "XAG": ("XAG/USD", "xagusd", "SI=F
         "AUD": ("AUD/USD", "audusd", "AUDUSD=X")}
 
 
+def _holiday(d: dt.date) -> bool:
+    """Days without a gold session: Christmas Day, New Year's Day and Good Friday."""
+    if (d.month, d.day) in ((12, 25), (1, 1)):
+        return True
+    a, b, c = d.year % 19, d.year // 100, d.year % 100                    # Easter Sunday (Gregorian calendar)
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    k = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    m = (a + 11 * h + 22 * k) // 451
+    x = h + k - 7 * m + 114
+    return d == dt.date(d.year, x // 31, x % 31 + 1) - dt.timedelta(days=2)
+
+
 def _weekdays(rows: list[dict]) -> list[dict]:
-    """Metals and currencies are charted Monday to Friday. Twelve Data started sending weekend candles for gold in October
-    2026, which bent every average and even flipped the MACD (checked against TradingView, 22 Dec 2026)."""
-    return [r for r in rows if dt.date.fromisoformat(r["t"]).isoweekday() <= 5]
+    """Metals and currencies are charted Monday to Friday, without the closed days. Twelve Data started sending weekend candles for
+    gold in October 2026, which bent every average and even flipped the MACD (checked against TradingView, 22 Dec 2026)."""
+    days = [(r, dt.date.fromisoformat(r["t"])) for r in rows]
+    return [r for r, d in days if d.isoweekday() <= 5 and not _holiday(d)]
 
 
 def candles(asset: dict, days: int = 400) -> tuple[list[dict], str]:

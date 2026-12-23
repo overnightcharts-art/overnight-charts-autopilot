@@ -413,7 +413,9 @@ def write(cfg: dict, g: dict, weekday: int, recent: list[str]) -> dict:
              and not (p == "record" and not T["record"]) and not (p == "events" and not g["events"]) and not (p == "macro" and not g["ctx"]["macro"]["lines"])]
     day, ch = F["XAU"]["day"], cfg["channel"]["name"]
     all_facts = "\n\n".join(T[k] for k in ("gold", "silver", "btc", "alts", "ratio", "history", "record", "macro", "cross", "levels", "events", "news") if T[k])
-    closed = "NOTE: the metals markets were closed after their last session, so say \"Friday's session\" for gold and silver.\n" if F["XAU"].get("stale") else ""
+    last = day.split()[0]                                               # "Thursday" after a holiday such as 25 December, not always Friday
+    brief = brief.replace("session was Friday's", f"session was {last}'s")
+    closed = f"NOTE: the metals markets were closed after their last session, so say \"{last}'s session\" for gold and silver.\n" if F["XAU"].get("stale") else ""
     fb, plan = "", None
     for attempt in range(3):
         plan = llm.ask_json(ANGLE.format(channel=ch, fmt=name, brief=brief, facts="\n\n".join(T[k] for k in ("gold", "silver_top", "btc_top", "ratio", "history", "record",
