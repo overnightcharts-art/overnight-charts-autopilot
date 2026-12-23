@@ -703,7 +703,7 @@ def description(plan: dict, chapters: list[tuple[float, str]], g: dict) -> str:
     tags = " ".join("#" + re.sub(r"[^A-Za-z0-9]", "", t) for t in (plan.get("hashtags") or [])[:5])
     return (f"{plan.get('summary', '').strip()}\n\nCHAPTERS\n{ts}\n\n"
             f"HOW THIS VIDEO IS MADE\nEvery price, level and statistic is calculated by our own code from daily market data ({', '.join(g['sources'])}). The history checks and "
-            "level tests are original counts made for this video. The narration is an AI voice.\n\n"
+            "level tests are original counts made for this video. The narration is an AI voice, and replies to comments are written by AI.\n\n"
             "Information and education only. This is not financial advice, and nothing here takes your situation into account. Past behaviour does not tell what happens next.\n\n"
             f"{tags}").strip()
 

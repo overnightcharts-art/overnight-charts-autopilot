@@ -765,5 +765,5 @@ def build(cfg: dict, st: dict, g: dict, job: Path) -> Path:
 
 
 def post_text(st: dict, cfg: dict) -> str:
-    return (f"{st['caption']}\n\nInformation only, not financial advice. AI voice. Full breakdowns on YouTube: Overnight Charts.\n\n"
+    return (f"{st['caption']}\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n"
             + " ".join("#" + t for t in st["tags"][:5]))
