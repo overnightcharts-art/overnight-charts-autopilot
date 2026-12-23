@@ -1,0 +1,38 @@
+name: Comment replies
+
+on:
+  schedule:
+    - cron: "11,41 * * * *"      # twice an hour; GitHub may start it some minutes late
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test = show what it would answer, send nothing; on = answer; probe = check what Buffer allows"
+        type: choice
+        default: test
+        options: [test, "on", probe]
+
+permissions:
+  contents: write                 # to remember which comments were answered
+
+concurrency:
+  group: comment-replies
+  cancel-in-progress: false
+
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q requests PyYAML
+      - name: Answer comments
+        env:                      # free services only: no paid AI key is given to this job
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python -m src.replies --mode "${{ github.event.inputs.mode || 'on' }}"
