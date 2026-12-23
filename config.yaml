@@ -36,14 +36,16 @@ videos:
     # One idea per video, a moving chart from the first frame, a question at the end. The stories are in src/flash.py;
     # each slot shows today's news first (a big release, a big move), then whichever of its stories ran longest ago.
     # at: posting time in UTC (none = straight after the run). Made first: they are quick and need few AI calls.
+    # Set for the people who actually watch: on 23 Dec 2026 TikTok showed 70 to 82% of the viewers in Australia. In Melbourne
+    # these are about 12:15 (lunch), 19:30 (evening) and 07:30 (the next morning, when it is mid-afternoon in New York).
     name: "Shorts: three a day"
     style: flash
     days: [1, 2, 3, 4, 5, 6, 7]
     platforms: [tiktok, instagram]
     slots:
       - {name: bitcoin, pool: [moved_btc, cycle, climb, fear, level_btc, weekday_btc, year_btc, history_btc, month_btc], youtube_days: [6, 7]}
-      - {name: gold, at: "12:00", pool: [event, moved_gold, support_gold, month_gold, level_gold, year_gold, history_gold]}
-      - {name: evening, at: "17:30", pool: [race, dca, best_days, ratio, climb, year_gold, month_btc, weekday_btc, fear]}
+      - {name: gold, at: "08:30", pool: [event, moved_gold, gold_aud, support_gold, month_gold, level_gold, year_gold, history_gold]}
+      - {name: evening, at: "20:30", pool: [race, dca, best_days, ratio, climb, year_gold, month_btc, weekday_btc, fear]}
   long:
     # The YouTube video that counts towards monetisation (Shorts watch time doesn't): landscape, 11-13 minutes, gold,
     # silver and Bitcoin, with a different format each weekday. Everything about it is in src/longform.py. It is made first, so it gets
@@ -106,8 +108,8 @@ videos:
 news_hours: 36           # headlines from the last 36 hours
 events_days: 3           # upcoming high-impact US economic events (CPI, Fed, jobs...) in the next 3 days
 
-# true = every video goes to Buffer as a DRAFT. false = posts go live automatically.
-# (To check videos before they go out, run the workflow in "review" mode, then "approve".)
+# A safety net for code that posts without going through the run menu or the schedule: true = Buffer gets a draft.
+# (The menu's "post" and the daily run always post. To check videos first, use "review", then "approve".)
 review_mode: true
 
 # What the daily scheduled run does: "review" = make the videos and hold them until you approve them
