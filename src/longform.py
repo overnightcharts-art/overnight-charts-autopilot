@@ -231,6 +231,11 @@ def _gather(cfg: dict) -> dict:
     except Exception as e:  # noqa: BLE001
         log(f"Euro/dollar left out: {str(e)[:100]}")
         eur = None
+    try:                                        # for one of the shorts (gold in Australian dollars)
+        aud, _ = market.candles({"name": "Australian dollar", "symbol": "AUD", "kind": "fx"}, days=500)
+    except Exception as e:  # noqa: BLE001
+        log(f"Australian dollar left out: {str(e)[:100]}")
+        aud = None
     mac = research.macro(eur)
     names = {"XAU": "gold", "XAG": "silver", "BTC": "Bitcoin"}
     hist = {k: h for k, n in names.items() if k in F and (h := research.history_check(n, F[k]["_long"]))}
@@ -264,7 +269,7 @@ def _gather(cfg: dict) -> dict:
     board = [{"sym": k, "name": f["asset"], "close": f["close"], "change": f["change"]} for k, f in F.items()]
     ctx = {"facts": F, "board": board, "headlines": heads, "events": events, "fng": fng, "ratio": rat, "history": hist, "record": rec, "macro": mac}
     sources = list(dict.fromkeys(src)) + (["New York Fed"] if any(x.startswith("Fed funds") for x in mac["lines"]) else []) + (["alternative.me"] if fng else [])
-    return {"F": F, "T": T, "ctx": ctx, "events": events, "heads": heads, "sources": sources}
+    return {"F": F, "T": T, "ctx": ctx, "events": events, "heads": heads, "sources": sources, "aud": aud}
 
 
 # ---------------------------------------------------------------- script

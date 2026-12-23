@@ -610,8 +610,52 @@ def dca(g):
                   f"$10 a day since 1 January {y} ({usd(put)} paid in): gold {usd(gv)} ({txt(gv)}), Bitcoin {usd(bv)} ({txt(bv)}). Prices only, no fees. Which one, or neither?", ["bitcoin", "gold", "dca", "investing", "crypto"], mood="epic")
 
 
+def gold_aud(g):
+    """The same gold in Australian dollars: 70 to 80% of the first TikTok viewers were in Australia (measured 23 December 2026)."""
+    t, aud = g["today"], {r["t"]: r["c"] for r in g.get("aud") or []}
+    y = t.year if t.timetuple().tm_yday > 45 else t.year - 1
+    start, rows, last = f"{y}-01-01", [], None
+    for r in g["F"]["XAU"]["_long"]:
+        last = aud.get(r["t"], last)
+        if last:
+            rows.append((r["t"], r["c"], r["c"] / last, last))
+    base = next((r for r in reversed(rows) if r[0] < start), None)
+    if not base or rows[-1][0] not in aud or not 0.4 < rows[-1][3] < 1.1:               # today's exchange rate has to be there
+        return None
+    rows = [base] + [r for r in rows if r[0] >= start]
+    us, au, fx = ((rows[-1][k] / base[k] - 1) * 100 for k in (1, 2, 3))
+    if len(rows) < 30 or abs(us - au) < 1.5 or min(abs(us), abs(au)) < 1:                # nothing to tell
+        return None
+    x = lambda d: 0 if d < start else (_d(d) - _d(start)).days + 1       # noqa: E731
+    S = [dict(name=n, col=col, pts=[(x(r[0]), (r[k] / base[k] - 1) * 100) for r in rows], w=7, live=True) for n, col, k in (("US$", D.ACC["XAU"], 1), ("A$", BLUE, 2))]
+    top, low = max(v for s in S for _, v in s["pts"]), min(v for s in S for _, v in s["pts"])
+    pct, pad = lambda v: f"{v:+.0f}%" if round(v) else "0%", (top - low) * 0.06                # noqa: E731
+    step = next(s for s in (5, 10, 20, 50) if (top - low) / s < 7)
+    line = dict(kind="lines", series=S, xr=(0, x(rows[-1][0])), yr=(low - pad, top + pad), ticks=[v for v in range(-100, 401, step) if low - pad < v < top + pad], fmt=pct, values=True, vfmt=pct, x1=700)
+    txt = lambda v: f"{'up' if v > 0 else 'down'} {abs(v):.0f}%"          # noqa: E731
+    since = "this year" if y == t.year else f"since the start of {y}"
+    if us * au < 0:
+        both = f"In Aussie dollars, it's {txt(au)}."
+        why = "enough to turn the loss into a gain" if au > 0 else "enough to turn the gain into a loss"
+    else:
+        both = f"In Aussie dollars, it's {txt(au)}."
+        why = ("and that softened the fall" if au > us else "and that made the fall bigger") if us < 0 else ("and that added to the gain" if au > us else "and that ate into the gain")
+    moved = f"The Aussie {'gained' if fx > 0 else 'lost'} {abs(fx):.0f}% against the US dollar" + (", " if why.startswith(("and", "enough")) else " ") + why + "."
+    price = f"${rows[-1][2]:,.0f}"
+    beats = [
+        dict(line, rewind=True, speed=0.97, head=["GOLD IN AUSTRALIA:", f"A{price}"], hot=1, say=f"In Australian dollars, gold now costs {price} an ounce."),
+        dict(line, **{"from": 0.99}, head=["IN US DOLLARS:", pct(us)], hot=1, say=f"In US dollars, gold is {txt(us)} {since}."),
+        dict(line, **{"from": 0.99}, head=["IN AUSSIE DOLLARS:", pct(au)], hot=1, say=both),
+        dict(kind="stat", value=fx, fmt=pct, col=D.UP if fx > 0 else D.DOWN, label="Aussie dollar vs US dollar", sub=since, head=["THE REASON:", "THE AUSSIE DOLLAR"], hot=1, say=moved),
+        dict(_poll(None, "A$", "US$", arrows=False, cols=(BLUE, D.ACC["XAU"]), ask="COMMENT ONE"), head=["WHICH PRICE", "DO YOU WATCH?"], hot=1, say="Which gold price do you watch: Aussie or US dollars?"),
+    ]
+    return _story("gold_aud", "XAU", f"Gold price in Australian dollars: A{price}", beats,
+                  f"Gold price in Australian dollars: A{price} an ounce at {_close_word(g['F']['XAU'])}'s close, {txt(au)} {since}. In US dollars: {g['F']['XAU']['close']}, {txt(us)}. Which one do you watch?",
+                  ["gold", "goldprice", "goldaustralia", "audusd", "xauusd"], mood="epic")
+
+
 STORIES = {f.__name__: f for f in (event, moved_btc, moved_gold, cycle, fear, level_btc, level_gold, support_gold, history_gold, history_btc, ratio, race, year_gold,
-                                     year_btc, climb, best_days, month_gold, month_btc, weekday_btc, dca)}
+                                     year_btc, climb, best_days, month_gold, month_btc, weekday_btc, dca, gold_aud)}
 FIRST = ("event", "moved_btc", "moved_gold")          # news of the day beats the rotation
 
 

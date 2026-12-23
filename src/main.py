@@ -297,6 +297,7 @@ def main() -> None:
         a.video = "flash"
     if a.approve:
         ok = approve(cfg, state, a.video)
+        state.data["last_log"] = LOG_LINES[-200:]
         state.save()
         host.save_file(STATE_FILE, "state/history.json", "Update history [skip ci]")
         sys.exit(0 if ok else 1)

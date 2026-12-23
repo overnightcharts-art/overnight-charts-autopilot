@@ -143,7 +143,8 @@ def _yahoo_hourly(symbol: str) -> list[dict]:
 
 
 # symbol -> (Twelve Data, Stooq, Yahoo) names for markets that aren't crypto
-SPOT = {"XAU": ("XAU/USD", "xauusd", "GC=F"), "XAG": ("XAG/USD", "xagusd", "SI=F"), "EUR": ("EUR/USD", "eurusd", "EURUSD=X")}
+SPOT = {"XAU": ("XAU/USD", "xauusd", "GC=F"), "XAG": ("XAG/USD", "xagusd", "SI=F"), "EUR": ("EUR/USD", "eurusd", "EURUSD=X"),
+        "AUD": ("AUD/USD", "audusd", "AUDUSD=X")}
 
 
 def _weekdays(rows: list[dict]) -> list[dict]:
@@ -160,7 +161,7 @@ def candles(asset: dict, days: int = 400) -> tuple[list[dict], str]:
                  ("Coinbase", lambda: _coinbase(sym, days)),
                  ("Kraken", lambda: _kraken(sym, days)),
                  ("CoinGecko", lambda: _coingecko(asset.get("coingecko_id", sym.lower()), days))]
-    else:      # gold, silver, euro/dollar
+    else:      # gold, silver, currencies
         td, st, yh = SPOT[sym]
         fut = " futures" if yh.endswith("=F") else ""
         tries = [(f"Twelve Data {td} spot", lambda: _weekdays(_twelvedata(td, days))),
