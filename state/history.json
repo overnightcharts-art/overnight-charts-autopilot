@@ -393,7 +393,8 @@
     "[01:50:16]   youtube: scheduled for 2026-12-24T06:01:00.000Z",
     "[01:50:16]   youtube: posted (6b2c7a583bd26f9f131040e5)",
     "[01:50:17] crypto: not scheduled today (UTC weekday 4)",
-    "[01:50:19] gold: not scheduled today (UTC weekday 4)"
+    "[01:50:19] gold: not scheduled today (UTC weekday 4)",
+    "[01:50:20] daily: not scheduled today (UTC weekday 4)"
   ],
   "pending": [],
   "flash_used": {
