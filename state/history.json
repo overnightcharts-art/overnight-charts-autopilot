@@ -176,36 +176,112 @@
       "results": {
         "youtube": "ok:6b2b14d1a30292cd8334e379"
       }
+    },
+    {
+      "date": "2026-12-24T01:31",
+      "video": "flash",
+      "slot": "bitcoin",
+      "story": "climb",
+      "day": "2026-12-24",
+      "title": "Bitcoin fell 63%. It needs +168% to get back",
+      "ok": true,
+      "due": {},
+      "results": {
+        "tiktok": "ok:6b2c75dfb187c1e57c8e7021",
+        "instagram": "ok:6b2c75e919ced2050a8485b9"
+      },
+      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261224-bitcoin-climb.mp4"
+    },
+    {
+      "date": "2026-12-24T01:32",
+      "video": "flash",
+      "slot": "gold",
+      "story": "gold_aud",
+      "day": "2026-12-24",
+      "title": "Gold price in Australian dollars: A$5,555",
+      "ok": true,
+      "due": {
+        "tiktok": "2026-12-24T08:30",
+        "instagram": "2026-12-24T08:30"
+      },
+      "results": {
+        "tiktok": "ok:6b2c761ba67e7d5caa62d003",
+        "instagram": "ok:6b2c761c3bd26f9f130f502b"
+      },
+      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261224-gold-gold_aud.mp4"
+    },
+    {
+      "date": "2026-12-24T01:33",
+      "video": "flash",
+      "slot": "evening",
+      "story": "best_days",
+      "day": "2026-12-24",
+      "title": "What if you missed Bitcoin's 10 best days?",
+      "ok": true,
+      "due": {
+        "tiktok": "2026-12-24T20:30",
+        "instagram": "2026-12-24T20:30"
+      },
+      "results": {
+        "tiktok": "ok:6b2c7659cf4001168b47c602",
+        "instagram": "ok:6b2c7659b187c1e57c8e8c66"
+      },
+      "url": "https://raw.githubusercontent.com/overnightcharts-art/overnight-charts-autopilot/media/20261224-evening-best_days.mp4"
     }
   ],
   "last_log": [
-    "[01:30:31] Scheduled run: post",
-    "[01:30:31] Gold: 4997 daily candles from Twelve Data XAU/USD spot (last 2026-12-22)",
-    "[01:30:32] Silver: tried first: Twelve Data XAG/USD spot: This symbol is available starting with the Grow or Venture plan. Consider upgrading now at https://twelvedata.com/pricin",
-    "[01:30:32] Silver: 603 daily candles from Yahoo silver futures (SI=F) (last 2026-12-22)",
-    "[01:30:32] Bitcoin: 3404 daily candles from Twelve Data (last 2026-12-22)",
-    "[01:30:32] Ethereum: 399 daily candles from Twelve Data (last 2026-12-22)",
-    "[01:30:32] Solana: 399 daily candles from Twelve Data (last 2026-12-22)",
-    "[01:30:32] XRP: 399 daily candles from Twelve Data (last 2026-12-22)",
-    "[01:30:33] Fear & Greed: 10 (Extreme Fear)",
-    "[01:30:33] Euro/dollar: 291 daily candles from Twelve Data EUR/USD spot (last 2026-12-22)",
-    "[01:30:33] Australian dollar: 374 daily candles from Twelve Data AUD/USD spot (last 2026-12-22)",
-    "[01:30:45] US 10-year real yield (after expected inflation) skipped: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read",
-    "[01:30:45] History detail gold: 5d up 121/239, any day 54.57%, median +0.041%; 20d up 136/239, any day 54.70%, median +0.627%; 2 unchanged closes of 4997; sample 2008-07-07 926>973>895, 2010-07-27 1162>1186>1231, 2012-09-26 1753>1778>1702, 2014-05-29 1256>1254>1316, 2015-12-30 1062>1094>1125, 2017-12-07 1247>1253>1320, 2019-12-18 1475>1511>1557, 2022-06-29 1818>1739>1735, 2024-01-02 2059>2030>2037, 2026-09-08 4356>4294>4164",
-    "[01:30:45] History detail Bitcoin: 5d up 25/54, any day 52.20%, median -0.402%; 20d up 30/54, any day 52.76%, median +2.253%; 0 unchanged closes of 3404; sample 2018-04-12 7922>7893>9248, 2018-07-16 6723>7399>7021, 2019-01-06 3987>3603>3566, 2020-01-14 8840>8702>9295, 2020-04-23 7484>7749>9307, 2021-09-22 43536>42170>56022, 2022-05-04 39690>30089>29655, 2022-07-27 22958>23270>23856, 2025-04-09 82615>84592>94257",
-    "[01:30:46] Gold: 22 headlines from the last 36 h",
-    "[01:30:47] Silver: 4 headlines from the last 36 h",
-    "[01:30:48] News feed skipped (www.coindesk.com): 429 Client Error: Too Many Requests for url: https://www.coindesk.com/arc/outbou",
-    "[01:30:48] Bitcoin: 75 headlines from the last 36 h",
-    "[01:30:48] Macro: 40 headlines from the last 48 h",
-    "[01:30:48] Upcoming high-impact US events (next 7 days): 2",
-    "[01:30:49] XAU: data check passed (20-day -2.3% vs -1.9%, 50-day -6.5% vs -6.7%)",
-    "[01:30:49] BTC: data check passed (20-day +2.9% vs +2.9%, 50-day -17.8% vs -17.8%)",
-    "[01:30:49] SHORT EVENTS\n- US Core PCE Price Index m/m: Wednesday 23 Dec, 13:30 UTC (forecast 0.2%, previous 0.3%)\n- US Final GDP q/q: Wednesday 23 Dec, 13:30 UTC (forecast 4.3%, previous 4.3%)",
-    "[01:30:50] long: this day's video already exists",
-    "[01:30:51] crypto: not scheduled today (UTC weekday 3)",
-    "[01:30:53] gold: not scheduled today (UTC weekday 3)",
-    "[01:30:55] daily: not scheduled today (UTC weekday 3)"
+    "[01:30:11] Scheduled run: post",
+    "[01:30:11] Gold: 4978 daily candles from Twelve Data XAU/USD spot (last 2026-12-23)",
+    "[01:30:12] Silver: tried first: Twelve Data XAG/USD spot: This symbol is available starting with the Grow or Venture plan. Consider upgrading now at https://twelvedata.com/pricin",
+    "[01:30:12] Silver: 605 daily candles from Yahoo silver futures (SI=F) (last 2026-12-23)",
+    "[01:30:12] Bitcoin: 3405 daily candles from Twelve Data (last 2026-12-23)",
+    "[01:30:12] Ethereum: 399 daily candles from Twelve Data (last 2026-12-23)",
+    "[01:30:12] Solana: 399 daily candles from Twelve Data (last 2026-12-23)",
+    "[01:30:12] XRP: 399 daily candles from Twelve Data (last 2026-12-23)",
+    "[01:30:12] Fear & Greed: 13 (Extreme Fear)",
+    "[01:30:12] Euro/dollar: 288 daily candles from Twelve Data EUR/USD spot (last 2026-12-23)",
+    "[01:30:12] Australian dollar: 371 daily candles from Twelve Data AUD/USD spot (last 2026-12-23)",
+    "[01:30:24] US 10-year real yield (after expected inflation) skipped: HTTPSConnectionPool(host='fred.stlouisfed.org', port=443): Read timed out. (read",
+    "[01:30:25] History detail gold: 5d up 105/194, any day 54.56%, median +0.372%; 20d up 99/194, any day 54.69%, median +0.307%; 1 unchanged closes of 4978; sample 2008-08-21 837>834>853, 2012-05-25 1573>1624>1573, 2013-06-13 1386>1276>1286, 2014-05-07 1290>1306>1244, 2015-04-20 1196>1202>1225, 2016-10-26 1267>1296>1188, 2018-10-31 1215>1227>1221, 2021-09-15 1794>1768>1793, 2022-09-28 1660>1716>1665, 2026-10-13 4158>4125>4031",
+    "[01:30:25] History detail Bitcoin: 5d up 81/166, any day 52.22%, median -0.063%; 20d up 90/166, any day 52.75%, median +0.624%; 0 unchanged closes of 3405; sample 2018-03-17 7835>8723>6607, 2018-07-25 8176>8171>6188, 2019-01-10 3586>3554>3459, 2020-01-19 8702>8437>9898, 2021-08-01 39863>42775>48830, 2022-03-31 45515>45480>41351, 2022-08-17 23338>21417>18786, 2024-08-26 62845>58974>59140, 2026-01-31 78741>62910>68020, 2026-07-27 63756>62824>62900",
+    "[01:30:25] Gold: 24 headlines from the last 36 h",
+    "[01:30:25] Silver: 6 headlines from the last 36 h",
+    "[01:30:26] News feed skipped (www.coindesk.com): 429 Client Error: Too Many Requests for url: https://www.coindesk.com/arc/outbou",
+    "[01:30:26] Bitcoin: 74 headlines from the last 36 h",
+    "[01:30:26] Macro: 50 headlines from the last 48 h",
+    "[01:30:26] Upcoming high-impact US events (next 7 days): 0",
+    "[01:30:27] XAU: data check passed (20-day -1.9% vs -1.6%, 50-day -5.9% vs -6.1%)",
+    "[01:30:27] BTC: data check passed (20-day +1.5% vs +1.4%, 50-day -18.6% vs -18.6%)",
+    "[01:30:27] SHORT EVENTS\n- (no high-impact US events in the next few days)",
+    "[01:30:27] SHORT bitcoin/climb: Bitcoin fell 63%. It needs +168% to get back\n[BITCOIN FELL 63% / TO GET BACK: +168%] Bitcoin has fallen 63% from its high. To get back there, it needs 168%.\n[THE MATHS / PEOPLE FORGET] Fall 20%, and you need 25% to recover. Fall 50%, and you need 100%. The deeper the hole, the steeper the climb.\n[LAST TIME / IT TOOK] Last time, after the 2022 low, a new record took 473 days.\n[WHEN DOES IT / GET BACK?] So when does it get back? Pick one, in the comments.",
+    "[01:30:34] Voice: Gemini gemini-3.8-flash-tts (Sadaltager)",
+    "[01:30:37] Gemini voice: word timings matched 100% of the script",
+    "[01:31:06] Short built: climb, 26.2s, 4 beats, 59 words, voice Gemini gemini-3.8-flash-tts (Sadaltager)",
+    "[01:31:06] SHORT CAPTION\nBitcoin is 63% below its record high, so it needs +168% to get back. After the 2022 low, a new record took 473 days. When does it get back: 2027, 2028, later or never?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #btc #crypto #cryptonews #investing",
+    "[01:31:10] Buffer channels found: instagram, tiktok, youtube",
+    "[01:31:21]   tiktok: posted (6b2c75dfb187c1e57c8e7021)",
+    "[01:31:32]   instagram: posted (6b2c75e919ced2050a8485b9)",
+    "[01:31:32] SHORT gold/gold_aud: Gold price in Australian dollars: A$5,555\n[GOLD IN AUSTRALIA: / A$5,555] In Australian dollars, gold now costs $5,555 an ounce.\n[IN US DOLLARS: / -16%] In US dollars, gold is down 16% this year.\n[IN AUSSIE DOLLARS: / -14%] In Aussie dollars, it's down 14%.\n[THE REASON: / THE AUSSIE DOLLAR] The Aussie lost 3% against the US dollar, and that softened the fall.\n[WHICH PRICE / DO YOU WATCH?] Which gold price do you watch: Aussie or US dollars?",
+    "[01:31:38] Voice: Gemini gemini-3.8-flash-tts (Sadaltager)",
+    "[01:31:40] Gemini voice: word timings matched 94% of the script",
+    "[01:31:40] Voice pauses tightened: 3 cut, 0.3s shorter",
+    "[01:32:07] Short built: gold_aud, 22.1s, 5 beats, 47 words, voice Gemini gemini-3.8-flash-tts (Sadaltager)",
+    "[01:32:07] SHORT CAPTION\nGold price in Australian dollars: A$5,555 an ounce at Wednesday's close, down 14% this year. In US dollars: $3,610, down 16%. Which one do you watch?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#gold #goldprice #goldaustralia #audusd #xauusd",
+    "[01:32:11]   tiktok: scheduled for 2026-12-24T08:30:00.000Z",
+    "[01:32:11]   tiktok: posted (6b2c761ba67e7d5caa62d003)",
+    "[01:32:12]   instagram: scheduled for 2026-12-24T08:30:00.000Z",
+    "[01:32:12]   instagram: posted (6b2c761c3bd26f9f130f502b)",
+    "[01:32:12] SHORT evening/best_days: What if you missed Bitcoin's 10 best days?\n[MISS JUST 10 DAYS: / YOU LOSE $9,476] Miss just ten days of Bitcoin, and $12,712 becomes $3,236.\n[$1,000 IN BITCOIN / SINCE 2019] That's $1,000 put in at the start of 2019, without its ten best days. Ten, out of 2,914.\n[MISS THE 10 WORST: / $79,467] But miss the ten worst instead, and it's $79,467. Nobody knows either list in advance.\n[STAY IN / OR TIME IT?] So, would you stay in, or try to time it?",
+    "[01:32:19] Voice: Gemini gemini-3.8-flash-tts (Sadaltager)",
+    "[01:32:22] Gemini voice rejected (matched only 79% of the script); using the standard voice",
+    "[01:32:22] Voice: standard voice en-US-AndrewNeural",
+    "[01:32:42] Voice pauses tightened: 2 cut, 0.5s shorter",
+    "[01:33:09] Short built: best_days, 25.9s, 4 beats, 53 words, voice standard voice en-US-AndrewNeural",
+    "[01:33:09] SHORT CAPTION\n$1,000 in Bitcoin since the start of 2019: $12,712. Without the 10 best days: $3,236. Without the 10 worst days: $79,467. Prices only, no fees. Do you stay in or time it?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #btc #crypto #investing #trading",
+    "[01:33:13]   tiktok: scheduled for 2026-12-24T20:30:00.000Z",
+    "[01:33:13]   tiktok: posted (6b2c7659cf4001168b47c602)",
+    "[01:33:13]   instagram: scheduled for 2026-12-24T20:30:00.000Z",
+    "[01:33:13]   instagram: posted (6b2c7659b187c1e57c8e8c66)"
   ],
   "pending": [],
   "flash_used": {
@@ -213,6 +289,9 @@
     "race": "2026-12-22",
     "moved_btc": "2026-12-23",
     "event": "2026-12-23",
-    "dca": "2026-12-23"
+    "dca": "2026-12-23",
+    "climb": "2026-12-24",
+    "gold_aud": "2026-12-24",
+    "best_days": "2026-12-24"
   }
 }
