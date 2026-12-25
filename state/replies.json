@@ -10,10 +10,17 @@
    "c": "tiktok",
    "a": "advice",
    "n": 1
+  },
+  "6b2e6f351f2a46c5c31b3132": {
+   "s": "planned",
+   "t": "2026-12-25T13:56",
+   "c": "tiktok",
+   "n": 1
   }
  },
  "calls": {
-  "2026-12-23": 16
+  "2026-12-23": 16,
+  "2026-12-25": 2
  },
  "wanted": {},
  "org": "6b26aa2ef1daa28a997e0a94",
@@ -77,7 +84,11 @@
  ],
  "since": "2026-12-23",
  "looked": "2026-12-23",
- "captions": {},
+ "captions": {
+  "6b2dc77c1444d0e1aa1a5a1b": "Does support work in trading? We tested it on 250 days of gold (XAUUSD): touched 94 times, held 46. The line under gold now is $3,427. Do you trust support?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#gold #xauusd #supportandresistance #technicalanalysis #trading"
+ },
  "recent": [],
- "best": {}
+ "best": {
+  "2026-12-25": 1
+ }
 }
