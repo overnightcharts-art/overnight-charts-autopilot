@@ -423,7 +423,8 @@
     "[01:30:18]   instagram: posted (6b2f18aab240e18b87bdb95a)",
     "[01:30:19] long: not scheduled today (UTC weekday 6)",
     "[01:30:20] crypto: not scheduled today (UTC weekday 6)",
-    "[01:30:22] gold: not scheduled today (UTC weekday 6)"
+    "[01:30:22] gold: not scheduled today (UTC weekday 6)",
+    "[01:30:23] daily: not scheduled today (UTC weekday 6)"
   ],
   "pending": [],
   "flash_used": {
