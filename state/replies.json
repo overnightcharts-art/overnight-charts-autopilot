@@ -32,20 +32,23 @@
    "t": "2026-12-27T07:56",
    "c": "tiktok",
    "n": 1,
-   "r": "it is ai. the prices are real but the voice is a bot"
+   "r": "it is ai. the prices are real but the voice is a bot",
+   "f": 1
   },
   "6b3121be1f2a46c5c380fa4c": {
-   "s": "planned",
+   "s": "sent",
    "t": "2026-12-27T14:39",
    "c": "tiktok",
-   "n": 1
+   "n": 1,
+   "r": "guilty as charged. we use ai to help with these replies",
+   "f": 9
   }
  },
  "calls": {
   "2026-12-23": 16,
   "2026-12-25": 5,
   "2026-12-26": 3,
-  "2026-12-27": 4
+  "2026-12-27": 5
  },
  "wanted": {},
  "org": "6b26aa2ef1daa28a997e0a94",
@@ -116,7 +119,8 @@
  "recent": [
   "for sure. we only use daily closes for these counts",
   "it would be, but we've only tracked daily close for now",
-  "it is ai. the prices are real but the voice is a bot"
+  "it is ai. the prices are real but the voice is a bot",
+  "guilty as charged. we use ai to help with these replies"
  ],
  "best": {
   "2026-12-25": 2,
