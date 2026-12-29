@@ -42,6 +42,12 @@
    "n": 1,
    "r": "guilty as charged. we use ai to help with these replies",
    "f": 9
+  },
+  "6b33031b1f2a46c5c3a2cc86": {
+   "s": "planned",
+   "t": "2026-12-29T02:54",
+   "c": "tiktok",
+   "n": 1
   }
  },
  "calls": {
@@ -49,7 +55,7 @@
   "2026-12-25": 5,
   "2026-12-26": 3,
   "2026-12-27": 5,
-  "2026-12-29": 3
+  "2026-12-29": 5
  },
  "wanted": {},
  "org": "6b26aa2ef1daa28a997e0a94",
@@ -115,7 +121,8 @@
  "looked": "2026-12-29",
  "captions": {
   "6b2dc77c1444d0e1aa1a5a1b": "Does support work in trading? We tested it on 250 days of gold (XAUUSD): touched 94 times, held 46. The line under gold now is $3,427. Do you trust support?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#gold #xauusd #supportandresistance #technicalanalysis #trading",
-  "6b3069e73b7750b7ea3f75f8": "Bitcoin price over one year: high $97,924 (14 January), low $40,833 (5 December), now $49,346. A year from now, higher or lower?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #btc #crypto #cryptonews"
+  "6b3069e73b7750b7ea3f75f8": "Bitcoin price over one year: high $97,924 (14 January), low $40,833 (5 December), now $49,346. A year from now, higher or lower?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #btc #crypto #cryptonews",
+  "6b31be07cd21efd262d60ea0": "$1,000 in each on 1 January 2026: gold $843, silver $602, Bitcoin $562, Ethereum $531. Prices only, no fees. Which one would you have picked?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #gold #silver #ethereum #investing"
  },
  "recent": [
   "for sure. we only use daily closes for these counts",
@@ -124,6 +131,7 @@
   "guilty as charged. we use ai to help with these replies"
  ],
  "best": {
-  "2026-12-27": 1
+  "2026-12-27": 1,
+  "2026-12-28": 1
  }
 }
