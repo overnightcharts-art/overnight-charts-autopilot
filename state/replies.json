@@ -48,7 +48,8 @@
   "2026-12-23": 16,
   "2026-12-25": 5,
   "2026-12-26": 3,
-  "2026-12-27": 5
+  "2026-12-27": 5,
+  "2026-12-29": 3
  },
  "wanted": {},
  "org": "6b26aa2ef1daa28a997e0a94",
@@ -111,7 +112,7 @@
   "[17:58:10] 2 unanswered comments: 0 answered now, 0 left for a person, 0 waiting"
  ],
  "since": "2026-12-23",
- "looked": "2026-12-26",
+ "looked": "2026-12-29",
  "captions": {
   "6b2dc77c1444d0e1aa1a5a1b": "Does support work in trading? We tested it on 250 days of gold (XAUUSD): touched 94 times, held 46. The line under gold now is $3,427. Do you trust support?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#gold #xauusd #supportandresistance #technicalanalysis #trading",
   "6b3069e73b7750b7ea3f75f8": "Bitcoin price over one year: high $97,924 (14 January), low $40,833 (5 December), now $49,346. A year from now, higher or lower?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #btc #crypto #cryptonews"
@@ -123,8 +124,6 @@
   "guilty as charged. we use ai to help with these replies"
  ],
  "best": {
-  "2026-12-25": 2,
-  "2026-12-26": 1,
   "2026-12-27": 1
  }
 }
