@@ -44,10 +44,11 @@
    "f": 9
   },
   "6b33031b1f2a46c5c3a2cc86": {
-   "s": "planned",
+   "s": "sent",
    "t": "2026-12-29T02:54",
    "c": "tiktok",
-   "n": 1
+   "n": 1,
+   "r": "nobody knows for sure. we just count what happened in the past"
   }
  },
  "calls": {
@@ -55,7 +56,7 @@
   "2026-12-25": 5,
   "2026-12-26": 3,
   "2026-12-27": 5,
-  "2026-12-29": 5
+  "2026-12-29": 6
  },
  "wanted": {},
  "org": "6b26aa2ef1daa28a997e0a94",
@@ -128,7 +129,8 @@
   "for sure. we only use daily closes for these counts",
   "it would be, but we've only tracked daily close for now",
   "it is ai. the prices are real but the voice is a bot",
-  "guilty as charged. we use ai to help with these replies"
+  "guilty as charged. we use ai to help with these replies",
+  "nobody knows for sure. we just count what happened in the past"
  ],
  "best": {
   "2026-12-27": 1,
