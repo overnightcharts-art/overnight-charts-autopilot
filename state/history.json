@@ -719,7 +719,8 @@
     "[02:33:31]   youtube: could not schedule for 2026-12-29T06:06:00.000Z (You have already scheduled the maximum number of posts YouTube allows in a day (0). Please consider scheduling this post for another day.)",
     "[02:33:31]   youtube: posted (6b331bfb13c76ae06211a50f)",
     "[02:33:32] crypto: not scheduled today (UTC weekday 2)",
-    "[02:33:34] gold: not scheduled today (UTC weekday 2)"
+    "[02:33:34] gold: not scheduled today (UTC weekday 2)",
+    "[02:33:36] daily: not scheduled today (UTC weekday 2)"
   ],
   "pending": [],
   "flash_used": {
