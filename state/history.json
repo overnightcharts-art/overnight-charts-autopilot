@@ -788,7 +788,8 @@
     "[02:01:36] 20261230-gold-at-3-542-sinks-toward-support-wedne.mp4: 43 MB is too big to host; re-encoded at 184 kbps",
     "[02:01:46]   youtube: could not schedule for 2026-12-30T06:07:00.000Z (Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan.)",
     "[02:01:46]   youtube: FAILED - Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan.",
-    "[02:01:48] crypto: not scheduled today (UTC weekday 3)"
+    "[02:01:48] crypto: not scheduled today (UTC weekday 3)",
+    "[02:01:50] gold: not scheduled today (UTC weekday 3)"
   ],
   "pending": [],
   "flash_used": {
