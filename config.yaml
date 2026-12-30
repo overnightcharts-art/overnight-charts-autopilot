@@ -228,7 +228,7 @@ camera:
   punch_after: 4.5
 
 hosting:
-  keep_days: 5               # how long finished videos stay on the media branch for Buffer to fetch
+  keep_days: 8               # how long finished videos stay on the media branch: Buffer fetches them, and the weekly review needs Monday's cover on Sunday
 
 # Automatic comment replies (src/replies.py, twice an hour, free). A free model writes them; anything unclear waits in Buffer > Community.
 replies:
