@@ -14,7 +14,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+from . import covers
 from .analysis import money
+from .common import log
 from .render import (ACCENT, BLUE, DIM, DOWN, GOLD_C, GRID, PINK, TXT, UP, YEL, Canvas, _ma, ease, fit, font)
 
 W, H = 1920, 1080
@@ -906,7 +908,7 @@ def render_segment(args) -> str:
             t = i / fps if i or seg["at"] > 0 else 6.0               # the first frame of the video is a finished picture
             if seg["kind"] == "cover":
                 if t < 2.5 or still is None:
-                    still = cover(seg["big"], seg["small"], seg["f"], t if seg["at"] == 0 else 99.0)
+                    still = cover(seg["big"], seg["small"], seg["f"], t if seg["at"] == 0 else 99.0, fmt=seg.get("fmt", ""), ctx=seg["ctx"])
                 z = 1 + 0.03 * min(i / n, 1)
                 a = cv2.warpAffine(still, np.float32([[z, 0, W * 0.5 * (1 - z)], [0, z, H * 0.45 * (1 - z)]]), (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
                 _progress(a, ctx, seg["at"] + i / fps)
@@ -945,7 +947,18 @@ def render_all(segs: list[dict], ctx: dict, job: Path, fps: int = 30) -> list[Pa
 
 
 # ---------------------------------------------------------------- cover and thumbnail
-def cover(big: str, small: str, f: dict, t: float = 99.0, clean: bool = False) -> np.ndarray:
+def cover(big: str, small: str, f: dict, t: float = 99.0, clean: bool = False, fmt: str = "", ctx: dict | None = None) -> np.ndarray:
+    """The look of the day's format (src/covers.py), or the classic cover when that one can't be drawn."""
+    try:
+        a = covers.draw(C, fmt, big, small, f, ctx or {}, t, clean)
+        if a is not None:
+            return a
+    except Exception as e:  # noqa: BLE001
+        log(f"Cover '{fmt}' failed, using the classic one: {type(e).__name__} {str(e)[:120]}")
+    return classic_cover(big, small, f, t, clean)
+
+
+def classic_cover(big: str, small: str, f: dict, t: float = 99.0, clean: bool = False) -> np.ndarray:
     """A few huge words over the moving chart. It opens the video, and it sits exactly in the middle of it, because YouTube takes
     its automatic thumbnail from there; the thumbnail file is the same picture without room for captions (clean)."""
     c = C()
@@ -974,8 +987,8 @@ def cover(big: str, small: str, f: dict, t: float = 99.0, clean: bool = False) -
     return c.a
 
 
-def thumbnail(big: str, small: str, f: dict, out: Path) -> Path:
+def thumbnail(big: str, small: str, f: dict, out: Path, fmt: str = "", ctx: dict | None = None) -> Path:
     """1280x720, readable at phone size."""
-    img = cv2.resize(cv2.cvtColor(cover(big, small, f, clean=True), cv2.COLOR_RGB2BGR), (1280, 720), interpolation=cv2.INTER_AREA)
+    img = cv2.resize(cv2.cvtColor(cover(big, small, f, clean=True, fmt=fmt, ctx=ctx), cv2.COLOR_RGB2BGR), (1280, 720), interpolation=cv2.INTER_AREA)
     cv2.imwrite(str(out), img, [cv2.IMWRITE_JPEG_QUALITY, 92])
     return out

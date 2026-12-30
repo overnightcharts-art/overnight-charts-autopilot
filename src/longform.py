@@ -675,7 +675,7 @@ def build(cfg: dict, g: dict, plan: dict, job: Path) -> tuple[Path, list[tuple[f
                      "chapter": plan["parts"][pi]["chapter"], "sec": sec, "at": starts[i]})
     sym = plan.get("thumb_asset") if plan.get("thumb_asset") in F else "XAU"
     big, small = thumb_words(plan, F[sym])
-    segs = _covers(segs, {"key": "cover", "kind": "cover", "f": F[sym], "ctx": ctx, "points": [], "chapter": "", "big": big, "small": small}, starts[1], total)
+    segs = _covers(segs, {"key": "cover", "kind": "cover", "f": F[sym], "ctx": ctx, "points": [], "chapter": "", "big": big, "small": small, "fmt": plan.get("format", "")}, starts[1], total)
     glob = {"day": F["XAU"]["day"] if not F["XAU"].get("stale") else F["BTC"]["day"], "ticker": g["ctx"]["board"], "total": total, "spans": spans,
             "foot": f"Data: {', '.join(g['sources'])}  ·  AI narration  ·  Information only, not financial advice"}
     for s in segs:                                                    # whole frames, so picture and voice can't drift apart
@@ -736,7 +736,7 @@ def make(cfg: dict, state, job: Path, weekday: int | None = None) -> dict:
     show(plan)
     video, chapters = build(cfg, g, plan, job)
     sym = plan.get("thumb_asset") if plan.get("thumb_asset") in g["F"] else "XAU"
-    thumb = wide.thumbnail(*thumb_words(plan, g["F"][sym]), g["F"][sym], job / "thumb.jpg")
+    thumb = wide.thumbnail(*thumb_words(plan, g["F"][sym]), g["F"][sym], job / "thumb.jpg", plan.get("format", ""), g["ctx"])
     return {"title": plan["title"][:100], "text": description(plan, chapters, g), "path": video, "thumb": thumb, "format": plan["format"], "facts": g["T"], "trouble": trouble,
             "script": [f"== {p['chapter']}" if s is None else f"[{s['scene']['type']}/{s['scene']['asset']}] {s['text']}" + (f"  <{s['point']}>" if s.get("point") else "")
                        for p in plan["parts"] for s in [None] + p["sentences"]]}
