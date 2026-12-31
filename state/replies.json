@@ -53,6 +53,12 @@
   "6b34277f1f2a46c5c35b1c69": {
    "s": "none",
    "t": "2026-12-29T21:44"
+  },
+  "6b35af491f2a46c5c3467ee5": {
+   "s": "planned",
+   "t": "2026-12-31T02:00",
+   "c": "tiktok",
+   "n": 1
   }
  },
  "calls": {
@@ -60,7 +66,8 @@
   "2026-12-25": 5,
   "2026-12-26": 3,
   "2026-12-27": 5,
-  "2026-12-29": 7
+  "2026-12-29": 7,
+  "2026-12-31": 2
  },
  "wanted": {},
  "org": "6b26aa2ef1daa28a997e0a94",
@@ -127,7 +134,8 @@
  "captions": {
   "6b2dc77c1444d0e1aa1a5a1b": "Does support work in trading? We tested it on 250 days of gold (XAUUSD): touched 94 times, held 46. The line under gold now is $3,427. Do you trust support?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#gold #xauusd #supportandresistance #technicalanalysis #trading",
   "6b3069e73b7750b7ea3f75f8": "Bitcoin price over one year: high $97,924 (14 January), low $40,833 (5 December), now $49,346. A year from now, higher or lower?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #btc #crypto #cryptonews",
-  "6b31be07cd21efd262d60ea0": "$1,000 in each on 1 January 2026: gold $843, silver $602, Bitcoin $562, Ethereum $531. Prices only, no fees. Which one would you have picked?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #gold #silver #ethereum #investing"
+  "6b31be07cd21efd262d60ea0": "$1,000 in each on 1 January 2026: gold $843, silver $602, Bitcoin $562, Ethereum $531. Prices only, no fees. Which one would you have picked?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#bitcoin #gold #silver #ethereum #investing",
+  "6b345ed2f825697b228823c2": "Does support work in trading? We tested it on 250 days of gold (XAUUSD): touched 94 times, held 46. The line under gold now is $3,427. Do you trust support?\n\nInformation only, not financial advice. AI voice and replies. Full breakdowns on YouTube: Overnight Charts.\n\n#gold #xauusd #supportandresistance #technicalanalysis #trading"
  },
  "recent": [
   "for sure. we only use daily closes for these counts",
@@ -137,7 +145,6 @@
   "nobody knows for sure. we just count what happened in the past"
  ],
  "best": {
-  "2026-12-27": 1,
-  "2026-12-28": 1
+  "2026-12-30": 2
  }
 }
