@@ -55,10 +55,11 @@
    "t": "2026-12-29T21:44"
   },
   "6b35af491f2a46c5c3467ee5": {
-   "s": "planned",
+   "s": "sent",
    "t": "2026-12-31T02:00",
    "c": "tiktok",
-   "n": 1
+   "n": 1,
+   "r": "yeah, 46 out of 94 is basically a coin flip for gold"
   }
  },
  "calls": {
@@ -67,7 +68,7 @@
   "2026-12-26": 3,
   "2026-12-27": 5,
   "2026-12-29": 7,
-  "2026-12-31": 2
+  "2026-12-31": 3
  },
  "wanted": {},
  "org": "6b26aa2ef1daa28a997e0a94",
@@ -142,7 +143,8 @@
   "it would be, but we've only tracked daily close for now",
   "it is ai. the prices are real but the voice is a bot",
   "guilty as charged. we use ai to help with these replies",
-  "nobody knows for sure. we just count what happened in the past"
+  "nobody knows for sure. we just count what happened in the past",
+  "yeah, 46 out of 94 is basically a coin flip for gold"
  ],
  "best": {
   "2026-12-30": 2
