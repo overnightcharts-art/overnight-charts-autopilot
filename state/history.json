@@ -915,7 +915,8 @@
     "[02:00:54]   youtube: could not schedule for 2027-01-01T06:00:00.000Z (Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan.)",
     "[02:00:54]   youtube: FAILED - Automatic publishing to YouTube is not available on the Free plan right now. Use notification scheduling (Notify Me) instead, or upgrade your plan.",
     "[02:00:56] crypto: not scheduled today (UTC weekday 5)",
-    "[02:00:57] gold: not scheduled today (UTC weekday 5)"
+    "[02:00:57] gold: not scheduled today (UTC weekday 5)",
+    "[02:00:59] daily: not scheduled today (UTC weekday 5)"
   ],
   "pending": [],
   "flash_used": {
