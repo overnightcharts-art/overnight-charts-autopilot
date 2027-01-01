@@ -656,7 +656,7 @@ def build(cfg: dict, g: dict, plan: dict, job: Path) -> tuple[Path, list[tuple[f
     for pi, _ in enumerate(plan["parts"]):
         ix = [i for i, (q, _) in enumerate(flat) if q == pi]
         spans.append((starts[ix[0]], starts[ix[-1] + 1]))
-    ctx = dict(g["ctx"], question=plan["question"], chapters=[p["chapter"] for p in plan["parts"][1:]])
+    ctx = dict(g["ctx"], question=plan["question"], title=plan["title"], chapters=[p["chapter"] for p in plan["parts"][1:]])
     segs: list[dict] = []
     for i, (pi, s) in enumerate(flat):
         sc, sec = s["scene"], max(starts[i + 1] - starts[i], 0.5)
@@ -736,7 +736,7 @@ def make(cfg: dict, state, job: Path, weekday: int | None = None) -> dict:
     show(plan)
     video, chapters = build(cfg, g, plan, job)
     sym = plan.get("thumb_asset") if plan.get("thumb_asset") in g["F"] else "XAU"
-    thumb = wide.thumbnail(*thumb_words(plan, g["F"][sym]), g["F"][sym], job / "thumb.jpg", plan.get("format", ""), g["ctx"])
+    thumb = wide.thumbnail(*thumb_words(plan, g["F"][sym]), g["F"][sym], job / "thumb.jpg", plan.get("format", ""), dict(g["ctx"], title=plan["title"]))
     return {"title": plan["title"][:100], "text": description(plan, chapters, g), "path": video, "thumb": thumb, "format": plan["format"], "facts": g["T"], "trouble": trouble,
             "script": [f"== {p['chapter']}" if s is None else f"[{s['scene']['type']}/{s['scene']['asset']}] {s['text']}" + (f"  <{s['point']}>" if s.get("point") else "")
                        for p in plan["parts"] for s in [None] + p["sentences"]]}

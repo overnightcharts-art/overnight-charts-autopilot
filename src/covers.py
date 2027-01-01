@@ -4,7 +4,7 @@
 - The level: gold with dark letters, one line right across the picture.
 - The event: red, the name of the release is the biggest thing on it.
 - The history check: violet, the number of past cases, and every one of them as a bar.
-- Head to head: gold and Bitcoin side by side.
+- Head to head: two markets side by side, the ones the title names.
 Everything drawn comes from the day's own data. `draw` returns None when a format has no layout or its data is missing, and
 wide.cover then draws the classic cover: a cover must never stop a video."""
 from __future__ import annotations
@@ -177,26 +177,40 @@ def _history(C, big, small, f, ctx, k, low):
     return c.a
 
 
+SIDES = {"XAU": ("GOLD", (255, 196, 46)), "XAG": ("SILVER", (202, 212, 228)), "BTC": ("BITCOIN", (247, 147, 26))}
+
+
+def _pair(title: str, F: dict) -> tuple[str, str] | None:
+    """The first two markets the title names; a title with only one of them gets its natural rival."""
+    at = {s: m.start() for s, p in (("XAU", r"\bgold\b"), ("XAG", r"\bsilver\b"), ("BTC", r"\bbitcoin\b|\bbtc\b")) if s in F and (m := re.search(p, title, re.I))}
+    named = sorted(at, key=at.get)[:2]
+    named += [s for s in ({"XAU": ["BTC"], "XAG": ["XAU"], "BTC": ["XAU"]}[named[0]] if len(named) == 1 else ["XAU", "BTC"] if not named else []) if s in F]
+    return tuple(sorted(named, key=list(SIDES).index)) if len(named) == 2 else None
+
+
 def _versus(C, big, small, f, ctx, k, low):
     F = ctx.get("facts") or {}
-    if "XAU" not in F or "BTC" not in F:
+    pair = _pair(ctx.get("title") or "", F)
+    if not pair:
         return None
-    c = C(_ground((255, 204, 62), (238, 158, 22)))
+    one, two = pair
+    (n1, _), (n2, hue) = SIDES[one], SIDES[two]
+    c = C(_ground((255, 204, 62), (238, 158, 22)) if one == "XAU" else _ground((226, 232, 242), (160, 172, 192)))
     a = c.a
     right = np.zeros((H, W), np.uint8)
     cv2.fillPoly(right, [np.array([(1040, 0), (W, 0), (W, H), (880, H)], np.int32)], 255)
     a[right > 0] = _ground((14, 22, 44), (8, 12, 26))[right > 0]
     cv2.line(a, (1040, 0), (880, H), (255, 255, 255), 14, cv2.LINE_AA)
-    for sym, box, col in (("XAU", (60, 640, 830, low - 40), DARK), ("BTC", (1060, 640, 1860, low - 40), (247, 147, 26))):
+    for sym, box, col in ((one, (60, 640, 830, low - 40), DARK), (two, (1060, 640, 1860, low - 40), hue)):
         v = [r["c"] for r in F[sym]["_rows"][-30:]]
         pts = _line(v, box)[:max(int(len(v) * k), 2)]
         cv2.polylines(a, [np.array(pts, np.int32)], False, col, 13, cv2.LINE_AA)
         cv2.circle(a, pts[-1], 20, col, -1, cv2.LINE_AA)
     c.a = a
-    _words(c, 66, 320, "GOLD", 270, 760, DARK, None)
-    _words(c, 66, 570, str(F["XAU"]["close"]), 230, 790, (255, 255, 255), DARK)
-    _words(c, 1112, 320, "BITCOIN", 270, 700, TXT, None)
-    _words(c, 1112, 570, str(F["BTC"]["close"]), 215, 730, (247, 147, 26), (6, 9, 17))
+    _words(c, 66, 320, n1, 270, 760, DARK, None)
+    _words(c, 66, 570, str(F[one]["close"]), 230, 790, (255, 255, 255), DARK)
+    _words(c, 1112, 320, n2, 270, 700, TXT, None)
+    _words(c, 1112, 570, str(F[two]["close"]), 215, 730, hue, (6, 9, 17))
     cv2.circle(c.a, (962, 520), 100, (255, 255, 255), -1, cv2.LINE_AA)
     c.text((962, 520), "VS", font("anton", 110), fill=(200, 24, 36), anchor="mm")
     return c.a

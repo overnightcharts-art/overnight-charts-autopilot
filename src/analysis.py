@@ -245,9 +245,9 @@ def analyse(asset: dict, rows: list[dict], source: str) -> dict:
         if (dt.date.fromisoformat(y["t"]) - dt.date.fromisoformat(rows[0]["t"])).days > n:
             win = _last_days(rows, n)
             if y["h"] > max(r["h"] for r in win):
-                f["new_high"] = f"highest price in {n} days"
+                f["new_high"] = f"the day's high of {f['high']} was the highest price in {n} days (reached during the day; the close was {f['close']})"
             if y["l"] < min(r["l"] for r in win):
-                f["new_low"] = f"lowest price in {n} days"
+                f["new_low"] = f"the day's low of {f['low']} was the lowest price in {n} days (reached during the day; the close was {f['close']})"
     since = _since(rows, y["c"], higher=chg >= 0)
     if since and (dt.date.fromisoformat(y["t"]) - dt.date.fromisoformat(since)).days >= 14:
         f["since"] = f"its {'highest' if chg >= 0 else 'lowest'} close since {_nice_date(since)}, {dt.date.fromisoformat(since).year}"
