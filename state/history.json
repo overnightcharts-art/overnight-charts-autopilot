@@ -864,7 +864,8 @@
     "[01:29:32]   tiktok: scheduled for 2027-01-02T20:30:00.000Z",
     "[01:29:32]   tiktok: posted (6b3852fc6f411e80c7caff2b)",
     "[01:29:33]   instagram: scheduled for 2027-01-02T20:30:00.000Z",
-    "[01:29:33]   instagram: posted (6b3852fd4ded4d9c91426f11)"
+    "[01:29:33]   instagram: posted (6b3852fd4ded4d9c91426f11)",
+    "[01:29:34] long: not scheduled today (UTC weekday 6)"
   ],
   "pending": [],
   "flash_used": {
